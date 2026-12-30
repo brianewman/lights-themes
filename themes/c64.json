@@ -2583,5 +2583,55 @@
         "when": "blink"
       }
     ]
+  },
+  "pictures": {
+    "clear_night": [
+      "...........y............",
+      "..........yy............",
+      ".........yyy............",
+      "......yyyyyy............",
+      ".....yyyyyyy.......aa...",
+      "....yyyyyyyy.....aaaaaa.",
+      "...yyyyyyyyy......aaaa..",
+      "...yyyyyyyyy.....aaaaaa.",
+      "...yyyyy...........aa...",
+      "...yyyyy................",
+      "...yyyyy................",
+      "...yyyyy................",
+      "...yyyyy...........cc...",
+      "...yyyyy...........cc...",
+      "...yyyyy.........cccccc.",
+      "...yyyyy...........cc...",
+      "...yyyyyyyyy.......cc...",
+      "...yyyyyyyyy............",
+      "....yyyyyyyy............",
+      ".....yyyyyyy............",
+      "......yyyyyyyyyyyyyy....",
+      ".........yyyyyyyyyyy....",
+      "..........yyyyyyyyyy....",
+      "...........yyyyyyyyy...."
+    ],
+    "partly_night": [
+      ".....................y..",
+      "....................yy..",
+      "...................yyy..",
+      ".................yyyyy..",
+      "................yyyyyy..",
+      "...............yyyyyyy..",
+      ".....aaaaaaaaaayyyyyyy..",
+      ".....aaaaaaaaaayyyyyyy..",
+      ".....aaaaaaaaaayyy......",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "..aaaaaaaaaaaaaaaaaa....",
+      "........................",
+      "........................"
+    ]
   }
 }

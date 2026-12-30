@@ -312,7 +312,7 @@ function drawPicture(ctx, T, rows, cx, cy, scale) {
     scale = Math.max(1, Math.min(4, Math.round(scale || 2)))
     var h = rows.length, w = rows[0].length
     var ox = Math.round(cx - (w * scale) / 2), oy = Math.round(cy - (h * scale) / 2)
-    var pal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
+    var pal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "c": T.c.warm, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
     for (var j = 0; j < h; j++) {
         var row = rows[j]
         for (var k = 0; k < row.length; k++) {
@@ -423,8 +423,9 @@ function drawSkyEl(ctx, T, D, e, st) {
     var mutedCol = resolveColor(T, e.mutedColor, st, T.c.muted)
     var rainCol = resolveColor(T, e.rainColor, st, T.c.accent)
 
-    if (style === "pixel" && T.pictures[k]) {
-        drawPicture(ctx, T, T.pictures[k], cx, cy, e.scale || 2)
+    var picKey = k + (w.day ? "_day" : "_night")
+    if (T.pictures[picKey] || (style === "pixel" && T.pictures[k])) {
+        drawPicture(ctx, T, T.pictures[picKey] || T.pictures[k], cx, cy, e.picScale || e.scale || 1)
         return
     }
     if (style === "ascii") {
