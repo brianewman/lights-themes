@@ -428,7 +428,7 @@ function drawSkyEl(ctx, T, D, e, st) {
         return
     }
     if (style === "ascii") {
-        var tag = k === "clear" ? (w.day ? "[SUN]" : "[MOON]") : "[" + k.toUpperCase() + "]"
+        var tag = k === "clear" ? (w.day ? "[SUN]" : "[MOON]") : (k === "partly" && !w.day ? "[MOON/CLD]" : "[" + k.toUpperCase() + "]")
         var col = k === "clear" ? (w.day ? sunCol : moonCol) : k === "storm" ? sunCol : k === "rain" ? rainCol : cloudCol
         ctx.fillStyle = col; ctx.font = "bold " + (e.size || 12) + "px monospace"
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(tag, cx, cy)
@@ -449,7 +449,10 @@ function drawSkyEl(ctx, T, D, e, st) {
             }
             return
         }
-        if (k === "partly" && w.day) { ctx.fillStyle = sunCol; ctx.fillRect(cx + 8, cy - 10, 12, 10) }
+        if (k === "partly") {
+            if (w.day) { ctx.fillStyle = sunCol; ctx.fillRect(cx + 8, cy - 10, 12, 10) }
+            else { ctx.fillStyle = moonCol; ctx.fillRect(cx + 8, cy - 12, 10, 12); ctx.fillStyle = T.c.bg; ctx.fillRect(cx + 13, cy - 13, 8, 9) }
+        }
         ctx.fillStyle = k === "snow" || k === "partly" ? cloudCol : mutedCol
         ctx.fillRect(cx - 18, cy - 2, 36, 10); ctx.fillRect(cx - 12, cy - 8, 22, 8)
         if (k === "fog") {
@@ -488,7 +491,13 @@ function drawSkyEl(ctx, T, D, e, st) {
         }
         return
     }
-    if (k === "partly" && w.day) { ctx.fillStyle = sunCol; ctx.beginPath(); ctx.arc(cx + 9, cy - 6, 7, 0, Math.PI * 2); ctx.fill() }
+    if (k === "partly") {
+        if (w.day) { ctx.fillStyle = sunCol; ctx.beginPath(); ctx.arc(cx + 9, cy - 6, 7, 0, Math.PI * 2); ctx.fill() }
+        else {
+            ctx.fillStyle = moonCol; ctx.beginPath(); ctx.arc(cx + 10, cy - 7, 7, 0, Math.PI * 2); ctx.fill()
+            ctx.fillStyle = T.c.bg; ctx.beginPath(); ctx.arc(cx + 13.5, cy - 9, 5.5, 0, Math.PI * 2); ctx.fill()
+        }
+    }
     ctx.fillStyle = (k === "storm" || k === "rain" || k === "fog") ? mutedCol : cloudCol
     ctx.beginPath()
     ctx.arc(cx - 8, cy, 7, 0, Math.PI * 2); ctx.arc(cx, cy - 4, 9, 0, Math.PI * 2); ctx.arc(cx + 9, cy, 7, 0, Math.PI * 2)

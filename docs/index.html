@@ -121,6 +121,7 @@
     <option value="73">Weather: Snow</option>
     <option value="95">Weather: Storm</option>
   </select>
+  <label class="chk"><input id="chkNight" type="checkbox"> Night</label>
 </div>
 
 <main id="main" class="with-editor">
@@ -278,7 +279,7 @@
     draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
     draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
     draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true); });
-    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: true, high: 65, low: 52 }, step); });
+    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: !document.getElementById("chkNight").checked, high: 65, low: 52 }, step); });
     draw("charge", function(ctx) { D.charge(ctx, now, 68, t); });
     draw("battery", function(ctx) { D.battery(ctx, now, 12); });
     draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon); });
@@ -301,7 +302,7 @@
   document.getElementById("btnEditor").addEventListener("click", function() { mainEl.classList.toggle("with-editor"); });
   document.getElementById("chkZoom").addEventListener("change", function(e) { grid.classList.toggle("zoom2", e.target.checked); });
   document.getElementById("phaseMode").addEventListener("change", function() { applySource(codeEl.value); });
-  ["chk12h", "langSelect", "musicMode", "weatherCode"].forEach(function(id) {
+  ["chk12h", "chkNight", "langSelect", "musicMode", "weatherCode"].forEach(function(id) {
     document.getElementById(id).addEventListener("change", function() { renderAll((Date.now() - startTime) / 1000); });
   });
 
