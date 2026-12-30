@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "tangerine",
+  "name": "Tangerine Dream",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Warm citrus tangerine clock with sunny yellow text and electric lime accents.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#ffd968",
+    "muted": "#ffcc99",
+    "accent": "#ffaa76",
+    "ok": "#e8ff59",
+    "warn": "#fdb059",
+    "alarm": "#ffa668",
+    "low": "#ff3b1f",
+    "warm": "#ff9666",
+    "moon": "#ffd599",
+    "apps": {
+      "whatsapp": "#92bf6e",
+      "telegram": "#95abb2",
+      "signal": "#9d90b3",
+      "viber": "#b985b4",
+      "mail": "#adb2bb"
+    }
+  }
+}

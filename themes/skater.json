@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "skater",
+  "name": "Skater",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Skate-deck palette: burnt orange clock, sandy tan text, sage green, and gold.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#c2b280",
+    "muted": "#8a8a82",
+    "accent": "#e4572e",
+    "ok": "#6b8f71",
+    "warn": "#ffb400",
+    "alarm": "#eb6832",
+    "low": "#d7263d",
+    "warm": "#ff6b35",
+    "moon": "#f2ede1",
+    "apps": {
+      "whatsapp": "#85954a",
+      "telegram": "#87818e",
+      "signal": "#8f678f",
+      "viber": "#ac5c90",
+      "mail": "#9f8897"
+    }
+  }
+}

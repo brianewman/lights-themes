@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "aquamarine",
+  "name": "Aquamarine",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Y2K seafoam and electric turquoise palette with muted driftwood warnings.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#7affe5",
+    "muted": "#69ffeb",
+    "accent": "#00f5e0",
+    "ok": "#00eeac",
+    "warn": "#3ee8a8",
+    "alarm": "#3ce3b9",
+    "low": "#919282",
+    "warm": "#1efff0",
+    "moon": "#7affdb",
+    "apps": {
+      "whatsapp": "#13e4a3",
+      "telegram": "#15d0e7",
+      "signal": "#1db6e8",
+      "viber": "#3aabe9",
+      "mail": "#2dd7f0"
+    }
+  }
+}

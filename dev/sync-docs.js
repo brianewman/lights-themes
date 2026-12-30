@@ -62,10 +62,46 @@ for (const t of manifest.themes) {
     source: fs.readFileSync(path.join(root, "themes", t.file), "utf8")
   };
 }
+presets.starter_p1 = {
+  id: "starter_p1",
+  name: "Starter Palette",
+  phase: 1,
+  isStarter: true,
+  description: "Minimal Phase 1 color-palette template.",
+  source: JSON.stringify({
+    version: 1,
+    id: "my-palette",
+    name: "My Palette",
+    author: "Your Name",
+    description: "Custom color palette for Dots.",
+    colors: {
+      background: "#000000",
+      grid: "#1b1b1b",
+      unlit: "#3a3a3a",
+      text: "#ffffff",
+      muted: "#a8a8a8",
+      accent: "#5ab9ff",
+      ok: "#18c418",
+      warn: "#f5c000",
+      alarm: "#ff9a3c",
+      low: "#ff5040",
+      warm: "#ff7a5c",
+      moon: "#ffd8a0",
+      apps: {
+        whatsapp: "#25d366",
+        telegram: "#2aabee",
+        signal: "#3a76f0",
+        viber: "#7360f2",
+        mail: "#5ab9ff"
+      }
+    }
+  }, null, 2) + "\n"
+};
 presets.starter = {
   id: "starter",
   name: "Starter Template",
   phase: 2,
+  isStarter: true,
   description: "Minimal JSON theme template (ThemeTemplate.json).",
   source: fs.readFileSync(path.join(root, "ThemeTemplate.json"), "utf8")
 };

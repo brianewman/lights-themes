@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "strawberry",
+  "name": "Strawberry Shortcake",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Y2K strawberry pink, frosting blush, warm peach, buttercream, and mint leaf.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#ffb8cf",
+    "muted": "#ffa156",
+    "accent": "#ff7aa7",
+    "ok": "#64ff8a",
+    "warn": "#ffe77a",
+    "alarm": "#ff828d",
+    "low": "#ff2d6e",
+    "warm": "#ff7a9a",
+    "moon": "#ffe77a",
+    "apps": {
+      "whatsapp": "#92a787",
+      "telegram": "#9593cb",
+      "signal": "#9d78cc",
+      "viber": "#b96dcd",
+      "mail": "#ad9ad3"
+    }
+  }
+}

@@ -50,6 +50,70 @@
       "file": "stealth-mono.json"
     },
     {
+      "id": "ambience",
+      "name": "Ambience Violet",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Monochrome electric violet palette from PR #6's Ambience preview.",
+      "phase": 1,
+      "file": "ambience.json"
+    },
+    {
+      "id": "aquamarine",
+      "name": "Aquamarine",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Y2K seafoam and electric turquoise palette with muted driftwood warnings.",
+      "phase": 1,
+      "file": "aquamarine.json"
+    },
+    {
+      "id": "bubblegum",
+      "name": "Bubblegum",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Y2K hot-pink, lavender, lemon, and mint candy palette.",
+      "phase": 1,
+      "file": "bubblegum.json"
+    },
+    {
+      "id": "icecream",
+      "name": "Ice Cream",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Pastel sherbet palette with sky blue, peach, mint, lavender, and lemon.",
+      "phase": 1,
+      "file": "icecream.json"
+    },
+    {
+      "id": "numetal",
+      "name": "Nu-Metal",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Stark poster look: crimson clock, silver-white text, steel grey, and olive.",
+      "phase": 1,
+      "file": "numetal.json"
+    },
+    {
+      "id": "skater",
+      "name": "Skater",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Skate-deck palette: burnt orange clock, sandy tan text, sage green, and gold.",
+      "phase": 1,
+      "file": "skater.json"
+    },
+    {
+      "id": "strawberry",
+      "name": "Strawberry Shortcake",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Y2K strawberry pink, frosting blush, warm peach, buttercream, and mint leaf.",
+      "phase": 1,
+      "file": "strawberry.json"
+    },
+    {
+      "id": "tangerine",
+      "name": "Tangerine Dream",
+      "author": "mechanical-dance (PR #6)",
+      "description": "Warm citrus tangerine clock with sunny yellow text and electric lime accents.",
+      "phase": 1,
+      "file": "tangerine.json"
+    },
+    {
       "id": "clean",
       "name": "Clean",
       "author": "Brian Newman",

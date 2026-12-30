@@ -15,6 +15,15 @@ Work on both **Phase 1** (colors-only PR) and **Phase 2** Lights:
 - **Game Boy Olive** (`themes/gameboy-olive.json`) — authentic 4-shade DMG-01 olive LCD palette
 - **Colodore Blue** (`themes/colodore-blue.json`) — Commodore 64 VIC-II blue palette on Dots
 - **Stealth Mono** (`themes/stealth-mono.json`) — grid-less pure black with ice-white dots
+- **PR #6 Colorways** (adapted from [PR #6](https://github.com/hozemigel/callback-lights/pull/6) by `mechanical-dance`):
+  - **Ambience Violet** (`themes/ambience.json`) — monochrome electric violet palette
+  - **Aquamarine** (`themes/aquamarine.json`) — Y2K seafoam and electric turquoise palette
+  - **Bubblegum** (`themes/bubblegum.json`) — hot-pink, lavender, lemon, and mint candy palette
+  - **Ice Cream** (`themes/icecream.json`) — pastel sherbet sky blue, peach, mint, and lavender
+  - **Nu-Metal** (`themes/numetal.json`) — crimson clock, silver-white text, steel grey, and olive
+  - **Skater** (`themes/skater.json`) — burnt orange clock, sandy tan text, sage green, and gold
+  - **Strawberry Shortcake** (`themes/strawberry.json`) — strawberry pink, blush, peach, buttercream, and mint
+  - **Tangerine Dream** (`themes/tangerine.json`) — warm citrus tangerine, sunny yellow, and electric lime
 
 ### Phase 2 — Rich Declarative JSON Themes
 Add custom `frame`, `typography`, and `elements` (and gracefully apply their `colors` if running Phase 1 Lights):

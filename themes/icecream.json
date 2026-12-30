@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "icecream",
+  "name": "Ice Cream",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Pastel sherbet palette with sky blue, peach, mint, lavender, and lemon.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#ff9b7a",
+    "muted": "#d67aff",
+    "accent": "#7ac4ff",
+    "ok": "#7affc1",
+    "warn": "#ffe37a",
+    "alarm": "#ffca7a",
+    "low": "#ff6f91",
+    "warm": "#ff9b7a",
+    "moon": "#ffe37a",
+    "apps": {
+      "whatsapp": "#50ccb3",
+      "telegram": "#52b8f7",
+      "signal": "#5a9df8",
+      "viber": "#7792f9",
+      "mail": "#6abfff"
+    }
+  }
+}

@@ -10,7 +10,7 @@ BuildArch:  noarch
 %define __os_install_post %{nil}
 
 %description
-Standalone Sailfish OS theme picker app and data-only JSON theme pack (6 Dots color
+Standalone Sailfish OS theme picker app and data-only JSON theme pack (14 Dots color
 palettes + Clean, Terminal, Digital, C64, and LCARS) for Callback Lights. Also discovers
 user-created .json themes in ~/.local/share/callback-lights/themes/ and
 ~/android_storage/LightsThemes/.

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "ambience",
+  "name": "Ambience Violet",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Monochrome electric violet palette from PR #6's Ambience preview.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#ab7aff",
+    "muted": "#995bff",
+    "accent": "#8b47ff",
+    "ok": "#7f33ff",
+    "warn": "#ab7aff",
+    "alarm": "#7729ff",
+    "low": "#6415ea",
+    "warm": "#6e1aff",
+    "moon": "#ab7aff",
+    "apps": {
+      "whatsapp": "#8b47ff",
+      "telegram": "#8b47ff",
+      "signal": "#8b47ff",
+      "viber": "#8b47ff",
+      "mail": "#8b47ff"
+    }
+  }
+}

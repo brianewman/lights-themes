@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "bubblegum",
+  "name": "Bubblegum",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Y2K hot-pink, lavender, lemon, and mint candy palette.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#ff6ec7",
+    "muted": "#ee7aff",
+    "accent": "#bd7aff",
+    "ok": "#7affb5",
+    "warn": "#ffe066",
+    "alarm": "#e868e9",
+    "low": "#ff2e9b",
+    "warm": "#ff6ec7",
+    "moon": "#ff7adf",
+    "apps": {
+      "whatsapp": "#71a7b3",
+      "telegram": "#7493f7",
+      "signal": "#7c78f8",
+      "viber": "#986df9",
+      "mail": "#8c9aff"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "numetal",
+  "name": "Nu-Metal",
+  "author": "mechanical-dance (PR #6)",
+  "description": "Stark poster look: crimson clock, silver-white text, steel grey, and olive.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#1b1b1b",
+    "unlit": "#3a3a3a",
+    "text": "#e6e6e6",
+    "muted": "#9a9a9a",
+    "accent": "#c81e3a",
+    "ok": "#5a5f52",
+    "warn": "#ffcc00",
+    "alarm": "#a64b2a",
+    "low": "#b00020",
+    "warm": "#ff4500",
+    "moon": "#8a8f98",
+    "apps": {
+      "whatsapp": "#525f57",
+      "telegram": "#525b5f",
+      "signal": "#52565f",
+      "viber": "#54525f",
+      "mail": "#52595f"
+    }
+  }
+}

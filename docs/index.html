@@ -59,8 +59,8 @@
 <body>
 <header>
   <div>
-    <h1>Callback Lights — JSON Theme Previewer &amp; Validator</h1>
-    <p>Live 128 &times; 160 front-screen emulator for data-only JSON themes (Phase 1 Colors &amp; Phase 2 Full) &bull; Drop any <code>.json</code> theme onto this page</p>
+    <h1 id="pageTitle">Callback Lights — JSON Theme Previewer &amp; Validator</h1>
+    <p id="pageSub">Live 128 &times; 160 front-screen emulator for data-only JSON themes (Phase 1 Colors &amp; Phase 2 Full) &bull; Drop any <code>.json</code> theme onto this page</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button id="btnEditor" class="primary">Toggle JSON Editor</button>
@@ -70,28 +70,7 @@
 </header>
 
 <div class="toolbar">
-  <select id="presetSelect" title="Choose a preset theme">
-    <option value="dots">Dots (Built-in)</option>
-    <optgroup label="Phase 1 — Color Palettes (Dots)">
-      <option value="phosphor-green">Phosphor Green</option>
-      <option value="amber-crt">Amber CRT</option>
-      <option value="night-red">Night Red</option>
-      <option value="gameboy-olive">Game Boy Olive</option>
-      <option value="colodore-blue">Colodore Blue</option>
-      <option value="stealth-mono">Stealth Mono</option>
-    </optgroup>
-    <optgroup label="Phase 2 — Rich JSON Themes">
-      <option value="clean">Clean</option>
-      <option value="terminal">Terminal</option>
-      <option value="digital">Digital</option>
-      <option value="c64">C64 (Colodore)</option>
-      <option value="lcars" selected>LCARS</option>
-    </optgroup>
-    <optgroup label="Custom">
-      <option value="starter">Starter Template</option>
-      <option value="custom">Custom / Dropped File</option>
-    </optgroup>
-  </select>
+  <select id="presetSelect" title="Choose a preset theme"></select>
   <label class="btn">Load .json <input id="fileInput" type="file" accept=".json" hidden></label>
   <div class="sep"></div>
   <select id="phaseMode" title="Simulate Phase 1 vs Phase 2 Lights hook">
@@ -147,7 +126,7 @@
   </section>
 </main>
 
-<footer>
+<footer id="pageFooter">
   See <code>THEME_GUIDE.md</code> &amp; <code>ThemeTemplate.json</code> for the full schema.
   Drop finished <code>.json</code> themes into <code>~/.local/share/callback-lights/themes/</code> or <code>android_storage/LightsThemes/</code> on your Callback 8020.
 </footer>
@@ -158,6 +137,8 @@
 (function() {
   var D = window.LightsDraw;
   var PRESETS = window.LIGHTS_PRESETS || {};
+  var params = new URLSearchParams(window.location.search || "");
+  var PHASE1_ONLY = params.get("phase") === "1" || params.get("mode") === "phase1" || window.LIGHTS_PHASE1_ONLY === true;
   var SCREENS = [
     { id: "clock", label: "Clock" },
     { id: "plain", label: "Plain Clock" },
@@ -177,12 +158,60 @@
   var grid = document.getElementById("grid");
   var codeEl = document.getElementById("code");
   var presetSel = document.getElementById("presetSelect");
+  var phaseModeEl = document.getElementById("phaseMode");
   var statusBadge = document.getElementById("statusBadge");
   var metaLine = document.getElementById("metaLine");
   var sizeLine = document.getElementById("sizeLine");
   var warningsBox = document.getElementById("warningsBox");
   var mainEl = document.getElementById("main");
   var canvases = {};
+
+  if (PHASE1_ONLY) {
+    document.title = "Callback Lights — JSON Color Theme Previewer";
+    document.getElementById("pageTitle").textContent = "Callback Lights — JSON Color Theme Previewer";
+    document.getElementById("pageSub").innerHTML = 'Live 128 &times; 160 front-screen emulator for data-only JSON color palettes &bull; Drop any <code>.json</code> theme onto this page';
+    document.getElementById("pageFooter").innerHTML = 'Drop finished <code>.json</code> color themes into <code>~/.local/share/callback-lights/themes/</code> or <code>android_storage/LightsThemes/</code> on your Callback 8020.';
+    phaseModeEl.value = "1";
+    phaseModeEl.style.display = "none";
+  }
+
+  function populatePresets() {
+    presetSel.innerHTML = "";
+    var optDots = document.createElement("option");
+    optDots.value = "dots";
+    optDots.textContent = "Dots (Built-in)";
+    presetSel.appendChild(optDots);
+
+    var p1Group = document.createElement("optgroup");
+    p1Group.label = PHASE1_ONLY ? "Color Palettes (Dots)" : "Phase 1 — Color Palettes (Dots)";
+    var p2Group = document.createElement("optgroup");
+    p2Group.label = "Phase 2 — Rich JSON Themes";
+
+    Object.keys(PRESETS).forEach(function(id) {
+      var p = PRESETS[id];
+      if (!p || p.isStarter) return;
+      var opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = p.name || id;
+      if ((p.phase || 1) === 1) p1Group.appendChild(opt);
+      else if (!PHASE1_ONLY) p2Group.appendChild(opt);
+    });
+    if (p1Group.children.length) presetSel.appendChild(p1Group);
+    if (!PHASE1_ONLY && p2Group.children.length) presetSel.appendChild(p2Group);
+
+    var customGroup = document.createElement("optgroup");
+    customGroup.label = "Custom";
+    var starterOpt = document.createElement("option");
+    starterOpt.value = PHASE1_ONLY ? "starter_p1" : "starter";
+    starterOpt.textContent = PHASE1_ONLY ? "Starter Palette" : "Starter Template";
+    customGroup.appendChild(starterOpt);
+    var customOpt = document.createElement("option");
+    customOpt.value = "custom";
+    customOpt.textContent = "Custom / Dropped File";
+    customGroup.appendChild(customOpt);
+    presetSel.appendChild(customGroup);
+  }
+  populatePresets();
 
   SCREENS.forEach(function(s) {
     var card = document.createElement("div");
@@ -226,7 +255,7 @@
     sizeLine.textContent = (src.length < 1024 ? src.length + " B" : (src.length / 1024).toFixed(1) + " KB") + " / 64 KB";
     try {
       var check = validateJson(src);
-      var phaseMode = document.getElementById("phaseMode").value;
+      var phaseMode = PHASE1_ONLY ? "1" : phaseModeEl.value;
       var effective = src;
       if (phaseMode === "1") {
         effective = JSON.stringify({ version: check.data.version || 1, name: check.data.name || "", colors: check.data.colors || {} });
@@ -239,7 +268,11 @@
       } else {
         var isP2 = !!(check.data.screens && typeof check.data.screens === "object");
         statusBadge.className = check.warns.length ? "badge warn" : "badge ok";
-        statusBadge.textContent = isP2 ? (phaseMode === "1" ? "Phase 2 (Previewing Phase 1 Colors)" : "Valid Phase 2 JSON") : "Valid Phase 1 Palette";
+        if (PHASE1_ONLY) {
+          statusBadge.textContent = isP2 ? "Valid Color Palette (extra keys ignored)" : "Valid Color Palette";
+        } else {
+          statusBadge.textContent = isP2 ? (phaseMode === "1" ? "Phase 2 (Previewing Phase 1 Colors)" : "Valid Phase 2 JSON") : "Valid Phase 1 Palette";
+        }
         metaLine.textContent = [check.data.name, check.data.author ? "by " + check.data.author : ""].filter(Boolean).join(" \u2022 ");
       }
       if (check.warns.length) {
@@ -330,7 +363,17 @@
   });
 
   document.getElementById("btnPrompt").addEventListener("click", function() {
-    var promptText =
+    var promptText = PHASE1_ONLY ? (
+      "Create a data-only JSON color palette theme (version: 1, max 64 KB, zero code) for Callback Lights (128x160 Dots front screen).\n\n" +
+      "Schema:\n" +
+      "- Metadata: version (1), id, name, author, description\n" +
+      "- colors: 6-digit hex strings (#rrggbb) for any subset of:\n" +
+      "  * background, grid, unlit (dot-matrix board)\n" +
+      "  * text, muted, accent (clock digits, date, headers, status)\n" +
+      "  * ok, warn, alarm, low, warm, moon (battery, weather, alerts)\n" +
+      "  * apps: optional map of lowercase app keywords (whatsapp, telegram, signal, viber, mail) to #rrggbb hex strings\n\n" +
+      "Palette idea: [DESCRIBE YOUR COLOR PALETTE IDEA HERE, e.g. Vaporwave neon / Sunset coral / Forest moss]"
+    ) : (
       "Create a data-only JSON theme (version: 1, max 64 KB, zero code) for Callback Lights (128x160 front screen).\n\n" +
       "Schema:\n" +
       "- Metadata: version (1), id, name, author, description\n" +
@@ -348,7 +391,8 @@
       "  * icon: {type:\"icon\", kind:\"app\"|\"bolt\"|\"handset\"|\"picture\", x?, y?, cx?, cy?, name?, scale?, color?, when?}\n" +
       "  * messages: {type:\"messages\", x, y, w, h, font?, fontName?, size?, lineHeight?, color?, markerColor?, when?}\n" +
       "- Color tokens: #rrggbb or $bg, $surface, $border, $unlit, $text, $muted, $accent, $ok, $warn, $alarm, $low, $warm, $app, $bat, $charge, $news, $colon, $rail0State..$rail2State\n\n" +
-      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 / Pip-Boy amber vault terminal / Braun minimalist watch]";
+      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 / Pip-Boy amber vault terminal / Braun minimalist watch]"
+    );
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptText).then(function() {
         var b = document.getElementById("btnPrompt");
@@ -361,7 +405,9 @@
   });
 
   setInterval(function() { if (document.getElementById("chkAnim").checked) renderAll((Date.now() - startTime) / 1000); }, 125);
-  loadPreset("lcars");
+  var defaultId = PHASE1_ONLY ? "aquamarine" : "lcars";
+  presetSel.value = defaultId;
+  loadPreset(defaultId);
 })();
 </script>
 </body>
