@@ -5,7 +5,6 @@ Summary:    Front screen themes and theme picker app for Callback Lights
 License:    MIT
 URL:        https://github.com/brianewman/lights-themes
 BuildArch:  noarch
-Requires:   sailfish-qml
 
 %define debug_package %{nil}
 %define __os_install_post %{nil}
@@ -34,7 +33,9 @@ if [ "$1" = 0 ]; then
 fi
 
 %files
+%dir /usr/share/lights-themes
 /usr/share/lights-themes/qml
+%dir /usr/share/callback-lights-themes
 /usr/share/callback-lights-themes/themes
 /usr/share/applications/lights-themes.desktop
 /usr/share/icons/hicolor/*/apps/lights-themes.png
