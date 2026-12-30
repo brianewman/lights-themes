@@ -438,14 +438,40 @@ function drawSkyEl(ctx, T, D, e, st) {
                 ctx.fillRect(cx - 1, cy - d, 2, 4); ctx.fillRect(cx - 1, cy + d - 4, 2, 4)
                 ctx.fillRect(cx - d - 2, cy, 4, 2); ctx.fillRect(cx + d - 2, cy, 4, 2)
             } else {
-                ctx.fillStyle = moonCol; ctx.fillRect(cx - 8, cy - 9, 14, 18)
-                ctx.fillStyle = T.c.bg; ctx.fillRect(cx - 1, cy - 11, 12, 14)
+                var moon = [
+                    "....####...",
+                    "..#####....",
+                    ".#####.....",
+                    ".####......",
+                    "####.......",
+                    "####.......",
+                    "####.......",
+                    ".####.....#",
+                    ".#####..###",
+                    "..########.",
+                    "....####..."
+                ]
+                ctx.fillStyle = moonCol
+                for (var mr = 0; mr < moon.length; mr++)
+                    for (var mc = 0; mc < moon[mr].length; mc++)
+                        if (moon[mr].charAt(mc) === "#") ctx.fillRect(cx - 12 + mc * 2, cy - 11 + mr * 2, 2, 2)
+                // Two tiny twinkling pixel stars
+                ctx.fillStyle = anim < 2 ? cloudCol : mutedCol
+                ctx.fillRect(cx + 9, cy - 8, 2, 2)
+                ctx.fillStyle = anim >= 2 ? cloudCol : mutedCol
+                ctx.fillRect(cx + 15, cy - 2, 2, 2)
             }
             return
         }
         if (k === "partly") {
             if (w.day) { ctx.fillStyle = sunCol; ctx.fillRect(cx + 8, cy - 10, 12, 10) }
-            else { ctx.fillStyle = moonCol; ctx.fillRect(cx + 8, cy - 12, 10, 12); ctx.fillStyle = T.c.bg; ctx.fillRect(cx + 13, cy - 13, 8, 9) }
+            else {
+                var m2 = ["...###.", ".####..", "####...", "###....", "####..#", ".#####.", "...###."]
+                ctx.fillStyle = moonCol
+                for (var m2r = 0; m2r < m2.length; m2r++)
+                    for (var m2c = 0; m2c < m2[m2r].length; m2c++)
+                        if (m2[m2r].charAt(m2c) === "#") ctx.fillRect(cx + 7 + m2c * 2, cy - 14 + m2r * 2, 2, 2)
+            }
         }
         ctx.fillStyle = k === "snow" || k === "partly" ? cloudCol : mutedCol
         ctx.fillRect(cx - 18, cy - 2, 36, 10); ctx.fillRect(cx - 12, cy - 8, 22, 8)
