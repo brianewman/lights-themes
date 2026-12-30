@@ -313,15 +313,38 @@ function segString(ctx, str, cx, cy, dw, dh, dt, onCol, offCol, colonOn) {
 function drawBigClock(ctx, T, D, hStr, mStr, colon, cx, cy, color) {
     var str = hStr + ":" + mStr
     if (T.typo.clock === "7seg") {
-        var dw = T.frame.style === "lcars" ? 16 : 21
-        var dh = T.frame.style === "lcars" ? 32 : 40
-        segString(ctx, str, cx, cy, dw, dh, 3.6, color, T.c.unlit, colon)
+        var dw = T.frame.style === "lcars" ? 16 : 24
+        var dh = T.frame.style === "lcars" ? 32 : 48
+        var dt = T.frame.style === "lcars" ? 3.2 : 4.5
+        segString(ctx, str, cx, cy, dw, dh, dt, color, T.c.unlit, colon)
         return
     }
     if (T.typo.clock === "bitmap" && T.typo.bm) {
         var sx = str.length <= 4 ? 3 : 2, sy = 4
         var disp = hStr + (colon ? ":" : " ") + mStr
         drawBitmapStr(ctx, T.typo.bm, disp, cx, cy, color, sx, sy, "center")
+        return
+    }
+    // Clean style: crisp white sans-serif digits with blinking accent dot colon
+    if (T.frame.style === "plain" && T.typo.clock === "sans") {
+        ctx.font = "bold 40px sans-serif"
+        ctx.textBaseline = "middle"
+        ctx.fillStyle = T.c.text
+        var dx = hStr.length === 1 ? -6 : 0
+        ctx.textAlign = "right"; ctx.fillText(hStr, cx + dx - 6, cy)
+        ctx.textAlign = "left";  ctx.fillText(mStr, cx + dx + 6, cy)
+        ctx.fillStyle = colon ? T.c.accent : T.c.unlit
+        ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 2.5, 0, Math.PI * 2); ctx.fill()
+        ctx.beginPath(); ctx.arc(cx + dx, cy + 7, 2.5, 0, Math.PI * 2); ctx.fill()
+        return
+    }
+    // CRT style: bold monospace with subtle phosphor glow pass
+    if (T.frame.style === "crt") {
+        var ts = hStr + (colon ? ":" : " ") + mStr
+        ctx.font = "bold 34px monospace"
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"
+        ctx.globalAlpha = 0.24; ctx.fillStyle = T.c.accent; ctx.fillText(ts, cx + 1, cy + 1)
+        ctx.globalAlpha = 1; ctx.fillStyle = T.c.text; ctx.fillText(ts, cx, cy)
         return
     }
     var fam = T.typo.clock === "mono" ? "monospace" : "sans-serif"
@@ -331,6 +354,33 @@ function drawBigClock(ctx, T, D, hStr, mStr, colon, cx, cy, color) {
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
     ctx.fillText(hStr + (colon ? ":" : " ") + mStr, cx, cy)
+}
+
+function drawBoltIcon(ctx, cx, cy, s, color) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(cx + 1 * s, cy - 9 * s)
+    ctx.lineTo(cx - 5 * s, cy + 1 * s)
+    ctx.lineTo(cx - 0.5 * s, cy + 1 * s)
+    ctx.lineTo(cx - 2 * s, cy + 9 * s)
+    ctx.lineTo(cx + 5 * s, cy - 1 * s)
+    ctx.lineTo(cx + 0.5 * s, cy - 1 * s)
+    ctx.closePath(); ctx.fill()
+}
+
+function drawBatteryShell(ctx, T, level, y) {
+    var low = level <= 15, col = low ? T.c.low : level >= 80 ? T.c.ok : T.c.accent
+    var bx = 24, bw = 44, bh = 10, by = y - 5
+    ctx.strokeStyle = low ? T.c.low : T.c.muted; ctx.lineWidth = 1.3
+    roundRect(ctx, bx, by, bw, bh, 2.5); ctx.stroke()
+    ctx.fillStyle = low ? T.c.low : T.c.muted
+    roundRect(ctx, bx + bw + 1.5, by + 2.8, 2.5, bh - 5.6, 1); ctx.fill()
+    var fw = Math.max(2, Math.round((bw - 4) * Math.min(100, level) / 100))
+    ctx.fillStyle = col
+    roundRect(ctx, bx + 2, by + 2, fw, bh - 4, 1.5); ctx.fill()
+    ctx.fillStyle = low ? T.c.low : T.c.text
+    ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"
+    ctx.fillText(level + "%", bx + bw + 9, y + 0.5)
 }
 
 function drawBigNumber(ctx, T, D, text, cx, cy, color) {
@@ -928,9 +978,9 @@ function cbmClear(ctx, T, D, lines, done, rest) {
 
 function headerArgsForFace(T, D, n) {
     if (T.frame.header !== "bar") return [T.el.headerTitle || "LIGHTS", ""]
-    if (!n) return [T.el.headerTitle || "LIGHTS", ""]
-    var l = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? ((n.kind || "NET") + " " + n.bars + "/5") : (T.el.headerTitle || "READY")
-    var r = n.wifi > 0 ? ("W:" + n.wifi) : ""
+    if (!n) return [T.frame.style === "crt" ? "CB-8020" : (T.el.headerTitle || "LIGHTS"), T.frame.style === "crt" ? "OK" : ""]
+    var l = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? (n.kind || "NET") : (T.el.headerTitle || "READY")
+    var r = n.wifi > 0 ? ("WF:" + n.wifi + "/3") : ""
     return [l, r]
 }
 
@@ -939,21 +989,67 @@ function face(ctx, T, D, time, level, colon, n) {
     var ha = headerArgsForFace(T, D, n)
     drawFrame(ctx, T, D, false, ha[0], ha[1])
     var box = contentBox(T)
+    // CRT header: draw crisp 5-bar signal meter inside top bar next to network kind
+    if (T.frame.style === "crt" && n && n.mobile === "bars") {
+        var bx = (ha[0].length + 1) * 6 + 8
+        for (var b = 0; b < 5; b++) {
+            ctx.fillStyle = b < n.bars ? T.c.accent : T.c.unlit
+            var bh = 3 + b * 2
+            ctx.fillRect(bx + b * 4, 17 - bh, 3, bh)
+        }
+    }
     if (n && T.frame.header !== "bar" && T.frame.style !== "lcars") drawSignal(ctx, T, D, n, box)
     if (T.frame.style === "lcars" && n) drawSignal(ctx, T, D, n, { x: box.x, y: box.y - 2, w: box.w, h: 16, cx: box.cx })
 
+    // Clean style face
+    if (T.frame.style === "plain" && T.typo.clock === "sans") {
+        var ccy = n ? 84 : 78
+        drawText(ctx, T, D, D.day(time), 64, n ? 40 : 34, 12, T.c.accent, "center", 116, true)
+        ctx.fillStyle = T.c.border; ctx.fillRect(46, n ? 51 : 45, 36, 1)
+        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, ccy, T.c.text)
+        if (level >= 0) drawBatteryShell(ctx, T, level, n ? 137 : 132)
+        finishFrame(ctx, T, D, colon)
+        return
+    }
+    // Digital 7-segment style face
+    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
+        if (n) { ctx.fillStyle = T.c.border; ctx.fillRect(8, 24, 112, 1) }
+        drawText(ctx, T, D, D.day(time), 64, n ? 38 : 30, 11, T.c.muted, "center", 116, true)
+        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, n ? 80 : 74, T.c.accent)
+        ctx.fillStyle = T.c.border; ctx.fillRect(8, 119, 112, 1)
+        if (level >= 0) {
+            var dCol = level <= 15 ? T.c.low : T.c.accent
+            for (var dc = 0, don = Math.round(level / 100 * 10); dc < 10; dc++) {
+                ctx.fillStyle = dc < don ? dCol : T.c.unlit
+                ctx.fillRect(8 + dc * 7, 132, 5, 12)
+            }
+            segString(ctx, String(level), 100, 138, 8, 14, 2, dCol, T.c.unlit, true)
+            drawText(ctx, T, D, "%", 115, 139, 10, dCol, "left", 14, true)
+        }
+        finishFrame(ctx, T, D, colon)
+        return
+    }
+    // Terminal CRT style face
+    if (T.frame.style === "crt") {
+        drawText(ctx, T, D, "> " + D.day(time) + " <", 64, 42, 11, T.c.warm, "center", 112, true)
+        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, 80, T.c.text)
+        ctx.fillStyle = T.c.border; ctx.fillRect(10, 112, 108, 1)
+        if (level >= 0) {
+            var tCol = level <= 15 ? T.c.low : T.c.accent
+            drawText(ctx, T, D, "PWR", 10, 127, 10, tCol, "left", 40, true)
+            drawText(ctx, T, D, level + "%", 118, 127, 10, tCol, "right", 44, true)
+            drawBar(ctx, T, 10, 137, 108, 9, level / 100, tCol)
+        }
+        finishFrame(ctx, T, D, colon)
+        return
+    }
+
     var topOff = T.frame.header === "bar" ? 22 : (n ? 18 : 6)
     var cy = box.y + topOff + Math.round((box.h - topOff - 32) / 2)
-
-    // Date
     drawText(ctx, T, D, D.day(time), box.cx, cy - 30, 11, T.c.muted, "center", box.w - 4, true)
     if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy - 21, box.w - 12, 1) }
-
-    // Big clock
     drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, box.cx, cy + 2, T.c.accent)
     if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy + 26, box.w - 12, 1) }
-
-    // Battery bar + percentage
     if (level >= 0) {
         var batCol = level <= 15 ? T.c.low : level >= 80 ? T.c.ok : T.c.accent
         var by = box.y + box.h - (T.el.footer && T.frame.style !== "lcars" ? 26 : 16)
@@ -966,29 +1062,76 @@ function face(ctx, T, D, time, level, colon, n) {
 
 function charge(ctx, T, D, time, level, t) {
     if (T.frame.style === "cbm") { cbmCharge(ctx, T, D, time, level, t); return }
+    var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level)), full = pct >= 100
+    var col = full ? T.c.ok : T.c.warn
+
+    // Digital 7-segment: vertical segmented battery shell on left + giant 7-seg % on right
+    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
+        drawFrame(ctx, T, D, false, "", "")
+        var dCol = full ? T.c.ok : T.c.alarm
+        ctx.strokeStyle = dCol; ctx.lineWidth = 2; ctx.strokeRect(11, 20, 32, 86)
+        ctx.fillStyle = dCol; ctx.fillRect(20, 14, 14, 6)
+        var segs = 10, filled = Math.round(pct / 100 * segs), pulse = Math.floor(((t || 0) * 6) % Math.max(1, filled + 2))
+        for (var i = 0; i < segs; i++) {
+            var sy = 97 - i * 8
+            if (i < filled) ctx.fillStyle = !full && i === pulse ? T.c.text : dCol
+            else if (!full && i === filled && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
+            else ctx.fillStyle = T.c.unlit
+            ctx.fillRect(15, sy, 24, 5.5)
+        }
+        var ps = String(pct)
+        segString(ctx, ps, 88, 58, ps.length > 2 ? 17 : 22, 44, 4, dCol, T.c.unlit, true)
+        drawText(ctx, T, D, full ? "FULL" : "CHG %", 88, 95, 11, T.c.muted, "center", 64, true)
+        ctx.fillStyle = T.c.border; ctx.fillRect(8, 118, 112, 1)
+        segString(ctx, D.clock(time), 64, 140, 10, 16, 2.2, T.c.text, T.c.unlit, true)
+        finishFrame(ctx, T, D, false)
+        return
+    }
+    // Terminal CRT: framed 12-cell sweep bar + [ CHARGING... ]
+    if (T.frame.style === "crt") {
+        drawFrame(ctx, T, D, false, "> PWR_CHG", D.clock(time))
+        drawText(ctx, T, D, pct + "%", 64, 62, 34, full ? T.c.text : T.c.warn, "center", 116, true)
+        var cells = 12, fl = Math.round(pct / 100 * cells), pl = Math.floor(((t || 0) * 6) % Math.max(1, fl + 2))
+        var x = 10, y = 92, w = 108, h = 22, gap = 2, cw = Math.floor((w - (cells - 1) * gap) / cells)
+        ctx.strokeStyle = T.c.border; ctx.lineWidth = 1; ctx.strokeRect(x - 2.5, y - 2.5, w + 5, h + 5)
+        for (var ci = 0; ci < cells; ci++) {
+            if (ci < fl) ctx.fillStyle = !full && ci === pl ? T.c.text : (full ? T.c.ok : T.c.warn)
+            else if (!full && ci === fl && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
+            else ctx.fillStyle = T.c.grid
+            ctx.fillRect(x + ci * (cw + gap), y, cw, h)
+        }
+        drawText(ctx, T, D, full ? "[ CHARGED ]" : "[ CHARGING... ]", 64, 136, 11, full ? T.c.ok : T.c.warm, "center", 116, true)
+        finishFrame(ctx, T, D, false)
+        return
+    }
+
     drawFrame(ctx, T, D, false, "POWER", D.clock(time))
     var box = contentBox(T)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-    }
-    var pct = Math.max(0, Math.min(100, level))
-    var col = pct >= 100 ? T.c.ok : T.c.warn
-
     if (T.el.charge === "ring") {
-        var r = Math.min(34, Math.floor(box.w * 0.32)), rcy = box.y + Math.round(box.h * 0.48)
-        ctx.strokeStyle = T.c.unlit; ctx.lineWidth = 6
-        ctx.beginPath(); ctx.arc(box.cx, rcy, r, 0, Math.PI * 2); ctx.stroke()
+        var r = 42, rcy = 66, start = -Math.PI / 2, end = start + Math.PI * 2 * (pct / 100)
+        ctx.strokeStyle = T.c.surface; ctx.lineWidth = 6
+        ctx.beginPath(); ctx.arc(64, rcy, r, 0, Math.PI * 2); ctx.stroke()
         ctx.strokeStyle = col; ctx.lineCap = "round"
-        var start = -Math.PI / 2, end = start + Math.PI * 2 * (pct / 100)
-        ctx.beginPath(); ctx.arc(box.cx, rcy, r, start, end); ctx.stroke()
-        drawText(ctx, T, D, pct + "%", box.cx, rcy, 20, T.c.text, "center", r * 1.7, true)
-        drawText(ctx, T, D, pct >= 100 ? "FULL" : "CHARGING", box.cx, rcy + r + 16, 10, col, "center", box.w, true)
+        if (pct > 0) { ctx.beginPath(); ctx.arc(64, rcy, r, start, end); ctx.stroke() }
+        if (!full && pct > 4) {
+            var pa = start + (end - start) * (((t || 0) % 1.8) / 1.8)
+            ctx.fillStyle = T.c.text
+            ctx.beginPath(); ctx.arc(64 + Math.cos(pa) * r, rcy + Math.sin(pa) * r, 3, 0, Math.PI * 2); ctx.fill()
+        }
+        drawBoltIcon(ctx, 64, rcy - 17, 1.0, col)
+        drawText(ctx, T, D, pct + "%", 64, rcy + 10, 24, T.c.text, "center", 76, true)
+        roundRect(ctx, 34, 126, 60, 22, 11)
+        ctx.fillStyle = T.c.surface; ctx.fill()
+        ctx.strokeStyle = T.c.border; ctx.lineWidth = 1; ctx.stroke()
+        drawText(ctx, T, D, D.clock(time), 64, 137.5, 12, T.c.text, "center", 54, true)
     } else {
+        if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+            drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+        }
         var mid = box.y + Math.round(box.h * 0.44)
         drawBigNumber(ctx, T, D, pct + "%", box.cx, mid, col)
-        var anim = pct >= 100 ? 1 : (0.55 + 0.45 * Math.sin(t * 4))
-        ctx.globalAlpha = anim
-        drawText(ctx, T, D, pct >= 100 ? "CHARGED" : (T.el.prompt + "CHARGING"), box.cx, mid + 30, 10, col, "center", box.w, true)
+        ctx.globalAlpha = full ? 1 : (0.55 + 0.45 * Math.sin(t * 4))
+        drawText(ctx, T, D, full ? "CHARGED" : (T.el.prompt + "CHARGING"), box.cx, mid + 30, 10, col, "center", box.w, true)
         ctx.globalAlpha = 1
         drawBar(ctx, T, box.x + 6, mid + 44, box.w - 12, 10, pct / 100, col)
     }
@@ -997,6 +1140,41 @@ function charge(ctx, T, D, time, level, t) {
 
 function battery(ctx, T, D, time, level) {
     if (T.frame.style === "cbm") { cbmBattery(ctx, T, D, time, level); return }
+    if (T.frame.style === "plain" && T.typo.clock === "sans") {
+        drawFrame(ctx, T, D, true, "", "")
+        drawText(ctx, T, D, D.clock(time), 64, 13, 12, T.c.muted, "center", 116, true)
+        var bx = 30, by = 48, bw = 64, bh = 34
+        ctx.strokeStyle = T.c.low; ctx.lineWidth = 3; roundRect(ctx, bx, by, bw, bh, 6); ctx.stroke()
+        ctx.fillStyle = T.c.low; roundRect(ctx, bx + bw + 3, by + 10, 5, 14, 2); ctx.fill()
+        roundRect(ctx, bx + 6, by + 6, Math.max(6, Math.round((bw - 12) * Math.max(0, level) / 100)), bh - 12, 3); ctx.fill()
+        drawText(ctx, T, D, level + "%", 64, 118, 30, T.c.low, "center", 116, true)
+        finishFrame(ctx, T, D, true)
+        return
+    }
+    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
+        drawFrame(ctx, T, D, true, "", "")
+        segString(ctx, D.clock(time), 64, 17, 9, 14, 2, T.c.muted, T.c.unlit, true)
+        ctx.fillStyle = T.c.border; ctx.fillRect(8, 30, 112, 1)
+        ctx.strokeStyle = T.c.low; ctx.lineWidth = 2.5; ctx.strokeRect(26, 44, 70, 34)
+        ctx.fillStyle = T.c.low; ctx.fillRect(96, 54, 6, 14)
+        for (var bi = 0, bn = Math.max(1, Math.round(level / 100 * 6)); bi < 6; bi++) {
+            ctx.fillStyle = bi < bn ? T.c.low : T.c.unlit
+            ctx.fillRect(32 + bi * 10, 50, 7, 22)
+        }
+        segString(ctx, String(level), 58, 118, 22, 40, 4, T.c.low, T.c.unlit, true)
+        drawText(ctx, T, D, "%", 90, 124, 16, T.c.low, "left", 24, true)
+        finishFrame(ctx, T, D, true)
+        return
+    }
+    if (T.frame.style === "crt") {
+        drawFrame(ctx, T, D, true, "! PWR_LOW", D.clock(time))
+        ctx.strokeStyle = T.c.low; ctx.lineWidth = 1.5; ctx.strokeRect(14.5, 42.5, 99, 32)
+        drawText(ctx, T, D, "LOW BATTERY", 64, 58.5, 12, T.c.low, "center", 94, true)
+        drawText(ctx, T, D, level + "%", 64, 108, 34, T.c.low, "center", 116, true)
+        drawBar(ctx, T, 12, 134, 104, 10, Math.max(0.08, level / 100), T.c.low)
+        finishFrame(ctx, T, D, true)
+        return
+    }
     drawFrame(ctx, T, D, true, "LOW BATT", D.clock(time))
     var box = contentBox(T)
     if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
