@@ -20,22 +20,1040 @@
     "warm": "#48e5f0",
     "moon": "#c8ffd4"
   },
-  "frame": {
-    "style": "crt",
-    "header": "bar",
-    "cardRadius": 0,
-    "scanlines": 0.28
-  },
-  "typography": {
-    "clock": "mono",
-    "text": "mono",
-    "uppercase": true
-  },
-  "elements": {
-    "icons": "ascii",
-    "bar": "blocks",
-    "charge": "bar",
-    "headerTitle": "SYS READY",
-    "prompt": "> "
+  "scanlines": 0.28,
+  "common": [
+    {
+      "type": "rect",
+      "x": 2.5,
+      "y": 2.5,
+      "w": 123,
+      "h": 155,
+      "stroke": "$border",
+      "strokeWidth": 1
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 2,
+      "w": 5,
+      "h": 1,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 2,
+      "w": 1,
+      "h": 5,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 121,
+      "y": 2,
+      "w": 5,
+      "h": 1,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 125,
+      "y": 2,
+      "w": 1,
+      "h": 5,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 157,
+      "w": 5,
+      "h": 1,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 153,
+      "w": 1,
+      "h": 5,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 121,
+      "y": 157,
+      "w": 5,
+      "h": 1,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 125,
+      "y": 153,
+      "w": 1,
+      "h": 5,
+      "fill": "$accent"
+    },
+    {
+      "type": "rect",
+      "x": 3,
+      "y": 3,
+      "w": 122,
+      "h": 18,
+      "fill": "$surface"
+    },
+    {
+      "type": "rect",
+      "x": 3,
+      "y": 21,
+      "w": 122,
+      "h": 1,
+      "fill": "$border"
+    }
+  ],
+  "screens": {
+    "face": [
+      {
+        "type": "signal",
+        "x": 7,
+        "y": 12,
+        "w": 114,
+        "style": "bars",
+        "color": "$accent",
+        "offColor": "$unlit",
+        "wifiColor": "$warm",
+        "errColor": "$low",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "CB-8020",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent",
+        "when": "!signal"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "OK",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm",
+        "when": "!signal"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 42,
+        "text": "> {day} <",
+        "font": "mono",
+        "size": 11,
+        "uppercase": true,
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 80,
+        "text": "{hour}{sep}{minute}",
+        "font": "mono",
+        "size": 34,
+        "color": "$text",
+        "glowColor": "$accent"
+      },
+      {
+        "type": "rect",
+        "x": 10,
+        "y": 112,
+        "w": 108,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 127,
+        "text": "PWR",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent",
+        "when": "level,!low"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 127,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$accent",
+        "when": "level,!low"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 127,
+        "text": "PWR",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$low",
+        "when": "level,low"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 127,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$low",
+        "when": "level,low"
+      },
+      {
+        "type": "bar",
+        "x": 10,
+        "y": 138,
+        "w": 108,
+        "h": 9,
+        "value": "level",
+        "style": "blocks",
+        "cells": 12,
+        "gap": 2,
+        "color": "$accent",
+        "offColor": "$grid",
+        "when": "level,!low"
+      },
+      {
+        "type": "bar",
+        "x": 10,
+        "y": 138,
+        "w": 108,
+        "h": 9,
+        "value": "level",
+        "style": "blocks",
+        "cells": 12,
+        "gap": 2,
+        "color": "$low",
+        "offColor": "$grid",
+        "when": "level,low"
+      }
+    ],
+    "charge": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> PWR_CHG",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$charge"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 62,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 34,
+        "color": "$text",
+        "when": "full"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 62,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 34,
+        "color": "$warn",
+        "when": "!full"
+      },
+      {
+        "type": "bar",
+        "x": 10,
+        "y": 92,
+        "w": 108,
+        "h": 22,
+        "value": "level",
+        "style": "blocks",
+        "cells": 12,
+        "gap": 2,
+        "color": "$charge",
+        "offColor": "$grid",
+        "borderColor": "$border",
+        "pulse": true,
+        "pulseColor": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 136,
+        "text": "[ CHARGED ]",
+        "font": "mono",
+        "size": 11,
+        "color": "$ok",
+        "when": "full"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 136,
+        "text": "[ CHARGING... ]",
+        "font": "mono",
+        "size": 11,
+        "color": "$warm",
+        "when": "!full"
+      }
+    ],
+    "battery": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "! PWR_LOW",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "rect",
+        "x": 14.5,
+        "y": 42.5,
+        "w": 99,
+        "h": 32,
+        "stroke": "$low",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 58.5,
+        "text": "LOW BATTERY",
+        "font": "mono",
+        "size": 12,
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 108,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 34,
+        "color": "$low"
+      },
+      {
+        "type": "bar",
+        "x": 12,
+        "y": 134,
+        "w": 104,
+        "h": 10,
+        "value": "level",
+        "style": "blocks",
+        "cells": 10,
+        "minLit": 1,
+        "color": "$low",
+        "offColor": "$grid"
+      }
+    ],
+    "call": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> IN_CALL",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "rect",
+        "x": 38.5,
+        "y": 32.5,
+        "w": 51,
+        "h": 38,
+        "stroke": "$border",
+        "strokeWidth": 1
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 45,
+        "text": "(( * ))",
+        "font": "mono",
+        "size": 11,
+        "color": "$ok",
+        "when": "blink"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 45,
+        "text": " ( * ) ",
+        "font": "mono",
+        "size": 11,
+        "color": "$unlit",
+        "when": "!blink"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 60,
+        "text": "RING",
+        "font": "mono",
+        "size": 11,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 108,
+        "text": "{who}",
+        "font": "mono",
+        "size": 14,
+        "uppercase": true,
+        "maxW": 112,
+        "maxLines": 2,
+        "color": "$text"
+      }
+    ],
+    "news": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> IN_CALL",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$ok",
+        "when": "call"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "! MISSED",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$low",
+        "when": "missed"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> MSG [{many}]",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent",
+        "when": "message,many"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> MSG",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent",
+        "when": "message,!many"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "rect",
+        "x": 38.5,
+        "y": 30.5,
+        "w": 51,
+        "h": 38,
+        "stroke": "$border",
+        "strokeWidth": 1,
+        "when": "!missed"
+      },
+      {
+        "type": "rect",
+        "x": 38.5,
+        "y": 30.5,
+        "w": 51,
+        "h": 38,
+        "stroke": "$low",
+        "strokeWidth": 1,
+        "when": "missed"
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 51,
+        "y": 36,
+        "scale": 1,
+        "color": "$app",
+        "when": "appSign"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 49,
+        "text": "[X]",
+        "font": "mono",
+        "size": 16,
+        "color": "$low",
+        "when": "missed"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 49,
+        "text": "MAIL",
+        "font": "mono",
+        "size": 12,
+        "color": "$accent",
+        "when": "message,!appSign"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 84,
+        "text": "{group}",
+        "font": "mono",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 112,
+        "color": "$warm",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 104,
+        "text": "{who}",
+        "font": "mono",
+        "size": 13,
+        "uppercase": true,
+        "maxW": 112,
+        "maxLines": 2,
+        "color": "$text",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 98,
+        "text": "{who}",
+        "font": "mono",
+        "size": 13,
+        "uppercase": true,
+        "maxW": 112,
+        "maxLines": 3,
+        "color": "$text",
+        "when": "!group"
+      }
+    ],
+    "textPage": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> {sender}",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "maxW": 78,
+        "uppercase": true,
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 31,
+        "text": "[{group}]",
+        "font": "mono",
+        "size": 9.5,
+        "align": "left",
+        "maxW": 114,
+        "uppercase": true,
+        "color": "$warm",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 7,
+        "y": 45,
+        "w": 114,
+        "h": 90,
+        "font": "mono",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": true,
+        "color": "$text",
+        "markerColor": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 7,
+        "y": 34,
+        "w": 114,
+        "h": 102,
+        "font": "mono",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": true,
+        "color": "$text",
+        "markerColor": "$accent",
+        "when": "!group"
+      },
+      {
+        "type": "rect",
+        "x": 7,
+        "y": 139,
+        "w": 114,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 148,
+        "text": "{age}",
+        "font": "mono",
+        "size": 9,
+        "align": "left",
+        "uppercase": true,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 148,
+        "text": "{pageFrac}",
+        "font": "mono",
+        "size": 9,
+        "align": "right",
+        "color": "$warm",
+        "when": "pages"
+      }
+    ],
+    "clear": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> {clearedLabel}",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "uppercase": true,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 86,
+        "text": "[ OK ]",
+        "font": "mono",
+        "size": 18,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "! {clearLabel}",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "uppercase": true,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 58,
+        "text": "{group}",
+        "font": "mono",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 110,
+        "color": "$warm",
+        "when": "!done,group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 80,
+        "text": "{who}",
+        "font": "mono",
+        "size": 12.5,
+        "uppercase": true,
+        "maxW": 110,
+        "maxLines": 2,
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 126,
+        "text": "- {yesLabel}",
+        "font": "mono",
+        "size": 11,
+        "align": "left",
+        "uppercase": true,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 126,
+        "text": "+ {noLabel}",
+        "font": "mono",
+        "size": 11,
+        "align": "right",
+        "uppercase": true,
+        "color": "$ok",
+        "when": "!done"
+      },
+      {
+        "type": "bar",
+        "x": 10,
+        "y": 142,
+        "w": 108,
+        "h": 6,
+        "value": "rest",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$low",
+        "offColor": "$grid",
+        "when": "!done,rest"
+      }
+    ],
+    "music": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> AUDIO",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 40,
+        "text": "{musicBadge}",
+        "font": "mono",
+        "size": 11,
+        "color": "$musicAccent",
+        "when": "!volume"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 33,
+        "text": "VOL {vol}/{volMax}",
+        "font": "mono",
+        "size": 10,
+        "color": "$warn",
+        "when": "volume"
+      },
+      {
+        "type": "bar",
+        "x": 10,
+        "y": 44,
+        "w": 108,
+        "h": 8,
+        "value": "volume",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$warn",
+        "offColor": "$grid",
+        "when": "volume"
+      },
+      {
+        "type": "rect",
+        "x": 10,
+        "y": 58,
+        "w": 108,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 82,
+        "text": "{song}",
+        "font": "mono",
+        "size": 12,
+        "uppercase": true,
+        "maxW": 110,
+        "maxLines": 3,
+        "lineHeight": 16,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 138,
+        "text": "> {artist}",
+        "font": "mono",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 110,
+        "color": "$warm",
+        "when": "artist"
+      }
+    ],
+    "weather": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> WEATHER",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 121,
+        "y": 12.5,
+        "text": "GPS",
+        "font": "mono",
+        "size": 10,
+        "align": "right",
+        "color": "$warm",
+        "when": "here"
+      },
+      {
+        "type": "sky",
+        "cx": 64,
+        "cy": 40,
+        "style": "ascii",
+        "size": 12,
+        "sunColor": "$warn",
+        "moonColor": "$moon",
+        "cloudColor": "$text",
+        "rainColor": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 78,
+        "text": "{temp}°",
+        "font": "mono",
+        "size": 36,
+        "color": "$text",
+        "glowColor": "$accent"
+      },
+      {
+        "type": "rect",
+        "x": 10,
+        "y": 104,
+        "w": 108,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{cityMark}{city}",
+        "font": "mono",
+        "size": 11.5,
+        "uppercase": true,
+        "maxW": 110,
+        "color": "$warm",
+        "when": "city"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 138,
+        "text": "HI:{high}°  LO:{low}°",
+        "font": "mono",
+        "size": 10.5,
+        "color": "$accent"
+      }
+    ],
+    "alarm": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> {alarmLabel}",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "uppercase": true,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{alarmTime}",
+        "font": "mono",
+        "size": 34,
+        "color": "$text",
+        "glowColor": "$warn",
+        "when": "ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{alarmTime}",
+        "font": "mono",
+        "size": 34,
+        "color": "$alarm",
+        "when": "!ringing"
+      },
+      {
+        "type": "rect",
+        "x": 12,
+        "y": 112,
+        "w": 104,
+        "h": 24,
+        "stroke": "$ringing",
+        "strokeWidth": 1.2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 124,
+        "text": "{alarmBelow}",
+        "font": "mono",
+        "size": 11,
+        "uppercase": true,
+        "maxW": 96,
+        "color": "$text"
+      }
+    ],
+    "countdown": [
+      {
+        "type": "text",
+        "x": 7,
+        "y": 12.5,
+        "text": "> TEST_LED",
+        "font": "mono",
+        "size": 10,
+        "align": "left",
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 72,
+        "text": "{seconds}",
+        "font": "mono",
+        "size": 42,
+        "color": "$text",
+        "glowColor": "$accent"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 112,
+        "w": 100,
+        "h": 10,
+        "value": "countdown",
+        "style": "blocks",
+        "cells": 10,
+        "color": "$warn",
+        "offColor": "$grid"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 138,
+        "text": "[ LIGHTS ON ]",
+        "font": "mono",
+        "size": 10.5,
+        "color": "$warm"
+      }
+    ]
   }
 }

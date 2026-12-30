@@ -26,7 +26,7 @@ ApplicationWindow {
     readonly property string hookCaps: String(themeCaps.value || "")
     readonly property string hookStatus: String(themeStatus.value || "")
     readonly property bool hookReady: hookApi === "json-1"
-    readonly property bool hasPhase2: hookCaps.indexOf("frame") >= 0
+    readonly property bool hasPhase2: hookCaps.indexOf("scenes") >= 0
 
     property int previewRev: 0
     property int catalogRev: 0
@@ -104,7 +104,7 @@ ApplicationWindow {
             if (data.name) info.name = String(data.name)
             if (data.author) info.author = String(data.author)
             if (data.description) info.description = String(data.description)
-            info.phase = (data.frame || data.typography || data.elements) ? 2 : 1
+            info.phase = (data.screens && typeof data.screens === "object") ? 2 : 1
             info.ok = true
         } catch (e) {
             info.error = "Invalid JSON"

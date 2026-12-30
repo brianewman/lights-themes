@@ -3,7 +3,7 @@
   "id": "starter",
   "name": "Starter JSON Theme",
   "author": "Your Name",
-  "description": "Minimal data-only JSON theme template. Remove frame/typography/elements for a Phase 1 colors-only Dots palette.",
+  "description": "Minimal declarative JSON scene template. Remove screens to make a Phase 1 colors-only Dots palette.",
   "colors": {
     "background": "#080c12",
     "surface": "#121a24",
@@ -20,20 +20,70 @@
     "warm": "#ff8866",
     "moon": "#ffe4b5"
   },
-  "frame": {
-    "style": "plain",
-    "header": "minimal",
-    "cardRadius": 8,
-    "scanlines": 0
-  },
-  "typography": {
-    "clock": "sans",
-    "text": "sans",
-    "uppercase": false
-  },
-  "elements": {
-    "icons": "vector",
-    "bar": "pill",
-    "charge": "ring"
+  "screens": {
+    "face": [
+      {
+        "type": "signal",
+        "x": 8,
+        "y": 12,
+        "w": 112,
+        "style": "vector",
+        "color": "$muted",
+        "offColor": "$unlit",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 38,
+        "text": "{day}",
+        "font": "sans",
+        "size": 12,
+        "color": "$muted"
+      },
+      {
+        "type": "rect",
+        "x": 10,
+        "y": 54,
+        "w": 108,
+        "h": 52,
+        "r": 10,
+        "fill": "$surface",
+        "stroke": "$accent",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 81,
+        "text": "{hour}{sep}{minute}",
+        "font": "mono",
+        "size": 32,
+        "color": "$text"
+      },
+      {
+        "type": "bar",
+        "x": 22,
+        "y": 126,
+        "w": 84,
+        "h": 8,
+        "value": "level",
+        "style": "pill",
+        "r": 4,
+        "color": "$bat",
+        "offColor": "$surface",
+        "when": "level"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 146,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted",
+        "when": "level"
+      }
+    ]
   }
 }

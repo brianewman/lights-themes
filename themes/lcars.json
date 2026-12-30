@@ -3,7 +3,7 @@
   "id": "lcars",
   "name": "LCARS",
   "author": "Brian Newman",
-  "description": "Star Trek LCARS computer interface with classic rounded elbow, segmented color rail, and pill bars.",
+  "description": "Star Trek LCARS computer interface with classic rounded elbows, segmented color rail, and pill bars.",
   "colors": {
     "background": "#000000",
     "surface": "#1a1420",
@@ -25,22 +25,763 @@
       "#9999ff"
     ]
   },
-  "frame": {
-    "style": "lcars",
-    "header": "lcars",
-    "cardRadius": 10,
-    "scanlines": 0
-  },
-  "typography": {
-    "clock": "sans",
-    "text": "sans",
-    "uppercase": true
-  },
-  "elements": {
-    "icons": "vector",
-    "bar": "pill",
-    "charge": "bar",
-    "headerTitle": "LCARS 47",
-    "footer": "STARDATE"
+  "common": [
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 2,
+      "w": 34,
+      "h": 24,
+      "r": 11,
+      "fill": "$rail0State"
+    },
+    {
+      "type": "rect",
+      "x": 24,
+      "y": 2,
+      "w": 102,
+      "h": 15,
+      "fill": "$rail0State"
+    },
+    {
+      "type": "rect",
+      "x": 22,
+      "y": 17,
+      "w": 20,
+      "h": 14,
+      "r": 7,
+      "fill": "$bg"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 29,
+      "w": 19,
+      "h": 34,
+      "fill": "$rail1State"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 66,
+      "w": 19,
+      "h": 44,
+      "fill": "$rail2State"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 113,
+      "w": 19,
+      "h": 24,
+      "fill": "$rail0State"
+    },
+    {
+      "type": "rect",
+      "x": 2,
+      "y": 136,
+      "w": 34,
+      "h": 22,
+      "r": 10,
+      "fill": "$rail1State"
+    },
+    {
+      "type": "rect",
+      "x": 24,
+      "y": 146,
+      "w": 102,
+      "h": 12,
+      "fill": "$rail1State"
+    },
+    {
+      "type": "rect",
+      "x": 22,
+      "y": 132,
+      "w": 20,
+      "h": 14,
+      "r": 6,
+      "fill": "$bg"
+    },
+    {
+      "type": "rect",
+      "x": 46,
+      "y": 2,
+      "w": 68,
+      "h": 15,
+      "fill": "$bg"
+    },
+    {
+      "type": "rect",
+      "x": 116,
+      "y": 2,
+      "w": 10,
+      "h": 15,
+      "r": 5,
+      "fill": "$rail2State"
+    },
+    {
+      "type": "rect",
+      "x": 42,
+      "y": 146,
+      "w": 62,
+      "h": 12,
+      "fill": "$bg"
+    },
+    {
+      "type": "text",
+      "x": 73,
+      "y": 152,
+      "text": "STARDATE",
+      "font": "sans",
+      "size": 8.5,
+      "color": "$rail1State"
+    }
+  ],
+  "screens": {
+    "face": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "LCARS 47",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State"
+      },
+      {
+        "type": "signal",
+        "x": 28,
+        "y": 28,
+        "w": 94,
+        "style": "vector",
+        "color": "$text",
+        "offColor": "$unlit",
+        "mutedColor": "$muted",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 50,
+        "text": "{day}",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 82,
+        "text": "{hour}{sep}{minute}",
+        "font": "sans",
+        "size": 32,
+        "color": "$accent"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 122,
+        "w": 58,
+        "h": 8,
+        "value": "level",
+        "style": "pill",
+        "r": 4,
+        "color": "$bat",
+        "offColor": "$unlit",
+        "when": "level"
+      },
+      {
+        "type": "text",
+        "x": 92,
+        "y": 126,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "left",
+        "color": "$text",
+        "when": "level,!low"
+      },
+      {
+        "type": "text",
+        "x": 92,
+        "y": 126,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "left",
+        "color": "$low",
+        "when": "level,low"
+      }
+    ],
+    "charge": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "POWER",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 34,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10.5,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 74,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 32,
+        "color": "$charge"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 104,
+        "text": "{chargeLabel}",
+        "font": "sans",
+        "size": 10,
+        "color": "$charge"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 120,
+        "w": 92,
+        "h": 10,
+        "value": "level",
+        "style": "pill",
+        "r": 5,
+        "color": "$charge",
+        "offColor": "$unlit"
+      }
+    ],
+    "battery": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "RED ALERT",
+        "font": "sans",
+        "size": 9,
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 70,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 34,
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 102,
+        "text": "LOW POWER",
+        "font": "sans",
+        "size": 10,
+        "color": "$low"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 120,
+        "w": 92,
+        "h": 8,
+        "value": "level",
+        "style": "pill",
+        "r": 4,
+        "color": "$low",
+        "offColor": "$unlit"
+      }
+    ],
+    "call": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "HAILING",
+        "font": "sans",
+        "size": 9,
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 42,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 66,
+        "text": "INCOMING",
+        "font": "sans",
+        "size": 11,
+        "color": "$ok",
+        "when": "blink"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 66,
+        "text": "INCOMING",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted",
+        "when": "!blink"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 96,
+        "text": "{who}",
+        "font": "sans",
+        "size": 16,
+        "uppercase": true,
+        "maxW": 94,
+        "maxLines": 2,
+        "color": "$text"
+      }
+    ],
+    "news": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "SUBSPACE",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State",
+        "when": "message"
+      },
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "MISSED",
+        "font": "sans",
+        "size": 9,
+        "color": "$low",
+        "when": "missed"
+      },
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "HAILING",
+        "font": "sans",
+        "size": 9,
+        "color": "$ok",
+        "when": "call"
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 62,
+        "y": 32,
+        "scale": 1,
+        "color": "$app",
+        "when": "appSign,!many"
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 50,
+        "y": 32,
+        "scale": 1,
+        "color": "$app",
+        "when": "appSign,many"
+      },
+      {
+        "type": "text",
+        "x": 82,
+        "y": 45,
+        "text": "x{many}",
+        "font": "sans",
+        "size": 13,
+        "align": "left",
+        "color": "$text",
+        "when": "appSign,many"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 45,
+        "text": "{kindLabel}",
+        "font": "sans",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 94,
+        "color": "$news",
+        "when": "!appSign"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 74,
+        "text": "{group}",
+        "font": "sans",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 94,
+        "color": "$muted",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 96,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13,
+        "uppercase": true,
+        "maxW": 94,
+        "maxLines": 2,
+        "color": "$text",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 88,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13,
+        "uppercase": true,
+        "maxW": 94,
+        "maxLines": 3,
+        "color": "$text",
+        "when": "!group"
+      }
+    ],
+    "textPage": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "{sender}",
+        "clip": 10,
+        "font": "sans",
+        "size": 9,
+        "uppercase": true,
+        "color": "$rail0State"
+      },
+      {
+        "type": "messages",
+        "x": 27,
+        "y": 32,
+        "w": 96,
+        "h": 94,
+        "font": "sans",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": true,
+        "color": "$text",
+        "markerColor": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 27,
+        "y": 134,
+        "text": "{age}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "left",
+        "uppercase": true,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 123,
+        "y": 134,
+        "text": "{pageFrac}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "right",
+        "color": "$accent",
+        "when": "pages"
+      }
+    ],
+    "clear": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "PURGED",
+        "font": "sans",
+        "size": 9,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 82,
+        "text": "{clearedLabel}",
+        "font": "sans",
+        "size": 15,
+        "uppercase": true,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "PURGE?",
+        "font": "sans",
+        "size": 9,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 66,
+        "text": "{who}",
+        "font": "sans",
+        "size": 12.5,
+        "uppercase": true,
+        "maxW": 94,
+        "maxLines": 2,
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 28,
+        "y": 112,
+        "text": "- {yesLabel}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "left",
+        "uppercase": true,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 122,
+        "y": 112,
+        "text": "+ {noLabel}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "right",
+        "uppercase": true,
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 128,
+        "w": 94,
+        "h": 6,
+        "value": "rest",
+        "style": "pill",
+        "r": 3,
+        "color": "$low",
+        "offColor": "$unlit",
+        "when": "!done,rest"
+      }
+    ],
+    "music": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "AUDIO",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State"
+      },
+      {
+        "type": "rect",
+        "x": 28,
+        "y": 30,
+        "w": 94,
+        "h": 20,
+        "r": 10,
+        "fill": "$surface",
+        "when": "!volume"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 40,
+        "text": "{musicBadge}",
+        "font": "sans",
+        "size": 10,
+        "color": "$musicAccent",
+        "when": "!volume"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 36,
+        "w": 94,
+        "h": 8,
+        "value": "volume",
+        "style": "pill",
+        "r": 4,
+        "color": "$warn",
+        "offColor": "$unlit",
+        "when": "volume"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 74,
+        "text": "{song}",
+        "font": "sans",
+        "size": 12.5,
+        "uppercase": true,
+        "maxW": 94,
+        "maxLines": 3,
+        "lineHeight": 16,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 126,
+        "text": "{artist}",
+        "font": "sans",
+        "size": 10.5,
+        "uppercase": true,
+        "maxW": 94,
+        "color": "$muted",
+        "when": "artist"
+      }
+    ],
+    "weather": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "SENSORS",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State"
+      },
+      {
+        "type": "sky",
+        "cx": 75,
+        "cy": 40,
+        "style": "vector",
+        "sunColor": "$warn",
+        "moonColor": "$moon",
+        "cloudColor": "$text",
+        "mutedColor": "$muted",
+        "rainColor": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 78,
+        "text": "{temp}°",
+        "font": "sans",
+        "size": 32,
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 108,
+        "text": "{cityDot}{city}",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "maxW": 94,
+        "color": "$text",
+        "when": "city"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 128,
+        "text": "↑{high}°  ↓{low}°",
+        "font": "sans",
+        "size": 10.5,
+        "color": "$warm"
+      }
+    ],
+    "alarm": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "CHRONO",
+        "font": "sans",
+        "size": 9,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 76,
+        "text": "{alarmTime}",
+        "font": "sans",
+        "size": 32,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 116,
+        "text": "{alarmBelow}",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "maxW": 94,
+        "color": "$text"
+      }
+    ],
+    "countdown": [
+      {
+        "type": "text",
+        "x": 80,
+        "y": 9.5,
+        "text": "DIAGNOSTIC",
+        "font": "sans",
+        "size": 9,
+        "color": "$rail0State"
+      },
+      {
+        "type": "text",
+        "x": 75,
+        "y": 70,
+        "text": "{seconds}",
+        "font": "sans",
+        "size": 38,
+        "color": "$accent"
+      },
+      {
+        "type": "bar",
+        "x": 28,
+        "y": 112,
+        "w": 94,
+        "h": 8,
+        "value": "countdown",
+        "style": "pill",
+        "r": 4,
+        "color": "$warn",
+        "offColor": "$unlit"
+      }
+    ]
   }
 }

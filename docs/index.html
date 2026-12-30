@@ -236,7 +236,7 @@
         statusBadge.textContent = "Invalid Theme";
         metaLine.textContent = res.error;
       } else {
-        var isP2 = !!(check.data.frame || check.data.typography || check.data.elements);
+        var isP2 = !!(check.data.screens && typeof check.data.screens === "object");
         statusBadge.className = check.warns.length ? "badge warn" : "badge ok";
         statusBadge.textContent = isP2 ? (phaseMode === "1" ? "Phase 2 (Previewing Phase 1 Colors)" : "Valid Phase 2 JSON") : "Valid Phase 1 Palette";
         metaLine.textContent = [check.data.name, check.data.author ? "by " + check.data.author : ""].filter(Boolean).join(" \u2022 ");
@@ -330,14 +330,24 @@
 
   document.getElementById("btnPrompt").addEventListener("click", function() {
     var promptText =
-      "Create a data-only JSON theme (version: 1, max 64 KB, no code) for Callback Lights (128x160 front screen).\n\n" +
+      "Create a data-only JSON theme (version: 1, max 64 KB, zero code) for Callback Lights (128x160 front screen).\n\n" +
       "Schema:\n" +
       "- Metadata: version (1), id, name, author, description\n" +
-      "- colors: 6-digit hex strings (#rrggbb) for background, surface, border, grid, unlit, text, muted, accent, ok, warn, alarm, low, warm, moon, optional apps map (whatsapp, telegram, signal, viber, mail), optional rail array of 3 hex colors (for lcars)\n" +
-      "- frame (optional Phase 2): style (dots|plain|crt|border|lcars), borderWidth (0..10), header (none|minimal|bar|lcars), cardRadius (0..16), scanlines (0..0.6), dividers (bool)\n" +
-      "- typography (optional Phase 2): clock (dots|sans|mono|7seg|bitmap), text (dots|sans|mono|bitmap), uppercase (bool), optional bitmapFont ({width: 3..12, height: 4..12, glyphs: {...}})\n" +
-      "- elements (optional Phase 2): icons (dots|vector|ascii|pixel), bar (dots|pill|blocks), charge (bolt|ring|bar), headerTitle, footer, cursor (bool), prompt, optional pictures map\n\n" +
-      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Pip-Boy amber vault terminal / Nintendo Game Boy DMG / Synthwave neon]";
+      "- colors: 6-digit hex strings (#rrggbb) for background, surface, border, grid, unlit, text, muted, accent, ok, warn, alarm, low, warm, moon, optional apps map, optional rail array of 3 hex colors\n" +
+      "- Optional top-level: scanlines (0..0.6), fonts ({ name: { width: 3..12, height: 4..12, glyphs: {...} } }), pictures ({ name: [...] }), common ([elements drawn first on every screen])\n" +
+      "- screens (optional Phase 2): object mapping any subset of face, charge, battery, call, news, textPage, clear, music, weather, alarm, countdown to an array of up to 48 declarative elements:\n" +
+      "  * rect: {type:\"rect\", x, y, w, h, r?, fill?, stroke?, strokeWidth?, when?}\n" +
+      "  * circle: {type:\"circle\", cx, cy, r, fill?, stroke?, when?}\n" +
+      "  * text: {type:\"text\", x, y, text:\"{hour}{sep}{minute}\", font:\"sans\"|\"mono\"|\"bitmap\", fontName?, size?, scaleX?, scaleY?, color?, align?, baseline?, maxW?, maxLines?, uppercase?, when?}\n" +
+      "  * 7seg: {type:\"7seg\", cx, cy, text:\"{hour}:{minute}\", dw, dh, dt?, color?, offColor?, colonWhen?, when?}\n" +
+      "  * bar: {type:\"bar\", x, y, w, h, value:\"level\"|\"rest\"|\"volume\"|\"countdown\", style:\"pill\"|\"blocks\"|\"battery\"|\"verticalBattery\", cells?, pulse?, color?, offColor?, when?}\n" +
+      "  * ring: {type:\"ring\", cx, cy, r, width?, value:\"level\", color?, offColor?, cometColor?, when?}\n" +
+      "  * signal: {type:\"signal\", x, y, w, style:\"vector\"|\"bars\"|\"pixel\", fontName?, color?, offColor?, when?}\n" +
+      "  * sky: {type:\"sky\", cx, cy, style:\"vector\"|\"blocky\"|\"ascii\"|\"pixel\", when?}\n" +
+      "  * icon: {type:\"icon\", kind:\"app\"|\"bolt\"|\"handset\"|\"picture\", x?, y?, cx?, cy?, name?, scale?, color?, when?}\n" +
+      "  * messages: {type:\"messages\", x, y, w, h, font?, fontName?, size?, lineHeight?, color?, markerColor?, when?}\n" +
+      "- Color tokens: #rrggbb or $bg, $surface, $border, $unlit, $text, $muted, $accent, $ok, $warn, $alarm, $low, $warm, $app, $bat, $charge, $news, $colon, $rail0State..$rail2State\n\n" +
+      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 / Pip-Boy amber vault terminal / Braun minimalist watch]";
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptText).then(function() {
         var b = document.getElementById("btnPrompt");

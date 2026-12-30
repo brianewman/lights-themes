@@ -6,30 +6,21 @@
     }
   };
   var TR = (function() {
-// Bounded, zero-code declarative JSON theme renderer for Callback Lights (Phase 2).
-// Renders Clean, Terminal, Digital, C64, LCARS, and custom JSON themes strictly from data.
+// Bounded, zero-code declarative JSON scene renderer for Callback Lights (Phase 2).
+// Completely theme-agnostic: renders any theme defined purely as JSON colors, optional
+// bitmap fonts / pixel pictures, and bounded per-screen lists of declarative primitives.
 // Strictly ES5 / QtQuick 2.6 Canvas 2D compatible (128 x 160).
 
+var MAX_ELEMENTS = 48
+var MAX_FONTS = 4
 var MAX_GLYPHS = 128
 var MAX_GLYPH_DIM = 12
 var MAX_PICTURES = 24
 var MAX_PIC_DIM = 24
 
-var FRAME_STYLES = { dots: 1, plain: 1, crt: 1, border: 1, cbm: 1, lcars: 1 }
-var HEADER_STYLES = { none: 1, minimal: 1, bar: 1, lcars: 1 }
-var CLOCK_STYLES = { dots: 1, sans: 1, mono: 1, "7seg": 1, bitmap: 1 }
-var TEXT_STYLES = { dots: 1, sans: 1, mono: 1, bitmap: 1 }
-var ICON_STYLES = { dots: 1, vector: 1, ascii: 1, pixel: 1 }
-var BAR_STYLES = { dots: 1, pill: 1, blocks: 1 }
-var CHARGE_STYLES = { bolt: 1, ring: 1, bar: 1 }
-
 function pickHex(obj, key, fallback) {
     var v = obj && typeof obj[key] === "string" ? obj[key].trim() : ""
     return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback
-}
-function pickEnum(obj, key, map, fallback) {
-    var v = obj && typeof obj[key] === "string" ? obj[key].trim().toLowerCase() : ""
-    return map[v] ? v : fallback
 }
 function clamp(v, lo, hi, fallback) {
     var n = Number(v)
@@ -54,6 +45,17 @@ function parseBitmapFont(raw) {
     return count > 0 ? { width: w, height: h, glyphs: glyphs } : null
 }
 
+function parseFonts(raw) {
+    var out = {}, count = 0
+    if (!raw || typeof raw !== "object") return out
+    for (var k in raw) {
+        if (count >= MAX_FONTS) break
+        var f = parseBitmapFont(raw[k])
+        if (f) { out[String(k).slice(0, 16)] = f; count++ }
+    }
+    return out
+}
+
 function parsePictures(raw) {
     var pics = {}, count = 0
     if (!raw || typeof raw !== "object") return pics
@@ -63,38 +65,28 @@ function parsePictures(raw) {
         if (!Array.isArray(rows) || rows.length === 0) continue
         var out = []
         for (var r = 0; r < MAX_PIC_DIM && r < rows.length; r++) out.push(String(rows[r] || "").slice(0, MAX_PIC_DIM))
-        pics[String(k).toLowerCase()] = out
+        pics[String(k).toLowerCase().slice(0, 24)] = out
         count++
     }
     return pics
 }
 
-// Returns null if theme only overrides Phase 1 colors (pure Dots mode); else returns bounded Phase 2 config.
+function parseElements(arr) {
+    if (!Array.isArray(arr)) return null
+    var out = []
+    for (var i = 0; i < arr.length && out.length < MAX_ELEMENTS; i++) {
+        var e = arr[i]
+        if (e && typeof e === "object" && typeof e.type === "string") out.push(e)
+    }
+    return out
+}
+
+// Returns null if JSON only defines Phase 1 colors (built-in Dots renders it); else returns bounded scene config.
 function parseConfig(data, pal) {
     if (!data || typeof data !== "object") return null
-    var hasRich = !!(data.frame || data.typography || data.elements)
-    if (!hasRich) return null
+    if (!data.screens || typeof data.screens !== "object") return null
 
-    var f = data.frame && typeof data.frame === "object" ? data.frame : {}
-    var ty = data.typography && typeof data.typography === "object" ? data.typography : {}
-    var el = data.elements && typeof data.elements === "object" ? data.elements : {}
     var col = data.colors && typeof data.colors === "object" ? data.colors : {}
-
-    var frameStyle = pickEnum(f, "style", FRAME_STYLES, "plain")
-    var clockStyle = pickEnum(ty, "clock", CLOCK_STYLES, "sans")
-    var textStyle = pickEnum(ty, "text", TEXT_STYLES, "sans")
-    var iconStyle = pickEnum(el, "icons", ICON_STYLES, "vector")
-    var barStyle = pickEnum(el, "bar", BAR_STYLES, "pill")
-    var chargeStyle = pickEnum(el, "charge", CHARGE_STYLES, "bar")
-
-    if (frameStyle === "dots" && clockStyle === "dots" && textStyle === "dots" && iconStyle === "dots" && barStyle === "dots" && chargeStyle === "bolt") {
-        return null
-    }
-
-    var bm = parseBitmapFont(ty.bitmapFont)
-    if (clockStyle === "bitmap" && !bm) clockStyle = "mono"
-    if (textStyle === "bitmap" && !bm) textStyle = "mono"
-
     var rail = []
     if (Array.isArray(col.rail)) {
         for (var i = 0; i < 4 && i < col.rail.length; i++) {
@@ -102,12 +94,19 @@ function parseConfig(data, pal) {
             if (/^#[0-9a-fA-F]{6}$/.test(rv)) rail.push(rv.toLowerCase())
         }
     }
-    if (rail.length < 3) rail = [pal.alarm, pal.accent, pal.warm]
+    var screens = {}, screenCount = 0
+    var validScreens = ["face", "charge", "battery", "call", "news", "textPage", "clear", "music", "weather", "alarm", "countdown"]
+    for (var s = 0; s < validScreens.length; s++) {
+        var sk = validScreens[s]
+        var list = parseElements(data.screens[sk])
+        if (list && list.length > 0) { screens[sk] = list; screenCount++ }
+    }
+    if (screenCount === 0) return null
 
     return {
         c: {
             bg: pal.bg,
-            surface: pickHex(col, "surface", frameStyle === "crt" ? "#0a1f10" : "#141a21"),
+            surface: pickHex(col, "surface", "#141a21"),
             border: pickHex(col, "border", pal.accent),
             grid: pal.grid,
             unlit: pal.unlit,
@@ -120,44 +119,63 @@ function parseConfig(data, pal) {
             low: pal.low,
             warm: pal.warm,
             moon: pal.moon,
-            rail: rail
+            rail0: rail[0] || pal.alarm,
+            rail1: rail[1] || pal.accent,
+            rail2: rail[2] || pal.warm
         },
-        frame: {
-            style: frameStyle,
-            borderWidth: Math.floor(clamp(f.borderWidth, 0, 10, frameStyle === "cbm" ? 4 : frameStyle === "border" ? 6 : 0)),
-            header: pickEnum(f, "header", HEADER_STYLES, frameStyle === "lcars" ? "lcars" : frameStyle === "crt" || frameStyle === "border" || frameStyle === "cbm" ? "bar" : "minimal"),
-            cardRadius: Math.floor(clamp(f.cardRadius, 0, 16, frameStyle === "plain" ? 8 : frameStyle === "lcars" ? 10 : 0)),
-            scanlines: clamp(f.scanlines, 0, 0.6, 0),
-            dividers: !!f.dividers
-        },
-        typo: {
-            clock: clockStyle,
-            text: textStyle,
-            uppercase: !!ty.uppercase,
-            bm: bm
-        },
-        el: {
-            icons: iconStyle,
-            bar: barStyle,
-            charge: chargeStyle,
-            footer: typeof el.footer === "string" ? el.footer.slice(0, 16) : "",
-            cursor: !!el.cursor,
-            prompt: typeof el.prompt === "string" ? el.prompt.slice(0, 4) : "",
-            headerTitle: typeof el.headerTitle === "string" ? el.headerTitle.slice(0, 16) : "",
-            banner: typeof el.banner === "string" ? el.banner.slice(0, 18) : "**** CBM 8020 ****",
-            blocksFree: typeof el.blocksFree === "string" ? el.blocksFree.slice(0, 18) : "664 BLOCKS FREE.",
-            diskId: typeof el.diskId === "string" ? el.diskId.slice(0, 2) : "2A",
-            musicTitle: typeof el.musicTitle === "string" ? el.musicTitle.slice(0, 12) : "SID PLAYER",
-            musicFooter: typeof el.musicFooter === "string" ? el.musicFooter.slice(0, 12) : "SID 6581",
-            pictures: parsePictures(el.pictures)
-        }
+        fonts: parseFonts(data.fonts),
+        pictures: parsePictures(data.pictures),
+        scanlines: clamp(data.scanlines, 0, 0.6, 0),
+        common: parseElements(data.common) || [],
+        screens: screens
     }
 }
 
-// ---------- Canvas geometry & text primitives ----------
+function hasScreen(T, name) {
+    return !!(T && T.screens && T.screens[name])
+}
+
+// ---------- Token & Condition Evaluation (pure lookup, zero eval) ----------
+
+function resolveColor(T, spec, st, fallback) {
+    if (!spec || typeof spec !== "string") return fallback || T.c.text
+    var s = spec.trim()
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase()
+    if (s.charAt(0) === "$") {
+        var k = s.slice(1)
+        if (st.colors && st.colors[k]) return st.colors[k]
+        if (T.c[k]) return T.c[k]
+    }
+    return fallback || T.c.text
+}
+
+function evalWhen(when, st) {
+    if (!when || typeof when !== "string") return true
+    var parts = when.split(",")
+    for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim()
+        if (!p) continue
+        var neg = p.charAt(0) === "!"
+        var key = neg ? p.slice(1) : p
+        var val = !!st.flags[key]
+        if (neg ? val : !val) return false
+    }
+    return true
+}
+
+function formatText(tpl, st, D) {
+    if (tpl === undefined || tpl === null) return ""
+    return String(tpl).replace(/\{([a-zA-Z0-9_:? ]+)\}/g, function(_, token) {
+        if (token.indexOf("tr:") === 0) return D.tr(token.slice(3))
+        var v = st.vars[token]
+        return v !== undefined && v !== null ? String(v) : ""
+    })
+}
+
+// ---------- Low-Level Drawing Primitives ----------
 
 function roundRect(ctx, x, y, w, h, r) {
-    r = Math.max(0, Math.min(r, w / 2, h / 2))
+    r = Math.max(0, Math.min(r || 0, w / 2, h / 2))
     ctx.beginPath()
     if (r <= 0) { ctx.rect(x, y, w, h); return }
     ctx.moveTo(x + r, y)
@@ -172,99 +190,52 @@ function roundRect(ctx, x, y, w, h, r) {
     ctx.closePath()
 }
 
-function contentBox(T) {
-    var st = T.frame.style
-    if (st === "lcars") return { x: 26, y: 24, w: 98, h: 118, cx: 75 }
-    if (st === "border") {
-        var bw = T.frame.borderWidth || 6
-        return { x: bw + 2, y: bw + 2, w: 128 - (bw + 2) * 2, h: 160 - (bw + 2) * 2, cx: 64 }
-    }
-    if (st === "crt") return { x: 6, y: 5, w: 116, h: 150, cx: 64 }
-    return { x: 6, y: 4, w: 116, h: 152, cx: 64 }
-}
+function padR(s, n) { while (s.length < n) s += " "; return s.slice(0, n) }
+function clipLen(s, n) { return s.length <= n ? s : s.slice(0, Math.max(1, n - 1)) + "." }
 
-function normStr(T, D, s) {
-    var out = String(s || "")
-    if (T.typo.uppercase || T.typo.text === "bitmap") out = D.latin(out)
-    return out
-}
-
-function drawBitmapStr(ctx, bm, str, x, y, color, sx, sy, align) {
-    sx = sx || 1; sy = sy || 1
+function drawBitmapText(ctx, bm, str, x, y, color, sx, sy, align, baseline) {
+    sx = Math.max(1, Math.min(6, Math.round(sx || 1)))
+    sy = Math.max(1, Math.min(6, Math.round(sy || sx)))
     var pitch = (bm.width + 1) * sx
     var totalW = str.length > 0 ? str.length * pitch - sx : 0
     var ox = align === "center" ? Math.round(x - totalW / 2) : align === "right" ? Math.round(x - totalW) : Math.round(x)
-    var oy = Math.round(y - (bm.height * sy) / 2)
+    var oy = baseline === "top" ? Math.round(y) : Math.round(y - (bm.height * sy) / 2)
     ctx.fillStyle = color
     for (var i = 0; i < str.length; i++) {
         var ch = str.charAt(i)
         var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()] || bm.glyphs[" "]
-        if (g) {
-            for (var r = 0; r < g.length; r++) {
-                var row = g[r]
-                for (var c = 0; c < row.length; c++) {
-                    if (row.charAt(c) !== "." && row.charAt(c) !== " ") {
-                        ctx.fillRect(ox + i * pitch + c * sx, oy + r * sy, sx, sy)
-                    }
+        if (!g) continue
+        for (var r = 0; r < g.length; r++) {
+            var row = g[r]
+            for (var c = 0; c < row.length; c++) {
+                if (row.charAt(c) !== "." && row.charAt(c) !== " ") {
+                    ctx.fillRect(ox + i * pitch + c * sx, oy + r * sy, sx, sy)
                 }
             }
         }
     }
 }
 
-function fontSpec(T, size, bold) {
-    var fam = T.typo.text === "mono" ? "monospace" : "sans-serif"
-    return (bold ? "bold " : "") + Math.round(size) + "px " + fam
-}
-
-function drawText(ctx, T, D, text, x, y, size, color, align, maxW, bold) {
-    var s = normStr(T, D, text)
-    align = align || "center"
-    if (T.typo.text === "bitmap" && T.typo.bm) {
-        var sc = size >= 18 ? 2 : 1
-        var pitch = (T.typo.bm.width + 1) * sc
-        if (maxW && s.length * pitch > maxW) {
-            var fit = Math.max(1, Math.floor(maxW / pitch))
-            s = s.length > fit && fit > 2 ? s.slice(0, fit - 2) + ".." : s.slice(0, fit)
+function wrapBitmap(s, cols, maxLines) {
+    var words = s.replace(/\s+/g, " ").trim().split(" "), out = [], line = ""
+    for (var i = 0; i < words.length; i++) {
+        var w = words[i]
+        if (!w) continue
+        var test = line ? line + " " + w : w
+        if (test.length <= cols) { line = test; continue }
+        if (line) { out.push(line); if (maxLines && out.length >= maxLines) return out; line = "" }
+        while (w.length > cols) {
+            out.push(w.slice(0, cols))
+            if (maxLines && out.length >= maxLines) return out
+            w = w.slice(cols)
         }
-        drawBitmapStr(ctx, T.typo.bm, s, x, y, color, sc, sc, align)
-        return
+        line = w
     }
-    ctx.fillStyle = color
-    ctx.font = fontSpec(T, size, bold)
-    ctx.textAlign = align
-    ctx.textBaseline = "middle"
-    if (maxW) s = D.ellipsis(ctx, s, maxW)
-    ctx.fillText(s, x, y)
+    if (line && (!maxLines || out.length < maxLines)) out.push(line)
+    return out
 }
 
-function wrapStr(ctx, T, D, text, size, maxW, maxLines, bold) {
-    var s = normStr(T, D, text).replace(/\s+/g, " ").trim()
-    if (!s) return []
-    if (T.typo.text === "bitmap" && T.typo.bm) {
-        var sc = size >= 18 ? 2 : 1
-        var cols = Math.max(4, Math.floor((maxW + sc) / ((T.typo.bm.width + 1) * sc)))
-        var words = s.split(" "), out = [], line = ""
-        for (var i = 0; i < words.length; i++) {
-            var w = words[i], test = line ? line + " " + w : w
-            if (test.length <= cols) { line = test; continue }
-            if (line) { out.push(line); if (maxLines && out.length >= maxLines) return out; line = "" }
-            while (w.length > cols) {
-                out.push(w.slice(0, cols))
-                if (maxLines && out.length >= maxLines) return out
-                w = w.slice(cols)
-            }
-            line = w
-        }
-        if (line && (!maxLines || out.length < maxLines)) out.push(line)
-        return out
-    }
-    ctx.font = fontSpec(T, size, bold)
-    return D.wrapText(ctx, s, maxW, maxLines)
-}
-
-// ---------- 7-Segment beveled renderer (for Digital) ----------
-
+// Beveled 7-segment renderer
 var SEG_MAP = {
     "0": 63, "1": 6, "2": 91, "3": 79, "4": 102, "5": 109, "6": 125, "7": 7, "8": 127, "9": 111,
     "-": 64, " ": 0
@@ -296,16 +267,17 @@ function segDigit(ctx, ch, x, y, w, h, t, onCol, offCol) {
     seg(16, function() { vSeg(ctx, x, y + midY + t / 2 + gap, vlBot, t) })
     seg(4,  function() { vSeg(ctx, x + w - t, y + midY + t / 2 + gap, vlBot, t) })
 }
-function segString(ctx, str, cx, cy, dw, dh, dt, onCol, offCol, colonOn) {
-    var gap = Math.max(3, Math.round(dw * 0.22)), colW = Math.max(5, Math.round(dt * 1.9))
+function drawSegString(ctx, str, cx, cy, dw, dh, dt, onCol, offCol, colonOn, align) {
+    var gap = Math.max(2, Math.round(dw * 0.22)), colW = Math.max(4, Math.round(dt * 1.9))
     var total = 0, i
     for (i = 0; i < str.length; i++) total += (str.charAt(i) === ":" ? colW : dw) + (i > 0 ? gap : 0)
-    var x = Math.round(cx - total / 2), y = Math.round(cy - dh / 2)
+    var x = align === "left" ? Math.round(cx) : align === "right" ? Math.round(cx - total) : Math.round(cx - total / 2)
+    var y = Math.round(cy - dh / 2)
     for (i = 0; i < str.length; i++) {
         var ch = str.charAt(i)
         if (ch === ":") {
             ctx.fillStyle = colonOn ? onCol : offCol
-            var s = Math.max(2.5, dt * 0.9)
+            var s = Math.max(2, dt * 0.9)
             ctx.fillRect(x + (colW - s) / 2, y + dh * 0.28 - s / 2, s, s)
             ctx.fillRect(x + (colW - s) / 2, y + dh * 0.72 - s / 2, s, s)
             x += colW + gap
@@ -316,198 +288,28 @@ function segString(ctx, str, cx, cy, dw, dh, dt, onCol, offCol, colonOn) {
     }
 }
 
-function drawBigClock(ctx, T, D, hStr, mStr, colon, cx, cy, color) {
-    var str = hStr + ":" + mStr
-    if (T.typo.clock === "7seg") {
-        var dw = T.frame.style === "lcars" ? 16 : 24
-        var dh = T.frame.style === "lcars" ? 32 : 48
-        var dt = T.frame.style === "lcars" ? 3.2 : 4.5
-        segString(ctx, str, cx, cy, dw, dh, dt, color, T.c.unlit, colon)
-        return
-    }
-    if (T.typo.clock === "bitmap" && T.typo.bm) {
-        var sx = str.length <= 4 ? 3 : 2, sy = 4
-        var disp = hStr + (colon ? ":" : " ") + mStr
-        drawBitmapStr(ctx, T.typo.bm, disp, cx, cy, color, sx, sy, "center")
-        return
-    }
-    // Clean style: crisp white sans-serif digits with blinking accent dot colon
-    if (T.frame.style === "plain" && T.typo.clock === "sans") {
-        ctx.font = "bold 40px sans-serif"
-        ctx.textBaseline = "middle"
-        ctx.fillStyle = T.c.text
-        var dx = hStr.length === 1 ? -6 : 0
-        ctx.textAlign = "right"; ctx.fillText(hStr, cx + dx - 6, cy)
-        ctx.textAlign = "left";  ctx.fillText(mStr, cx + dx + 6, cy)
-        ctx.fillStyle = colon ? T.c.accent : T.c.unlit
-        ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 2.5, 0, Math.PI * 2); ctx.fill()
-        ctx.beginPath(); ctx.arc(cx + dx, cy + 7, 2.5, 0, Math.PI * 2); ctx.fill()
-        return
-    }
-    // CRT style: bold monospace with subtle phosphor glow pass
-    if (T.frame.style === "crt") {
-        var ts = hStr + (colon ? ":" : " ") + mStr
-        ctx.font = "bold 34px monospace"
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"
-        ctx.globalAlpha = 0.24; ctx.fillStyle = T.c.accent; ctx.fillText(ts, cx + 1, cy + 1)
-        ctx.globalAlpha = 1; ctx.fillStyle = T.c.text; ctx.fillText(ts, cx, cy)
-        return
-    }
-    var fam = T.typo.clock === "mono" ? "monospace" : "sans-serif"
-    var sz = T.frame.style === "lcars" ? 32 : (T.typo.clock === "mono" ? 34 : 38)
-    ctx.fillStyle = color
-    ctx.font = "bold " + sz + "px " + fam
-    ctx.textAlign = "center"
-    ctx.textBaseline = "middle"
-    ctx.fillText(hStr + (colon ? ":" : " ") + mStr, cx, cy)
-}
-
-function drawBoltIcon(ctx, cx, cy, s, color) {
+function drawBolt(ctx, cx, cy, s, color) {
     ctx.fillStyle = color
     ctx.beginPath()
-    ctx.moveTo(cx + 1 * s, cy - 9 * s)
-    ctx.lineTo(cx - 5 * s, cy + 1 * s)
-    ctx.lineTo(cx - 0.5 * s, cy + 1 * s)
-    ctx.lineTo(cx - 2 * s, cy + 9 * s)
-    ctx.lineTo(cx + 5 * s, cy - 1 * s)
-    ctx.lineTo(cx + 0.5 * s, cy - 1 * s)
+    ctx.moveTo(cx + 1 * s, cy - 9 * s); ctx.lineTo(cx - 5 * s, cy + 1 * s); ctx.lineTo(cx - 0.5 * s, cy + 1 * s)
+    ctx.lineTo(cx - 2 * s, cy + 9 * s); ctx.lineTo(cx + 5 * s, cy - 1 * s); ctx.lineTo(cx + 0.5 * s, cy - 1 * s)
     ctx.closePath(); ctx.fill()
 }
 
-function drawBatteryShell(ctx, T, level, y) {
-    var low = level <= 15, col = low ? T.c.low : level >= 80 ? T.c.ok : T.c.accent
-    var bx = 24, bw = 44, bh = 10, by = y - 5
-    ctx.strokeStyle = low ? T.c.low : T.c.muted; ctx.lineWidth = 1.3
-    roundRect(ctx, bx, by, bw, bh, 2.5); ctx.stroke()
-    ctx.fillStyle = low ? T.c.low : T.c.muted
-    roundRect(ctx, bx + bw + 1.5, by + 2.8, 2.5, bh - 5.6, 1); ctx.fill()
-    var fw = Math.max(2, Math.round((bw - 4) * Math.min(100, level) / 100))
-    ctx.fillStyle = col
-    roundRect(ctx, bx + 2, by + 2, fw, bh - 4, 1.5); ctx.fill()
-    ctx.fillStyle = low ? T.c.low : T.c.text
-    ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"
-    ctx.fillText(level + "%", bx + bw + 9, y + 0.5)
-}
-
-function drawBigNumber(ctx, T, D, text, cx, cy, color) {
-    if (T.typo.clock === "7seg") {
-        var clean = String(text).replace(/[^0-9-]/g, "")
-        var dw = clean.length >= 3 ? 19 : 23, dh = 40
-        segString(ctx, clean, cx, cy, dw, dh, 3.6, color, T.c.unlit, true)
-        return
-    }
-    if (T.typo.clock === "bitmap" && T.typo.bm) {
-        drawBitmapStr(ctx, T.typo.bm, String(text), cx, cy, color, 3, 4, "center")
-        return
-    }
-    var fam = T.typo.clock === "mono" ? "monospace" : "sans-serif"
-    var sz = T.frame.style === "lcars" ? 34 : 38
+function drawHandset(ctx, cx, cy, s, color) {
+    ctx.save()
+    ctx.translate(cx, cy); ctx.rotate(-0.65)
+    ctx.strokeStyle = color; ctx.lineWidth = 3.2 * s; ctx.lineCap = "round"
+    ctx.beginPath(); ctx.arc(0, 4 * s, 11 * s, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke()
     ctx.fillStyle = color
-    ctx.font = "bold " + sz + "px " + fam
-    ctx.textAlign = "center"
-    ctx.textBaseline = "middle"
-    ctx.fillText(String(text), cx, cy)
+    ctx.beginPath(); ctx.arc(-9.5 * s, -2 * s, 3.2 * s, 0, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.arc(9.5 * s, -2 * s, 3.2 * s, 0, Math.PI * 2); ctx.fill()
+    ctx.restore()
 }
-
-// ---------- Frame & Chrome ----------
-
-function drawFrame(ctx, T, D, alertMode, headerLeft, headerRight) {
-    var st = T.frame.style, c = T.c
-    ctx.fillStyle = c.bg
-    ctx.fillRect(0, 0, 128, 160)
-
-    if (st === "border") {
-        var bw = T.frame.borderWidth || 6
-        ctx.fillStyle = c.border
-        ctx.fillRect(0, 0, 128, 160)
-        ctx.fillStyle = c.bg
-        ctx.fillRect(bw, bw, 128 - bw * 2, 160 - bw * 2)
-    } else if (st === "crt") {
-        ctx.strokeStyle = c.border
-        ctx.lineWidth = 1
-        ctx.strokeRect(2.5, 2.5, 123, 155)
-        ctx.fillStyle = c.accent
-        ctx.fillRect(2, 2, 5, 1); ctx.fillRect(2, 2, 1, 5)
-        ctx.fillRect(121, 2, 5, 1); ctx.fillRect(125, 2, 1, 5)
-        ctx.fillRect(2, 157, 5, 1); ctx.fillRect(2, 153, 1, 5)
-        ctx.fillRect(121, 157, 5, 1); ctx.fillRect(125, 153, 1, 5)
-    } else if (st === "lcars") {
-        var r0 = alertMode ? c.low : c.rail[0]
-        var r1 = alertMode ? c.low : c.rail[1]
-        var r2 = alertMode ? c.warn : c.rail[2]
-        // Top-left LCARS elbow sweeping into horizontal header bar
-        ctx.fillStyle = r0
-        roundRect(ctx, 2, 2, 34, 24, 11); ctx.fill()
-        ctx.fillRect(24, 2, 102, 15)
-        ctx.fillStyle = c.bg
-        roundRect(ctx, 22, 17, 20, 14, 7); ctx.fill()
-        // Left vertical segmented rail
-        ctx.fillStyle = r1; ctx.fillRect(2, 29, 19, 34)
-        ctx.fillStyle = r2; ctx.fillRect(2, 66, 19, 44)
-        ctx.fillStyle = r0; ctx.fillRect(2, 113, 19, 24)
-        // Bottom-left elbow sweeping into footer pill bar
-        ctx.fillStyle = r1
-        roundRect(ctx, 2, 136, 34, 22, 10); ctx.fill()
-        ctx.fillRect(24, 146, 102, 12)
-        ctx.fillStyle = c.bg
-        roundRect(ctx, 22, 132, 20, 14, 6); ctx.fill()
-        // Top-right rounded cap & header title pill cutout
-        ctx.fillStyle = c.bg
-        ctx.fillRect(46, 2, 68, 15)
-        ctx.fillStyle = r2
-        roundRect(ctx, 116, 2, 10, 15, 5); ctx.fill()
-        drawText(ctx, T, D, headerLeft || T.el.headerTitle || "LCARS", 80, 9.5, 9, r0, "center", 66, true)
-        if (T.el.footer) {
-            ctx.fillStyle = c.bg
-            ctx.fillRect(42, 146, 62, 12)
-            drawText(ctx, T, D, T.el.footer, 73, 152, 8.5, r1, "center", 60, true)
-        }
-        return
-    }
-
-    // Header bar for border / crt
-    if (T.frame.header === "bar") {
-        var bx = st === "border" ? (T.frame.borderWidth || 6) + 2 : 3
-        var by = st === "border" ? (T.frame.borderWidth || 6) + 2 : 3
-        var bw2 = 128 - bx * 2
-        var bh = st === "border" ? 13 : 18
-        ctx.fillStyle = st === "border" ? c.surface : c.surface
-        ctx.fillRect(bx, by, bw2, bh)
-        if (st === "crt") {
-            ctx.fillStyle = c.border
-            ctx.fillRect(bx, by + bh, bw2, 1)
-        }
-        var hTextCol = st === "border" ? c.bg : (alertMode ? c.low : c.accent)
-        var title = headerLeft || T.el.headerTitle || "LIGHTS"
-        drawText(ctx, T, D, title, bx + 4, by + bh / 2, st === "border" ? 9 : 10, hTextCol, "left", headerRight ? bw2 - 42 : bw2 - 8, true)
-        if (headerRight) {
-            drawText(ctx, T, D, headerRight, bx + bw2 - 4, by + bh / 2, st === "border" ? 9 : 10, st === "border" ? c.bg : c.warm, "right", 40, true)
-        }
-    }
-}
-
-function finishFrame(ctx, T, D, blink) {
-    if (T.el.footer && T.frame.style !== "lcars") {
-        var box = contentBox(T)
-        var y = box.y + box.h - 7
-        drawText(ctx, T, D, T.el.footer, box.x + 2, y, 9, T.c.text, "left", box.w - 14, false)
-        if (T.el.cursor && blink) {
-            var cx = box.x + 2 + T.el.footer.length * (T.typo.bm ? T.typo.bm.width + 1 : 6) + 2
-            ctx.fillStyle = T.c.text
-            ctx.fillRect(cx, y - 4, 6, 7)
-        }
-    }
-    if (T.frame.scanlines > 0) {
-        ctx.fillStyle = "rgba(0,0,0," + T.frame.scanlines + ")"
-        for (var y2 = 0; y2 < 160; y2 += 2) ctx.fillRect(0, y2, 128, 1)
-    }
-}
-
-// ---------- Pixel sprite & bar primitives ----------
 
 function drawPicture(ctx, T, rows, cx, cy, scale) {
-    if (!rows || !rows.length) return false
-    scale = scale || 2
+    if (!rows || !rows.length) return
+    scale = Math.max(1, Math.min(4, Math.round(scale || 2)))
     var h = rows.length, w = rows[0].length
     var ox = Math.round(cx - (w * scale) / 2), oy = Math.round(cy - (h * scale) / 2)
     var pal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
@@ -520,86 +322,158 @@ function drawPicture(ctx, T, rows, cx, cy, scale) {
             ctx.fillRect(ox + k * scale, oy + j * scale, scale, scale)
         }
     }
-    return true
 }
 
-function drawBar(ctx, T, x, y, w, h, frac, color) {
-    frac = Math.max(0, Math.min(1, frac))
-    if (T.el.bar === "blocks") {
-        var cells = Math.max(6, Math.min(16, Math.floor(w / 7)))
-        var gap = 2, cw = Math.max(2, Math.floor((w - (cells - 1) * gap) / cells))
-        var lit = frac > 0 ? Math.max(1, Math.round(frac * cells)) : 0
-        for (var i = 0; i < cells; i++) {
-            ctx.fillStyle = i < lit ? color : T.c.unlit
-            ctx.fillRect(x + i * (cw + gap), y, cw, h)
+// ---------- Element Executors ----------
+
+function drawSignalEl(ctx, T, D, e, st) {
+    var n = st.signal
+    if (!n) return
+    var x = Number(e.x) || 0, y = Number(e.y) || 0, w = Number(e.w) || 116
+    var style = e.style || "vector"
+    var col = resolveColor(T, e.color, st, T.c.text)
+    var off = resolveColor(T, e.offColor, st, T.c.unlit)
+    var muted = resolveColor(T, e.mutedColor, st, T.c.muted)
+    var errCol = resolveColor(T, e.errColor, st, T.c.low)
+    var bm = e.fontName && T.fonts[e.fontName] ? T.fonts[e.fontName] : null
+
+    if (style === "pixel" && bm) {
+        if (n.mobile === "plane") drawBitmapText(ctx, bm, "FLIGHT MODE", x, y, col, 1, 1, "left", "top")
+        else if (n.mobile === "none") drawBitmapText(ctx, bm, D.latin(D.tr("NO SIM")), x, y, errCol, 1, 1, "left", "top")
+        else if (n.mobile === "bars") {
+            drawBitmapText(ctx, bm, D.latin(n.kind || "NET").slice(0, 3), x, y, col, 1, 1, "left", "top")
+            for (var pb = 0; pb < 5; pb++) {
+                ctx.fillStyle = pb < n.bars ? col : off
+                var pbh = 3 + pb
+                ctx.fillRect(x + 24 + pb * 4, y + 7 - pbh, 3, pbh)
+            }
+        }
+        if (n.wifi > 0) {
+            drawBitmapText(ctx, bm, "WF", x + w - 36, y, col, 1, 1, "left", "top")
+            for (var pw = 0; pw < 3; pw++) {
+                ctx.fillStyle = pw < n.wifi ? col : off
+                ctx.fillRect(x + w - 19 + pw * 6, y + 1, 4, 6)
+            }
         }
         return
     }
-    var r = Math.min(T.frame.cardRadius, Math.floor(h / 2))
-    roundRect(ctx, x, y, w, h, r)
-    ctx.fillStyle = T.c.unlit
-    ctx.fill()
-    if (frac > 0) {
-        roundRect(ctx, x, y, Math.max(r * 2 || 3, Math.round(w * frac)), h, r)
-        ctx.fillStyle = color
-        ctx.fill()
-    }
-}
 
-function drawSignal(ctx, T, D, n, box) {
-    if (!n) return
-    var y = box.y + 8
-    if (T.el.icons === "ascii") {
-        var left = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? ((n.kind || "NET") + " " + n.bars + "/5") : "READY"
-        var right = n.wifi > 0 ? ("WF:" + n.wifi) : ""
-        if (T.frame.header === "bar") return // already shown in header bar
-        drawText(ctx, T, D, left, box.x + 2, y, 9, T.c.muted, "left", box.w * 0.6, true)
-        if (right) drawText(ctx, T, D, right, box.x + box.w - 2, y, 9, T.c.accent, "right", box.w * 0.35, true)
+    if (style === "bars") {
+        // Inline monospace status bar (network kind + 5 bars on left, WF:N/3 on right)
+        ctx.font = "bold 10px monospace"; ctx.textBaseline = "middle"
+        if (n.mobile === "plane") { ctx.fillStyle = col; ctx.textAlign = "left"; ctx.fillText("FLT MODE", x, y) }
+        else if (n.mobile === "none") { ctx.fillStyle = errCol; ctx.textAlign = "left"; ctx.fillText(D.tr("NO SIM"), x, y) }
+        else if (n.mobile === "bars") {
+            var kind = n.kind || "NET"
+            ctx.fillStyle = col; ctx.textAlign = "left"; ctx.fillText(kind, x, y)
+            var bx = x + (kind.length + 1) * 6 + 2
+            for (var tb = 0; tb < 5; tb++) {
+                ctx.fillStyle = tb < n.bars ? col : off
+                var tbh = 3 + tb * 2
+                ctx.fillRect(bx + tb * 4, y + 5 - tbh, 3, tbh)
+            }
+        }
+        if (n.wifi > 0) {
+            ctx.fillStyle = resolveColor(T, e.wifiColor, st, T.c.warm)
+            ctx.textAlign = "right"; ctx.fillText("WF:" + n.wifi + "/3", x + w, y)
+        }
         return
     }
-    // Vector / pixel signal bars & Wi-Fi arcs
+
+    // Smooth vector signal bars & Wi-Fi arcs
     if (n.mobile === "plane") {
-        drawText(ctx, T, D, "PLANE", box.x + 2, y, 9, T.c.text, "left", 44, true)
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = "round"
+        ctx.beginPath()
+        ctx.moveTo(x, y); ctx.lineTo(x + 12, y); ctx.moveTo(x + 6, y - 5); ctx.lineTo(x + 4, y + 5); ctx.moveTo(x + 1, y - 2); ctx.lineTo(x, y + 2)
+        ctx.stroke(); ctx.restore()
     } else if (n.mobile === "none") {
-        drawText(ctx, T, D, D.tr("NO SIM"), box.x + 2, y, 9, T.c.muted, "left", 48, true)
+        ctx.fillStyle = muted; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"
+        ctx.fillText(D.tr("NO SIM"), x, y)
     } else if (n.mobile === "bars") {
         for (var i = 0; i < 5; i++) {
-            var bh = 3 + i * 2
-            ctx.fillStyle = i < n.bars ? T.c.text : T.c.unlit
-            ctx.fillRect(box.x + 2 + i * 4.5, y + 5 - bh, 3, bh)
+            var bh = 3 + i * 2.2
+            ctx.fillStyle = i < n.bars ? col : off
+            roundRect(ctx, x + i * 4.5, y + 6 - bh, 3, bh, 1); ctx.fill()
         }
-        if (n.kind) drawText(ctx, T, D, n.kind, box.x + 27, y + 1, 8.5, T.c.muted, "left", 28, true)
+        if (n.kind) {
+            ctx.fillStyle = muted; ctx.font = "bold 9px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle"
+            ctx.fillText(n.kind, x + 25, y + 1)
+        }
     }
     if (n.wifi > 0) {
-        var wx = box.x + box.w - 9, wy = y + 4
-        ctx.fillStyle = n.wifi >= 1 ? T.c.text : T.c.unlit
+        var wx = x + w - 7, wy = y + 5
+        ctx.fillStyle = n.wifi >= 1 ? col : off
         ctx.beginPath(); ctx.arc(wx, wy, 1.5, 0, Math.PI * 2); ctx.fill()
-        ctx.lineCap = "round"; ctx.lineWidth = 1.4
+        ctx.lineCap = "round"; ctx.lineWidth = 1.5
         for (var a = 1; a <= 2; a++) {
-            ctx.strokeStyle = n.wifi >= a + 1 ? T.c.text : T.c.unlit
-            ctx.beginPath(); ctx.arc(wx, wy, a * 3.4 + 1, Math.PI * 1.22, Math.PI * 1.78); ctx.stroke()
+            ctx.strokeStyle = n.wifi >= a + 1 ? col : off
+            ctx.beginPath(); ctx.arc(wx, wy, a * 3.5 + 1, Math.PI * 1.22, Math.PI * 1.78); ctx.stroke()
         }
     }
 }
 
-function drawSky(ctx, T, D, code, day, step, cx, cy) {
-    var k = D.sky(code)
-    if (T.el.icons === "pixel" && T.el.pictures[k]) {
-        drawPicture(ctx, T, T.el.pictures[k], cx, cy, 2)
+function drawSkyEl(ctx, T, D, e, st) {
+    var w = st.weather
+    if (!w) return
+    var cx = Number(e.cx) || 64, cy = Number(e.cy) || 34
+    var k = D.sky(w.code), step = st.step || 0, style = e.style || "vector"
+    var sunCol = resolveColor(T, e.sunColor, st, T.c.warn)
+    var moonCol = resolveColor(T, e.moonColor, st, T.c.moon)
+    var cloudCol = resolveColor(T, e.cloudColor, st, T.c.text)
+    var mutedCol = resolveColor(T, e.mutedColor, st, T.c.muted)
+    var rainCol = resolveColor(T, e.rainColor, st, T.c.accent)
+
+    if (style === "pixel" && T.pictures[k]) {
+        drawPicture(ctx, T, T.pictures[k], cx, cy, e.scale || 2)
         return
     }
-    if (T.el.icons === "ascii") {
-        var tag = k === "clear" ? (day ? "[SUN]" : "[MOON]") : "[" + k.toUpperCase() + "]"
-        var col = k === "clear" ? (day ? T.c.warn : T.c.moon) : k === "storm" ? T.c.warn : k === "rain" ? T.c.accent : T.c.text
-        drawText(ctx, T, D, tag, cx, cy, 12, col, "center", 90, true)
+    if (style === "ascii") {
+        var tag = k === "clear" ? (w.day ? "[SUN]" : "[MOON]") : "[" + k.toUpperCase() + "]"
+        var col = k === "clear" ? (w.day ? sunCol : moonCol) : k === "storm" ? sunCol : k === "rain" ? rainCol : cloudCol
+        ctx.fillStyle = col; ctx.font = "bold " + (e.size || 12) + "px monospace"
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(tag, cx, cy)
         return
     }
-    // Smooth vector weather icon
+    if (style === "blocky") {
+        var anim = step % 4
+        if (k === "clear") {
+            if (w.day) {
+                ctx.fillStyle = sunCol
+                ctx.fillRect(cx - 8, cy - 6, 16, 14); ctx.fillRect(cx - 5, cy - 9, 10, 20)
+                var d = anim < 2 ? 12 : 14
+                ctx.fillRect(cx - 1, cy - d, 2, 4); ctx.fillRect(cx - 1, cy + d - 4, 2, 4)
+                ctx.fillRect(cx - d - 2, cy, 4, 2); ctx.fillRect(cx + d - 2, cy, 4, 2)
+            } else {
+                ctx.fillStyle = moonCol; ctx.fillRect(cx - 8, cy - 9, 14, 18)
+                ctx.fillStyle = T.c.bg; ctx.fillRect(cx - 1, cy - 11, 12, 14)
+            }
+            return
+        }
+        if (k === "partly" && w.day) { ctx.fillStyle = sunCol; ctx.fillRect(cx + 8, cy - 10, 12, 10) }
+        ctx.fillStyle = k === "snow" || k === "partly" ? cloudCol : mutedCol
+        ctx.fillRect(cx - 18, cy - 2, 36, 10); ctx.fillRect(cx - 12, cy - 8, 22, 8)
+        if (k === "fog") {
+            ctx.fillStyle = rainCol
+            for (var f = 0; f < 2; f++) ctx.fillRect(cx - 20 + ((anim + f) % 2) * 4, cy + 11 + f * 4, 36, 2)
+        } else if (k === "rain" || k === "snow" || k === "storm") {
+            ctx.fillStyle = k === "snow" ? cloudCol : rainCol
+            for (var ri = 0; ri < 4; ri++) {
+                var dy = (step + ri * 2) % 6
+                ctx.fillRect(cx - 16 + ri * 10, cy + 10 + dy, 2, k === "snow" ? 2 : 4)
+            }
+            if (k === "storm" && step % 6 < 4) {
+                ctx.fillStyle = sunCol
+                ctx.fillRect(cx - 3, cy + 8, 5, 4); ctx.fillRect(cx - 5, cy + 12, 5, 4)
+            }
+        }
+        return
+    }
+
+    // Smooth vector weather
     if (k === "clear") {
-        if (day) {
-            ctx.fillStyle = T.c.warn
-            ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill()
-            ctx.strokeStyle = T.c.warn; ctx.lineWidth = 2; ctx.lineCap = "round"
+        if (w.day) {
+            ctx.fillStyle = sunCol; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill()
+            ctx.strokeStyle = sunCol; ctx.lineWidth = 2; ctx.lineCap = "round"
             var rot = (step % 8) * Math.PI / 16
             for (var i = 0; i < 8; i++) {
                 var ang = rot + i * Math.PI / 4
@@ -609,781 +483,463 @@ function drawSky(ctx, T, D, code, day, step, cx, cy) {
                 ctx.stroke()
             }
         } else {
-            ctx.fillStyle = T.c.moon
-            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill()
-            ctx.fillStyle = T.c.bg
-            ctx.beginPath(); ctx.arc(cx + 5, cy - 3, 8, 0, Math.PI * 2); ctx.fill()
+            ctx.fillStyle = moonCol; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill()
+            ctx.fillStyle = T.c.bg; ctx.beginPath(); ctx.arc(cx + 5, cy - 3, 8, 0, Math.PI * 2); ctx.fill()
         }
         return
     }
-    // Cloud base for partly, cloud, fog, rain, snow, storm
-    if (k === "partly" && day) {
-        ctx.fillStyle = T.c.warn
-        ctx.beginPath(); ctx.arc(cx + 9, cy - 6, 7, 0, Math.PI * 2); ctx.fill()
-    }
-    ctx.fillStyle = (k === "storm" || k === "rain" || k === "fog") ? T.c.muted : T.c.text
+    if (k === "partly" && w.day) { ctx.fillStyle = sunCol; ctx.beginPath(); ctx.arc(cx + 9, cy - 6, 7, 0, Math.PI * 2); ctx.fill() }
+    ctx.fillStyle = (k === "storm" || k === "rain" || k === "fog") ? mutedCol : cloudCol
     ctx.beginPath()
-    ctx.arc(cx - 8, cy, 7, 0, Math.PI * 2)
-    ctx.arc(cx, cy - 4, 9, 0, Math.PI * 2)
-    ctx.arc(cx + 9, cy, 7, 0, Math.PI * 2)
-    ctx.fillRect(cx - 8, cy, 17, 7)
-    ctx.fill()
+    ctx.arc(cx - 8, cy, 7, 0, Math.PI * 2); ctx.arc(cx, cy - 4, 9, 0, Math.PI * 2); ctx.arc(cx + 9, cy, 7, 0, Math.PI * 2)
+    ctx.fillRect(cx - 8, cy, 17, 7); ctx.fill()
     if (k === "rain" || k === "storm") {
-        ctx.fillStyle = T.c.accent
-        for (var r = 0; r < 3; r++) {
-            var dy = ((step + r * 2) % 6) * 1.6
-            ctx.fillRect(cx - 9 + r * 8, cy + 9 + dy, 2, 4)
-        }
-        if (k === "storm" && step % 6 < 4) {
-            ctx.fillStyle = T.c.warn
-            ctx.beginPath(); ctx.moveTo(cx + 1, cy + 7); ctx.lineTo(cx - 3, cy + 14); ctx.lineTo(cx + 1, cy + 14); ctx.lineTo(cx - 1, cy + 20); ctx.lineTo(cx + 5, cy + 12); ctx.lineTo(cx + 1, cy + 12); ctx.closePath(); ctx.fill()
-        }
+        ctx.fillStyle = rainCol
+        for (var vr = 0; vr < 3; vr++) { ctx.fillRect(cx - 9 + vr * 8, cy + 9 + ((step + vr * 2) % 6) * 1.6, 2, 4) }
+        if (k === "storm" && step % 6 < 4) drawBolt(ctx, cx, cy + 14, 0.7, sunCol)
     } else if (k === "snow") {
-        ctx.fillStyle = T.c.text
-        for (var sn = 0; sn < 4; sn++) {
-            var sdy = ((Math.floor(step / 2) + sn * 2) % 6) * 1.8
-            ctx.fillRect(cx - 11 + sn * 7, cy + 9 + sdy, 2.5, 2.5)
-        }
+        ctx.fillStyle = cloudCol
+        for (var sn = 0; sn < 4; sn++) { ctx.fillRect(cx - 11 + sn * 7, cy + 9 + ((Math.floor(step / 2) + sn * 2) % 6) * 1.8, 2.5, 2.5) }
     } else if (k === "fog") {
-        ctx.fillStyle = T.c.muted
-        ctx.fillRect(cx - 14, cy + 11, 28, 2)
-        ctx.fillRect(cx - 10, cy + 15, 20, 2)
+        ctx.fillStyle = mutedCol; ctx.fillRect(cx - 14, cy + 11, 28, 2); ctx.fillRect(cx - 10, cy + 15, 20, 2)
     }
 }
 
-// ---------- Authentic CBM / Commodore 8-bit disk-directory renderer (100% JSON data driven) ----------
+function drawBarEl(ctx, T, e, st) {
+    var x = Number(e.x) || 0, y = Number(e.y) || 0, w = Number(e.w) || 80, h = Number(e.h) || 8
+    var val = st.metrics[e.value]
+    var frac = val !== undefined ? Math.max(0, Math.min(1, val)) : 0
+    var col = resolveColor(T, e.color, st, T.c.accent)
+    var off = resolveColor(T, e.offColor, st, T.c.unlit)
+    var style = e.style || "pill"
 
-function cbmStr(D, text) { return D.latin(String(text || "")).replace(/\s+/g, " ").trim() }
-function cbmPadR(s, n) { while (s.length < n) s += " "; return s.slice(0, n) }
-function cbmClip(s, n) { return s.length <= n ? s : s.slice(0, Math.max(1, n - 1)) + "." }
-function cbmWrap(s, cols, maxLines) {
-    var words = s.split(" "), out = [], line = ""
-    for (var i = 0; i < words.length; i++) {
-        var w = words[i]
-        if (!w) continue
-        var test = line ? line + " " + w : w
-        if (test.length <= cols) { line = test; continue }
-        if (line) { out.push(line); if (maxLines && out.length >= maxLines) return out; line = "" }
-        while (w.length > cols) {
-            out.push(w.slice(0, cols))
-            if (maxLines && out.length >= maxLines) return out
-            w = w.slice(cols)
-        }
-        line = w
-    }
-    if (line && (!maxLines || out.length < maxLines)) out.push(line)
-    return out
-}
-function cbmPet(ctx, T, str, x, y, color, sx, sy) {
-    sx = sx || 1; sy = sy || 1
-    var bm = T.typo.bm
-    if (!bm) {
-        ctx.fillStyle = color; ctx.font = "bold " + (7 * sy) + "px monospace"
-        ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(str, x, y)
-        return
-    }
-    var step = (bm.width + 1) * sx
-    ctx.fillStyle = color
-    for (var i = 0; i < str.length; i++) {
-        var ch = str.charAt(i)
-        var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()] || bm.glyphs[" "]
-        if (g) {
-            for (var r = 0; r < g.length; r++) {
-                var row = g[r]
-                for (var c = 0; c < row.length; c++) {
-                    if (row.charAt(c) !== "." && row.charAt(c) !== " ") ctx.fillRect(x + i * step + c * sx, y + r * sy, sx, sy)
-                }
+    if (style === "battery") {
+        var bCol = resolveColor(T, e.borderColor, st, st.flags.low ? T.c.low : T.c.muted)
+        var lw = Number(e.strokeWidth) || 1.3, rad = Number(e.r) || 2.5
+        ctx.strokeStyle = bCol; ctx.lineWidth = lw
+        roundRect(ctx, x, y, w, h, rad); ctx.stroke()
+        ctx.fillStyle = bCol
+        var capW = Math.max(2.5, Math.round(h * 0.16)), capH = Math.max(4, Math.round(h * 0.44))
+        roundRect(ctx, x + w + Math.max(1.5, lw), y + (h - capH) / 2, capW, capH, 1.5); ctx.fill()
+        var pad = Math.max(2, Math.round(lw + 1.5))
+        if (e.cells) {
+            var cells = Math.max(2, Math.min(16, Math.round(e.cells))), gap = Number(e.gap) || 3
+            var innerW = w - pad * 2, cw = Math.max(2, Math.floor((innerW - (cells - 1) * gap) / cells))
+            var on = frac > 0 ? Math.max(1, Math.round(frac * cells)) : 0
+            for (var i = 0; i < cells; i++) {
+                ctx.fillStyle = i < on ? col : off
+                ctx.fillRect(x + pad + i * (cw + gap), y + pad, cw, h - pad * 2)
             }
-        }
-    }
-}
-function cbmMid(ctx, T, str, y, color, sx, sy) {
-    sx = sx || 1
-    var pitch = T.typo.bm ? (T.typo.bm.width + 1) : 7
-    var w = str.length > 0 ? str.length * pitch * sx - sx : 0
-    cbmPet(ctx, T, str, Math.round((128 - w) / 2), y, color, sx, sy)
-}
-function cbmScreen(ctx, T, borderCol) {
-    var bw = T.frame.borderWidth || 4
-    ctx.fillStyle = borderCol || T.c.border
-    ctx.fillRect(0, 0, 128, 160)
-    ctx.fillStyle = T.c.bg
-    ctx.fillRect(bw, bw, 128 - bw * 2, 160 - bw * 2)
-}
-function cbmDirHeader(ctx, T, D, title, rightCode, barCol) {
-    var col = barCol || T.c.text
-    var t = cbmClip(cbmStr(D, title), 10)
-    var code = cbmStr(D, rightCode || T.el.diskId || "2A").slice(0, 2)
-    cbmPet(ctx, T, "0", 7, 8, col, 1, 1)
-    ctx.fillStyle = col
-    ctx.fillRect(15, 7, 106, 9)
-    cbmPet(ctx, T, "\"" + cbmPadR(t, 10) + "\"" + cbmPadR(code, 2), 16, 8, T.c.bg, 1, 1)
-}
-function cbmDirRow(ctx, T, D, blocks, name, ext, y, nameCol, extCol) {
-    cbmPet(ctx, T, cbmPadR(String(blocks), 3), 7, y, T.c.text, 1, 1)
-    cbmPet(ctx, T, "\"" + cbmClip(cbmStr(D, name), 8) + "\"", 28, y, nameCol || T.c.muted, 1, 1)
-    cbmPet(ctx, T, cbmStr(D, ext || "PRG").slice(0, 3), 100, y, extCol || T.c.text, 1, 1)
-}
-function cbmReady(ctx, T, y, on, color) {
-    var col = color || T.c.text
-    cbmPet(ctx, T, T.el.footer || "READY.", 7, y, col, 1, 1)
-    if (T.el.cursor && on) { ctx.fillStyle = col; ctx.fillRect(7, y + 10, 6, 7) }
-}
-function cbmBar(ctx, T, x, y, cells, lit, onCol) {
-    for (var i = 0; i < cells; i++) {
-        ctx.fillStyle = i < lit ? (onCol || T.c.warn) : T.c.unlit
-        ctx.fillRect(x + i * 9, y, 7, 8)
-    }
-}
-function cbmSky(ctx, T, D, code, day, step) {
-    var k = D.sky(code), anim = (step || 0) % 4
-    if (k === "clear") {
-        if (day) {
-            ctx.fillStyle = T.c.warn
-            ctx.fillRect(56, 26, 16, 14); ctx.fillRect(59, 23, 10, 20)
-            var d = anim < 2 ? 12 : 14
-            ctx.fillRect(63, 32 - d, 2, 4); ctx.fillRect(63, 32 + d - 4, 2, 4)
-            ctx.fillRect(64 - d - 2, 32, 4, 2); ctx.fillRect(64 + d - 2, 32, 4, 2)
         } else {
-            ctx.fillStyle = T.c.moon; ctx.fillRect(56, 23, 14, 18)
-            ctx.fillStyle = T.c.bg; ctx.fillRect(63, 21, 12, 14)
+            var fw = Math.max(2, Math.round((w - pad * 2) * frac))
+            ctx.fillStyle = col
+            roundRect(ctx, x + pad, y + pad, fw, h - pad * 2, Math.max(1, rad - 1)); ctx.fill()
         }
         return
     }
-    if (k === "partly" && day) { ctx.fillStyle = T.c.warn; ctx.fillRect(72, 22, 12, 10) }
-    ctx.fillStyle = k === "snow" || k === "partly" ? T.c.accent : T.c.muted
-    ctx.fillRect(46, 30, 36, 10); ctx.fillRect(52, 24, 22, 8)
-    if (k === "fog") {
-        ctx.fillStyle = T.c.warm
-        for (var f = 0; f < 2; f++) ctx.fillRect(44 + ((anim + f) % 2) * 4, 43 + f * 4, 36, 2)
-    } else if (k === "rain" || k === "snow" || k === "storm") {
-        ctx.fillStyle = k === "snow" ? T.c.accent : T.c.warm
-        for (var i = 0; i < 4; i++) {
-            var dy = ((step || 0) + i * 2) % 6
-            ctx.fillRect(48 + i * 10, 42 + dy, 2, k === "snow" ? 2 : 4)
+
+    if (style === "verticalBattery") {
+        var vbCol = resolveColor(T, e.borderColor, st, col)
+        ctx.strokeStyle = vbCol; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h)
+        ctx.fillStyle = vbCol; ctx.fillRect(x + Math.round(w * 0.28), y - 6, Math.round(w * 0.44), 6)
+        var segs = Math.max(4, Math.min(16, Math.round(e.cells || 10))), filled = Math.round(frac * segs)
+        var pulse = e.pulse ? Math.floor(((st.t || 0) * 6) % Math.max(1, filled + 2)) : -1
+        var stepY = (h - 8) / segs, sh = Math.max(2, stepY - 2.5)
+        for (var vi = 0; vi < segs; vi++) {
+            var sy = y + h - 5 - (vi + 1) * stepY + 2
+            if (vi < filled) ctx.fillStyle = (!st.flags.full && vi === pulse) ? resolveColor(T, e.pulseColor, st, T.c.text) : col
+            else if (e.pulse && !st.flags.full && vi === filled && ((st.t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
+            else ctx.fillStyle = off
+            ctx.fillRect(x + 4, sy, w - 8, sh)
         }
-        if (k === "storm" && (step || 0) % 6 < 4) {
-            ctx.fillStyle = T.c.warn
-            ctx.fillRect(61, 40, 5, 4); ctx.fillRect(59, 44, 5, 4)
+        return
+    }
+
+    if (style === "blocks") {
+        var nCells = Math.max(4, Math.min(20, Math.round(e.cells || 12)))
+        var bGap = e.gap !== undefined ? Number(e.gap) : 2
+        var cellW = Math.max(2, Math.floor((w - (nCells - 1) * bGap) / nCells))
+        var lit = frac > 0 ? Math.max(e.minLit || 0, Math.round(frac * nCells)) : 0
+        if (e.borderColor) {
+            ctx.strokeStyle = resolveColor(T, e.borderColor, st, T.c.border); ctx.lineWidth = 1
+            ctx.strokeRect(x - 2.5, y - 2.5, w + 5, h + 5)
         }
+        var bp = e.pulse ? Math.floor(((st.t || 0) * 6) % Math.max(1, lit + 2)) : -1
+        for (var bi = 0; bi < nCells; bi++) {
+            if (bi < lit) ctx.fillStyle = (!st.flags.full && bi === bp) ? resolveColor(T, e.pulseColor, st, T.c.text) : col
+            else if (e.pulse && !st.flags.full && bi === lit && ((st.t || 0) % 1.0) < 0.5) ctx.fillStyle = resolveColor(T, e.blinkColor, st, col)
+            else ctx.fillStyle = off
+            ctx.fillRect(x + bi * (cellW + bGap), y, cellW, h)
+        }
+        return
+    }
+
+    // Smooth pill bar
+    var r = e.r !== undefined ? Number(e.r) : Math.floor(h / 2)
+    roundRect(ctx, x, y, w, h, r); ctx.fillStyle = off; ctx.fill()
+    if (frac > 0) {
+        roundRect(ctx, x, y, Math.max(r * 2 || 3, Math.round(w * frac)), h, r); ctx.fillStyle = col; ctx.fill()
     }
 }
 
-function cbmFace(ctx, T, D, time, level, colon, n) {
-    cbmScreen(ctx, T)
-    cbmDirHeader(ctx, T, D, D.day(time), T.el.diskId, T.c.text)
-    if (n) {
-        if (n.mobile === "plane") cbmPet(ctx, T, "FLIGHT MODE", 7, 22, T.c.warm, 1, 1)
-        else if (n.mobile === "none") cbmPet(ctx, T, cbmStr(D, D.tr("NO SIM")), 7, 22, T.c.low, 1, 1)
-        else if (n.mobile === "bars") {
-            cbmPet(ctx, T, cbmStr(D, n.kind || "NET").slice(0, 3), 7, 22, T.c.warm, 1, 1)
-            for (var b = 0; b < 5; b++) {
-                ctx.fillStyle = b < n.bars ? T.c.warm : T.c.unlit
-                var bh = 3 + b; ctx.fillRect(31 + b * 4, 29 - bh, 3, bh)
-            }
-        }
-        if (n.wifi > 0) {
-            cbmPet(ctx, T, "WF", 85, 22, T.c.warm, 1, 1)
-            for (var w = 0; w < 3; w++) {
-                ctx.fillStyle = w < n.wifi ? T.c.warm : T.c.unlit
-                ctx.fillRect(102 + w * 6, 23, 4, 6)
-            }
-        }
-    } else {
-        cbmMid(ctx, T, T.el.banner.slice(0, 16), 22, T.c.text, 1, 1)
-    }
-    cbmMid(ctx, T, D.hour(time.getHours()) + (colon ? ":" : " ") + D.two(time.getMinutes()), n ? 46 : 42, T.c.accent, 3, 4)
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 88, 114, 1)
-    if (level >= 0) {
-        var low = level <= 15
-        cbmDirRow(ctx, T, D, level, "BATTERY", low ? "LOW" : "PRG", 96, low ? T.c.low : T.c.muted, low ? T.c.low : T.c.warm)
-        cbmBar(ctx, T, 10, 108, 12, Math.round(level / 100 * 12), low ? T.c.low : T.c.ok)
-    }
-    cbmPet(ctx, T, T.el.blocksFree, 7, 122, T.c.text, 1, 1)
-    cbmReady(ctx, T, 134, colon, T.c.text)
-}
+function drawMessagesEl(ctx, T, D, e, st) {
+    var l = st.letter
+    if (!l) return
+    var x = Number(e.x) || 6, y = Number(e.y) || 26, w = Number(e.w) || 116, h = Number(e.h) || 104
+    var col = resolveColor(T, e.color, st, T.c.text)
+    var markCol = resolveColor(T, e.markerColor, st, T.c.accent)
+    var isBm = e.font === "bitmap" && e.fontName && T.fonts[e.fontName]
+    var bm = isBm ? T.fonts[e.fontName] : null
+    var step = Number(e.lineHeight) || (isBm ? 12 : 15)
+    var perPage = Math.max(2, Math.floor(h / step))
+    var rows = []
 
-function cbmCharge(ctx, T, D, time, level, t) {
-    var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level)), full = pct >= 100
-    cbmScreen(ctx, T)
-    cbmDirHeader(ctx, T, D, "CHARGER", "80", full ? T.c.ok : T.c.warn)
-    cbmMid(ctx, T, level >= 0 ? pct + "%" : "--%", 32, full ? T.c.ok : T.c.warn, 3, 4)
-    var cells = 12, filled = Math.round(pct / 100 * cells), pulse = Math.floor(((t || 0) * 6) % Math.max(1, filled + 2))
-    for (var i = 0; i < cells; i++) {
-        if (i < filled) ctx.fillStyle = !full && i === pulse ? T.c.accent : (full ? T.c.ok : T.c.warn)
-        else if (!full && i === filled && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
-        else ctx.fillStyle = T.c.unlit
-        ctx.fillRect(10 + i * 9, 74, 7, 12)
-    }
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 94, 114, 1)
-    cbmDirRow(ctx, T, D, pct, D.clock(time), "CLK", 102, T.c.accent, T.c.warm)
-    cbmPet(ctx, T, full ? "POWER FULL." : "LOADING POWER...", 7, 116, full ? T.c.ok : T.c.text, 1, 1)
-    cbmReady(ctx, T, 132, Math.floor((t || 0) * 2) % 2 === 0, T.c.text)
-}
-
-function cbmBattery(ctx, T, D, time, level) {
-    cbmScreen(ctx, T, T.c.low)
-    cbmDirHeader(ctx, T, D, "LOW BATT", "!!", T.c.low)
-    cbmMid(ctx, T, level + "%", 34, T.c.low, 3, 4)
-    cbmBar(ctx, T, 10, 74, 12, Math.max(1, Math.round(level / 100 * 12)), T.c.low)
-    cbmPet(ctx, T, "?OUT OF POWER", 7, 94, T.c.low, 1, 1)
-    cbmPet(ctx, T, " ERROR", 7, 106, T.c.low, 1, 1)
-    cbmDirRow(ctx, T, D, level, D.clock(time), "CLK", 120, T.c.accent, T.c.warm)
-    cbmReady(ctx, T, 134, true, T.c.text)
-}
-
-function cbmNews(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
-    var isCall = kind === "call", isMissed = kind === "missed"
-    cbmScreen(ctx, T, isCall && blink ? T.c.ok : isMissed ? T.c.low : T.c.border)
-    var hdr = isCall ? "CALL IN" : isMissed ? "MISSED" : (many ? "MSG X" + many : "MESSAGE")
-    cbmDirHeader(ctx, T, D, hdr, T.el.diskId, isCall ? T.c.ok : isMissed ? T.c.low : T.c.warm)
-    cbmMid(ctx, T, D.clock(time), 22, T.c.text, 1, 1)
-    if (isCall) cbmMid(ctx, T, blink ? "((( RING )))" : " (  RING  ) ", 40, T.c.ok, 1, 2)
-    else if (isMissed) cbmMid(ctx, T, "[X] MISSED", 40, T.c.low, 1, 2)
-    else if (D.sign(app || "")) D.drawSign(ctx, app, 51, 34, 1, D.appTint(app, T.c.muted))
-    else cbmMid(ctx, T, "[ NEW MAIL ]", 42, T.c.warn, 1, 1)
-
-    var group = lines && lines.rawGroup ? cbmStr(D, lines.rawGroup) : ""
-    var who = lines && lines.rawWho ? cbmStr(D, lines.rawWho) : ""
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 68, 114, 1)
-    var y = 76
-    if (group) { cbmMid(ctx, T, "\"" + cbmClip(group, 14) + "\"", y, T.c.warm, 1, 1); y += 14 }
-    var wrapped = cbmWrap(who, 15, group ? 2 : 3)
-    var bigName = wrapped.length === 1 && !group && wrapped[0].length <= 7
-    var sy = wrapped.length === 1 && !group ? 88 : y
-    for (var i = 0; i < wrapped.length; i++) cbmMid(ctx, T, wrapped[i], sy + i * 13, T.c.accent, bigName ? 2 : 1, bigName ? 2 : 1)
-    cbmPet(ctx, T, isCall ? "OPEN TO ANSWER" : isMissed ? "LOAD\"LOG\",8" : "LOAD\"MSG\",8,1", 7, 134, T.c.text, 1, 1)
-    if (T.el.cursor && blink) { ctx.fillStyle = T.c.text; ctx.fillRect(7, 145, 6, 7) }
-}
-
-function cbmTextPage(ctx, T, D, time, l, part, age) {
-    cbmScreen(ctx, T)
-    cbmDirHeader(ctx, T, D, l.rawGroup || l.rawWho || D.clock(time), l.parts > 1 ? ((part || 0) + 1) + "/" + l.parts : "TX", T.c.warm)
-    var topY = 22
-    if (l.rawGroup && l.rawWho) { cbmPet(ctx, T, "\"" + cbmClip(cbmStr(D, l.rawWho), 14) + "\"", 7, 21, T.c.warn, 1, 1); topY = 34 }
-    var perPage = l.rawGroup ? 7 : 8
     if (l.rawList && l.rawList.length > 1) {
-        var most = perPage * Math.max(1, l.parts || 3), rows = [], sum = 0, mi
-        for (mi = l.rawList.length - 1; mi >= 0 && sum < most; mi--) {
-            var ml = cbmWrap(cbmStr(D, l.rawList[mi]), 15, most)
-            if (!ml.length) continue
-            rows.unshift(ml); sum += ml.length
+        var maxMost = perPage * Math.max(1, l.parts || 3), blocks = [], sum = 0, mi
+        for (mi = l.rawList.length - 1; mi >= 0 && sum < maxMost; mi--) {
+            var raw = isBm || e.uppercase ? D.latin(String(l.rawList[mi] || "")) : String(l.rawList[mi] || "")
+            var wrapped = isBm ? wrapBitmap(raw, Math.max(4, Math.floor((w - 8) / (bm.width + 1))), maxMost)
+                               : (ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif"), D.wrapText(ctx, raw, w - 8, maxMost))
+            if (!wrapped.length) continue
+            blocks.unshift(wrapped); sum += wrapped.length
         }
-        var items = []
-        for (mi = 0; mi < rows.length; mi++) for (var mj = 0; mj < rows[mi].length; mj++) items.push({ text: rows[mi][mj], first: mj === 0 })
-        if (items.length > most) items = items.slice(items.length - most)
-        var mp = Math.min(part || 0, Math.max(1, Math.ceil(items.length / perPage)) - 1)
-        for (mi = 0; mi < perPage && mp * perPage + mi < items.length; mi++) {
-            var it = items[mp * perPage + mi], my = topY + mi * 12
-            if (it.first) { ctx.fillStyle = T.c.warm; ctx.fillRect(7, my + 1, 4, 5) }
-            cbmPet(ctx, T, it.text, 14, my, T.c.accent, 1, 1)
+        for (mi = 0; mi < blocks.length; mi++) for (var mj = 0; mj < blocks[mi].length; mj++) rows.push({ text: blocks[mi][mj], first: mj === 0 })
+        if (rows.length > maxMost) rows = rows.slice(rows.length - maxMost)
+    } else {
+        var body = isBm || e.uppercase ? D.latin(l.rawBody || "") : (l.rawBody || "")
+        var single = isBm ? wrapBitmap(body, Math.max(4, Math.floor(w / (bm.width + 1))), perPage * 3)
+                          : (ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif"), D.wrapText(ctx, body, w, perPage * 3))
+        for (var si = 0; si < single.length; si++) rows.push({ text: single[si], first: false })
+    }
+
+    var page = Math.min(st.part || 0, Math.max(0, Math.ceil(rows.length / perPage) - 1))
+    var start = page * perPage
+    for (var i = 0; i < perPage && start + i < rows.length; i++) {
+        var item = rows[start + i], ry = y + i * step
+        var tx = x
+        if (item.first) {
+            ctx.fillStyle = markCol
+            ctx.fillRect(x, isBm ? ry + 1 : ry - 3, isBm ? 4 : 3, isBm ? 5 : 6)
+            tx = x + (isBm ? 7 : 6)
         }
-    } else {
-        var all = cbmWrap(cbmStr(D, l.rawBody || (l.lines ? l.lines.join(" ") : "")), 16, perPage * Math.max(1, l.parts || 1))
-        var p = Math.min(part || 0, Math.max(1, Math.ceil(all.length / perPage)) - 1)
-        for (var i = 0; i < perPage && p * perPage + i < all.length; i++) cbmPet(ctx, T, all[p * perPage + i], 7, topY + i * 12, T.c.accent, 1, 1)
+        if (isBm) drawBitmapText(ctx, bm, item.text, tx, ry, col, 1, 1, "left", "top")
+        else {
+            ctx.fillStyle = col; ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif")
+            ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(item.text, tx, ry)
+        }
     }
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 135, 114, 1)
-    cbmPet(ctx, T, cbmStr(D, age || ""), 7, 141, T.c.text, 1, 1)
-    var right = l.parts > 1 ? (((part || 0) + 1) + "/" + l.parts) : D.clock(time)
-    cbmPet(ctx, T, right, 121 - right.length * 7, 141, T.c.warm, 1, 1)
 }
 
-function cbmMusic(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
-    cbmScreen(ctx, T)
-    cbmDirHeader(ctx, T, D, T.el.musicTitle, "64", T.c.warm)
-    cbmMid(ctx, T, D.clock(time), 21, T.c.text, 1, 1)
-    if (loud >= 0 && most > 0) {
-        cbmPet(ctx, T, "VOL", 7, 36, T.c.warn, 1, 1)
-        cbmBar(ctx, T, 32, 35, 10, loud ? Math.max(1, Math.round(loud / most * 10)) : 0, T.c.warn)
-    } else if (mode === "pause") {
-        ctx.fillStyle = skip ? T.c.warn : T.c.ok; ctx.fillRect(36, 34, 56, 11)
-        cbmMid(ctx, T, playing === false ? "PLAY" : "PAUSE", 36, T.c.bg, 1, 1)
-    } else {
-        var isSeek = mode === "seek"
-        cbmPet(ctx, T, isSeek ? "<<" : "|<", 12, 36, skip < 0 ? T.c.warn : T.c.accent, 1, 1)
-        cbmMid(ctx, T, isSeek ? "SEEK" : "TRK", 36, T.c.text, 1, 1)
-        cbmPet(ctx, T, isSeek ? ">>" : ">|", 102, 36, skip > 0 ? T.c.warn : T.c.accent, 1, 1)
+function drawElement(ctx, T, D, e, st) {
+    if (!evalWhen(e.when, st)) return
+    var type = e.type
+    if (e.alpha !== undefined) ctx.globalAlpha = clamp(e.alpha, 0, 1, 1)
+
+    if (type === "rect") {
+        var rx = Number(e.x) || 0, ry = Number(e.y) || 0, rw = Number(e.w) || 0, rh = Number(e.h) || 0
+        roundRect(ctx, rx, ry, rw, rh, Number(e.r) || 0)
+        if (e.fill) { ctx.fillStyle = resolveColor(T, e.fill, st, T.c.surface); ctx.fill() }
+        if (e.stroke) { ctx.strokeStyle = resolveColor(T, e.stroke, st, T.c.border); ctx.lineWidth = Number(e.strokeWidth) || 1; ctx.stroke() }
+    } else if (type === "circle") {
+        ctx.beginPath(); ctx.arc(Number(e.cx) || 0, Number(e.cy) || 0, Number(e.r) || 2, 0, Math.PI * 2)
+        if (e.fill) { ctx.fillStyle = resolveColor(T, e.fill, st, T.c.accent); ctx.fill() }
+        if (e.stroke) { ctx.strokeStyle = resolveColor(T, e.stroke, st, T.c.border); ctx.lineWidth = Number(e.strokeWidth) || 1; ctx.stroke() }
+    } else if (type === "text") {
+        var s = formatText(e.text, st, D)
+        if (e.uppercase || e.font === "bitmap") s = D.latin(s)
+        if (e.clip) s = clipLen(s, Math.floor(Number(e.clip)))
+        if (e.padR) s = padR(s, Math.floor(Number(e.padR)))
+        if (e.prefix) s = String(e.prefix) + s
+        if (e.suffix) s = s + String(e.suffix)
+        var col = resolveColor(T, e.color, st, T.c.text)
+        var align = e.align || "center", base = e.baseline || "middle"
+        var tx = Number(e.x) || 0, ty = Number(e.y) || 0
+        if (e.font === "bitmap" && e.fontName && T.fonts[e.fontName]) {
+            var bm = T.fonts[e.fontName], sx = Number(e.scaleX) || Number(e.scale) || 1, sy = Number(e.scaleY) || sx
+            if (e.maxLines && Number(e.maxLines) > 1) {
+                var cols = Math.max(4, Math.floor((Number(e.maxW) || 112) / ((bm.width + 1) * sx)))
+                var bl = wrapBitmap(s, cols, Number(e.maxLines))
+                var blh = Number(e.lineHeight) || (bm.height * sy + 4)
+                for (var bi = 0; bi < bl.length; bi++) drawBitmapText(ctx, bm, bl[bi], tx, ty + bi * blh, col, sx, sy, align, base)
+            } else {
+                drawBitmapText(ctx, bm, s, tx, ty, col, sx, sy, align, base)
+            }
+        } else {
+            var fam = e.font === "mono" ? "monospace" : "sans-serif"
+            var fspec = (e.bold !== false ? "bold " : "") + Math.round(Number(e.size) || 11) + "px " + fam
+            ctx.font = fspec; ctx.textAlign = align; ctx.textBaseline = base
+            if (e.maxLines && Number(e.maxLines) > 1) {
+                var wl = D.wrapText(ctx, s, Number(e.maxW) || 112, Number(e.maxLines))
+                var wlh = Number(e.lineHeight) || Math.round((Number(e.size) || 11) * 1.35)
+                ctx.fillStyle = col
+                for (var wi = 0; wi < wl.length; wi++) ctx.fillText(wl[wi], tx, ty + wi * wlh)
+            } else {
+                if (e.maxW) s = D.ellipsis(ctx, s, Number(e.maxW))
+                if (e.glowColor) {
+                    ctx.globalAlpha = 0.24; ctx.fillStyle = resolveColor(T, e.glowColor, st, col)
+                    ctx.fillText(s, tx + 1, ty + 1); ctx.globalAlpha = e.alpha !== undefined ? clamp(e.alpha, 0, 1, 1) : 1
+                }
+                ctx.fillStyle = col; ctx.fillText(s, tx, ty)
+            }
+        }
+    } else if (type === "7seg") {
+        var segStr = formatText(e.text, st, D)
+        var onC = resolveColor(T, e.color, st, T.c.accent), offC = resolveColor(T, e.offColor, st, T.c.unlit)
+        var colonOn = e.colonWhen ? evalWhen(e.colonWhen, st) : true
+        drawSegString(ctx, segStr, Number(e.cx) || 64, Number(e.cy) || 74, Number(e.dw) || 22, Number(e.dh) || 44, Number(e.dt) || 4, onC, offC, colonOn, e.align || "center")
+    } else if (type === "bar") {
+        drawBarEl(ctx, T, e, st)
+    } else if (type === "ring") {
+        var rv = st.metrics[e.value], rfrac = rv !== undefined ? Math.max(0, Math.min(1, rv)) : 0
+        var rcx = Number(e.cx) || 64, rcy = Number(e.cy) || 66, rr = Number(e.r) || 40
+        var rStart = -Math.PI / 2, rEnd = rStart + Math.PI * 2 * rfrac
+        ctx.strokeStyle = resolveColor(T, e.offColor, st, T.c.surface); ctx.lineWidth = Number(e.width) || 6
+        ctx.beginPath(); ctx.arc(rcx, rcy, rr, 0, Math.PI * 2); ctx.stroke()
+        if (rfrac > 0) {
+            ctx.strokeStyle = resolveColor(T, e.color, st, T.c.warn); ctx.lineCap = "round"
+            ctx.beginPath(); ctx.arc(rcx, rcy, rr, rStart, rEnd); ctx.stroke()
+        }
+        if (e.cometColor && !st.flags.full && rfrac > 0.04) {
+            var pa = rStart + (rEnd - rStart) * (((st.t || 0) % 1.8) / 1.8)
+            ctx.fillStyle = resolveColor(T, e.cometColor, st, T.c.text)
+            ctx.beginPath(); ctx.arc(rcx + Math.cos(pa) * rr, rcy + Math.sin(pa) * rr, 3, 0, Math.PI * 2); ctx.fill()
+        }
+    } else if (type === "signal") {
+        drawSignalEl(ctx, T, D, e, st)
+    } else if (type === "sky") {
+        drawSkyEl(ctx, T, D, e, st)
+    } else if (type === "icon") {
+        var ik = e.kind || ""
+        if (ik === "app" && st.app && D.sign(st.app)) {
+            D.drawSign(ctx, st.app, Number(e.x) || 51, Number(e.y) || 34, Number(e.scale) || 1, resolveColor(T, e.color, st, st.colors.app))
+        } else if (ik === "bolt") {
+            drawBolt(ctx, Number(e.cx) || 64, Number(e.cy) || 49, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.warn))
+        } else if (ik === "handset") {
+            drawHandset(ctx, Number(e.cx) || 64, Number(e.cy) || 46, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.ok))
+        } else if (ik === "picture" && e.name && T.pictures[String(e.name).toLowerCase()]) {
+            drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], Number(e.cx) || 64, Number(e.cy) || 48, Number(e.scale) || 2)
+        }
+    } else if (type === "messages") {
+        drawMessagesEl(ctx, T, D, e, st)
     }
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 52, 114, 1)
-    var song = cbmStr(D, D.cleanSong(lines.rawSong, lines.rawArtist))
-    var artist = cbmStr(D, D.cleanBand(lines.rawArtist))
-    var sLines = cbmWrap(song, 15, 3), y = 60
-    for (var i = 0; i < sLines.length; i++, y += 13) {
-        cbmMid(ctx, T, i === 0 ? "\"" + cbmClip(sLines[i], 14) + (sLines.length === 1 ? "\"" : "") : sLines[i] + (i === sLines.length - 1 ? "\"" : ""), y, T.c.accent, 1, 1)
-    }
-    if (artist) {
-        y += 6
-        var aLines = cbmWrap(artist, 16, 2)
-        for (i = 0; i < aLines.length; i++, y += 12) cbmMid(ctx, T, aLines[i], y, T.c.warm, 1, 1)
-    }
-    cbmPet(ctx, T, T.el.musicFooter, 7, 141, T.c.text, 1, 1)
-    cbmPet(ctx, T, "PRG", 100, 141, T.c.ok, 1, 1)
+
+    ctx.globalAlpha = 1
 }
 
-function cbmWeather(ctx, T, D, w, step) {
-    cbmScreen(ctx, T)
-    var k = D.sky(w.code), tag = k === "clear" ? (w.day ? "CLEAR" : "NIGHT") : k.toUpperCase()
-    cbmDirHeader(ctx, T, D, "WEATHER", tag.slice(0, 2), T.c.warm)
-    cbmSky(ctx, T, D, w.code, w.day, step)
-    cbmMid(ctx, T, String(w.now) + "\u00b0", 58, T.c.accent, 3, 4)
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 98, 114, 1)
-    if (w.city) cbmMid(ctx, T, (w.here ? "*" : "") + "\"" + cbmClip(cbmStr(D, w.city), 12) + "\"", 108, T.c.warn, 1, 1)
-    var hi = "\u2191" + w.high + "\u00b0", lo = "\u2193" + w.low + "\u00b0"
-    cbmPet(ctx, T, hi, 14, 134, T.c.alarm, 1, 1)
-    cbmPet(ctx, T, lo, 114 - lo.length * 7, 134, T.c.warm, 1, 1)
-}
-
-function cbmAlarm(ctx, T, D, h, m, below, rings) {
-    cbmScreen(ctx, T, rings ? T.c.warn : T.c.border)
-    cbmDirHeader(ctx, T, D, rings ? "WAKE UP!" : "ALARM", T.el.diskId, rings ? T.c.warn : T.c.alarm)
-    cbmMid(ctx, T, D.hour(h) + ":" + D.two(m), 40, T.c.warn, 3, 4)
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 84, 114, 1)
-    ctx.fillStyle = rings ? T.c.warn : T.c.text; ctx.fillRect(10, 98, 108, 15)
-    cbmMid(ctx, T, cbmClip(cbmStr(D, D.tr(below)), 14), 102, T.c.bg, 1, 1)
-    cbmReady(ctx, T, 132, rings, T.c.text)
-}
-
-function cbmCountdown(ctx, T, D, left) {
-    cbmScreen(ctx, T)
-    cbmDirHeader(ctx, T, D, "LIGHTS", String(left), T.c.warn)
-    cbmMid(ctx, T, String(left), 34, T.c.accent, 3, 4)
-    cbmBar(ctx, T, 19, 78, 10, Math.min(10, Math.max(0, left)), T.c.warn)
-    cbmMid(ctx, T, "POKE 53280," + (left % 16), 106, T.c.warm, 1, 1)
-    cbmReady(ctx, T, 130, left % 2 === 0, T.c.text)
-}
-
-function cbmClear(ctx, T, D, lines, done, rest) {
-    if (done) {
-        cbmScreen(ctx, T, T.c.ok)
-        cbmDirHeader(ctx, T, D, "SCRATCHED", "OK", T.c.ok)
-        cbmMid(ctx, T, "OK", 42, T.c.ok, 3, 4)
-        cbmMid(ctx, T, "01,SCRATCHED", 96, T.c.accent, 1, 1)
-        cbmReady(ctx, T, 130, true, T.c.text)
-        return
+function renderScene(ctx, T, D, screenName, st) {
+    var list = T.screens[screenName]
+    if (!list) return false
+    ctx.save()
+    ctx.fillStyle = T.c.bg
+    ctx.fillRect(0, 0, 128, 160)
+    var i
+    for (i = 0; i < T.common.length; i++) drawElement(ctx, T, D, T.common[i], st)
+    for (i = 0; i < list.length; i++) drawElement(ctx, T, D, list[i], st)
+    if (T.scanlines > 0) {
+        ctx.fillStyle = "rgba(0,0,0," + T.scanlines + ")"
+        for (var y = 0; y < 160; y += 2) ctx.fillRect(0, y, 128, 1)
     }
-    cbmScreen(ctx, T, T.c.low)
-    cbmDirHeader(ctx, T, D, D.tr("CLEAR?"), "!!", T.c.low)
-    var group = lines && lines.rawGroup ? cbmStr(D, lines.rawGroup) : ""
-    var who = lines && lines.rawWho ? cbmStr(D, lines.rawWho) : ""
-    if (group) {
-        cbmMid(ctx, T, "\"" + cbmClip(group, 14) + "\"", 34, T.c.warm, 1, 1)
-        cbmMid(ctx, T, cbmClip(who, 15), 52, T.c.accent, 1, 1)
-    } else {
-        cbmMid(ctx, T, "\"" + cbmClip(who, 14) + "\"", 44, T.c.accent, 1, 1)
-    }
-    cbmPet(ctx, T, "SCRATCH FILE?", 7, 78, T.c.low, 1, 1)
-    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 94, 114, 1)
-    var yes = "-" + cbmStr(D, D.tr("YES")).slice(0, 5), no = "+" + cbmStr(D, D.tr("NO")).slice(0, 5)
-    cbmPet(ctx, T, yes, 10, 108, T.c.low, 1, 1)
-    cbmPet(ctx, T, no, 118 - no.length * 7, 108, T.c.ok, 1, 1)
-    cbmBar(ctx, T, 10, 136, 12, Math.ceil((rest === undefined ? 1 : Math.max(0, Math.min(1, rest))) * 12), T.c.low)
+    ctx.restore()
+    return true
 }
 
-// ---------- The 11 Screen Renderers ----------
+// ---------- State Builders for the 11 Lights Screens ----------
 
-function headerArgsForFace(T, D, n) {
-    if (T.frame.header !== "bar") return [T.el.headerTitle || "LIGHTS", ""]
-    if (!n) return [T.frame.style === "crt" ? "CB-8020" : (T.el.headerTitle || "LIGHTS"), T.frame.style === "crt" ? "OK" : ""]
-    var l = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? (n.kind || "NET") : (T.el.headerTitle || "READY")
-    var r = n.wifi > 0 ? ("WF:" + n.wifi + "/3") : ""
-    return [l, r]
+function baseState(T, D, time, level) {
+    var lvl = level !== undefined && level !== null ? level : -1
+    var low = lvl >= 0 && lvl <= 15, full = lvl >= 100
+    var h = time ? D.hour(time.getHours()) : "", m = time ? D.two(time.getMinutes()) : ""
+    return {
+        t: 0, step: 0, signal: null, weather: null, letter: null, part: 0, app: "",
+        metrics: { level: lvl >= 0 ? lvl / 100 : 0, rest: 1, volume: 0, countdown: 0 },
+        flags: { level: lvl >= 0, low: low, full: full, shortHour: h.length === 1, alert: false, colon: true, blink: true },
+        vars: {
+            clock: time ? D.clock(time) : "",
+            hour: h,
+            minute: m,
+            sep: ":",
+            day: time ? D.day(time) : "",
+            level: lvl >= 0 ? String(lvl) : "--",
+            pct: lvl >= 0 ? (lvl + "%") : "--%"
+        },
+        colors: {
+            bat: low ? T.c.low : lvl >= 80 ? T.c.ok : T.c.accent,
+            batVfd: low ? T.c.low : T.c.accent,
+            charge: full ? T.c.ok : T.c.warn,
+            chargeAlarm: full ? T.c.ok : T.c.alarm,
+            app: T.c.accent,
+            news: T.c.accent,
+            borderState: T.c.border,
+            rail0State: T.c.rail0,
+            rail1State: T.c.rail1,
+            rail2State: T.c.rail2,
+            colon: T.c.accent
+        }
+    }
+}
+
+function setAlertColors(T, st, on, col) {
+    st.flags.alert = !!on
+    if (on) {
+        var ac = col || T.c.low
+        st.colors.borderState = ac
+        st.colors.rail0State = ac
+        st.colors.rail1State = ac
+        st.colors.rail2State = T.c.warn
+    }
 }
 
 function face(ctx, T, D, time, level, colon, n) {
-    if (T.frame.style === "cbm") { cbmFace(ctx, T, D, time, level, colon, n); return }
-    var ha = headerArgsForFace(T, D, n)
-    drawFrame(ctx, T, D, false, ha[0], ha[1])
-    var box = contentBox(T)
-    // CRT header: draw crisp 5-bar signal meter inside top bar next to network kind
-    if (T.frame.style === "crt" && n && n.mobile === "bars") {
-        var bx = (ha[0].length + 1) * 6 + 8
-        for (var b = 0; b < 5; b++) {
-            ctx.fillStyle = b < n.bars ? T.c.accent : T.c.unlit
-            var bh = 3 + b * 2
-            ctx.fillRect(bx + b * 4, 17 - bh, 3, bh)
-        }
-    }
-    if (n && T.frame.header !== "bar" && T.frame.style !== "lcars") drawSignal(ctx, T, D, n, box)
-    if (T.frame.style === "lcars" && n) drawSignal(ctx, T, D, n, { x: box.x, y: box.y - 2, w: box.w, h: 16, cx: box.cx })
-
-    // Clean style face
-    if (T.frame.style === "plain" && T.typo.clock === "sans") {
-        var ccy = n ? 84 : 78
-        drawText(ctx, T, D, D.day(time), 64, n ? 40 : 34, 12, T.c.accent, "center", 116, true)
-        ctx.fillStyle = T.c.border; ctx.fillRect(46, n ? 51 : 45, 36, 1)
-        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, ccy, T.c.text)
-        if (level >= 0) drawBatteryShell(ctx, T, level, n ? 137 : 132)
-        finishFrame(ctx, T, D, colon)
-        return
-    }
-    // Digital 7-segment style face
-    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
-        if (n) { ctx.fillStyle = T.c.border; ctx.fillRect(8, 24, 112, 1) }
-        drawText(ctx, T, D, D.day(time), 64, n ? 38 : 30, 11, T.c.muted, "center", 116, true)
-        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, n ? 80 : 74, T.c.accent)
-        ctx.fillStyle = T.c.border; ctx.fillRect(8, 119, 112, 1)
-        if (level >= 0) {
-            var dCol = level <= 15 ? T.c.low : T.c.accent
-            for (var dc = 0, don = Math.round(level / 100 * 10); dc < 10; dc++) {
-                ctx.fillStyle = dc < don ? dCol : T.c.unlit
-                ctx.fillRect(8 + dc * 7, 132, 5, 12)
-            }
-            segString(ctx, String(level), 100, 138, 8, 14, 2, dCol, T.c.unlit, true)
-            drawText(ctx, T, D, "%", 115, 139, 10, dCol, "left", 14, true)
-        }
-        finishFrame(ctx, T, D, colon)
-        return
-    }
-    // Terminal CRT style face
-    if (T.frame.style === "crt") {
-        drawText(ctx, T, D, "> " + D.day(time) + " <", 64, 42, 11, T.c.warm, "center", 112, true)
-        drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, 64, 80, T.c.text)
-        ctx.fillStyle = T.c.border; ctx.fillRect(10, 112, 108, 1)
-        if (level >= 0) {
-            var tCol = level <= 15 ? T.c.low : T.c.accent
-            drawText(ctx, T, D, "PWR", 10, 127, 10, tCol, "left", 40, true)
-            drawText(ctx, T, D, level + "%", 118, 127, 10, tCol, "right", 44, true)
-            drawBar(ctx, T, 10, 137, 108, 9, level / 100, tCol)
-        }
-        finishFrame(ctx, T, D, colon)
-        return
-    }
-
-    var topOff = T.frame.header === "bar" ? 22 : (n ? 18 : 6)
-    var cy = box.y + topOff + Math.round((box.h - topOff - 32) / 2)
-    drawText(ctx, T, D, D.day(time), box.cx, cy - 30, 11, T.c.muted, "center", box.w - 4, true)
-    if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy - 21, box.w - 12, 1) }
-    drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, box.cx, cy + 2, T.c.accent)
-    if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy + 26, box.w - 12, 1) }
-    if (level >= 0) {
-        var batCol = level <= 15 ? T.c.low : level >= 80 ? T.c.ok : T.c.accent
-        var by = box.y + box.h - (T.el.footer && T.frame.style !== "lcars" ? 26 : 16)
-        var bw = Math.min(58, box.w - 38)
-        drawBar(ctx, T, box.x + 4, by - 4, bw, 8, level / 100, batCol)
-        drawText(ctx, T, D, level + "%", box.x + bw + 10, by, 10.5, level <= 15 ? T.c.low : T.c.text, "left", 36, true)
-    }
-    finishFrame(ctx, T, D, colon)
+    var st = baseState(T, D, time, level)
+    st.signal = n
+    st.flags.signal = !!n
+    st.flags.colon = !!colon
+    st.flags.blink = !!colon
+    st.vars.sep = colon ? ":" : " "
+    st.colors.colon = colon ? T.c.accent : T.c.unlit
+    return renderScene(ctx, T, D, "face", st)
 }
 
 function charge(ctx, T, D, time, level, t) {
-    if (T.frame.style === "cbm") { cbmCharge(ctx, T, D, time, level, t); return }
-    var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level)), full = pct >= 100
-    var col = full ? T.c.ok : T.c.warn
-
-    // Digital 7-segment: vertical segmented battery shell on left + giant 7-seg % on right
-    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
-        drawFrame(ctx, T, D, false, "", "")
-        var dCol = full ? T.c.ok : T.c.alarm
-        ctx.strokeStyle = dCol; ctx.lineWidth = 2; ctx.strokeRect(11, 20, 32, 86)
-        ctx.fillStyle = dCol; ctx.fillRect(20, 14, 14, 6)
-        var segs = 10, filled = Math.round(pct / 100 * segs), pulse = Math.floor(((t || 0) * 6) % Math.max(1, filled + 2))
-        for (var i = 0; i < segs; i++) {
-            var sy = 97 - i * 8
-            if (i < filled) ctx.fillStyle = !full && i === pulse ? T.c.text : dCol
-            else if (!full && i === filled && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
-            else ctx.fillStyle = T.c.unlit
-            ctx.fillRect(15, sy, 24, 5.5)
-        }
-        var ps = String(pct)
-        segString(ctx, ps, 88, 58, ps.length > 2 ? 17 : 22, 44, 4, dCol, T.c.unlit, true)
-        drawText(ctx, T, D, full ? "FULL" : "CHG %", 88, 95, 11, T.c.muted, "center", 64, true)
-        ctx.fillStyle = T.c.border; ctx.fillRect(8, 118, 112, 1)
-        segString(ctx, D.clock(time), 64, 140, 10, 16, 2.2, T.c.text, T.c.unlit, true)
-        finishFrame(ctx, T, D, false)
-        return
-    }
-    // Terminal CRT: framed 12-cell sweep bar + [ CHARGING... ]
-    if (T.frame.style === "crt") {
-        drawFrame(ctx, T, D, false, "> PWR_CHG", D.clock(time))
-        drawText(ctx, T, D, pct + "%", 64, 62, 34, full ? T.c.text : T.c.warn, "center", 116, true)
-        var cells = 12, fl = Math.round(pct / 100 * cells), pl = Math.floor(((t || 0) * 6) % Math.max(1, fl + 2))
-        var x = 10, y = 92, w = 108, h = 22, gap = 2, cw = Math.floor((w - (cells - 1) * gap) / cells)
-        ctx.strokeStyle = T.c.border; ctx.lineWidth = 1; ctx.strokeRect(x - 2.5, y - 2.5, w + 5, h + 5)
-        for (var ci = 0; ci < cells; ci++) {
-            if (ci < fl) ctx.fillStyle = !full && ci === pl ? T.c.text : (full ? T.c.ok : T.c.warn)
-            else if (!full && ci === fl && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
-            else ctx.fillStyle = T.c.grid
-            ctx.fillRect(x + ci * (cw + gap), y, cw, h)
-        }
-        drawText(ctx, T, D, full ? "[ CHARGED ]" : "[ CHARGING... ]", 64, 136, 11, full ? T.c.ok : T.c.warm, "center", 116, true)
-        finishFrame(ctx, T, D, false)
-        return
-    }
-
-    drawFrame(ctx, T, D, false, "POWER", D.clock(time))
-    var box = contentBox(T)
-    if (T.el.charge === "ring") {
-        var r = 42, rcy = 66, start = -Math.PI / 2, end = start + Math.PI * 2 * (pct / 100)
-        ctx.strokeStyle = T.c.surface; ctx.lineWidth = 6
-        ctx.beginPath(); ctx.arc(64, rcy, r, 0, Math.PI * 2); ctx.stroke()
-        ctx.strokeStyle = col; ctx.lineCap = "round"
-        if (pct > 0) { ctx.beginPath(); ctx.arc(64, rcy, r, start, end); ctx.stroke() }
-        if (!full && pct > 4) {
-            var pa = start + (end - start) * (((t || 0) % 1.8) / 1.8)
-            ctx.fillStyle = T.c.text
-            ctx.beginPath(); ctx.arc(64 + Math.cos(pa) * r, rcy + Math.sin(pa) * r, 3, 0, Math.PI * 2); ctx.fill()
-        }
-        drawBoltIcon(ctx, 64, rcy - 17, 1.0, col)
-        drawText(ctx, T, D, pct + "%", 64, rcy + 10, 24, T.c.text, "center", 76, true)
-        roundRect(ctx, 34, 126, 60, 22, 11)
-        ctx.fillStyle = T.c.surface; ctx.fill()
-        ctx.strokeStyle = T.c.border; ctx.lineWidth = 1; ctx.stroke()
-        drawText(ctx, T, D, D.clock(time), 64, 137.5, 12, T.c.text, "center", 54, true)
-    } else {
-        if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-            drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-        }
-        var mid = box.y + Math.round(box.h * 0.44)
-        drawBigNumber(ctx, T, D, pct + "%", box.cx, mid, col)
-        ctx.globalAlpha = full ? 1 : (0.55 + 0.45 * Math.sin(t * 4))
-        drawText(ctx, T, D, full ? "CHARGED" : (T.el.prompt + "CHARGING"), box.cx, mid + 30, 10, col, "center", box.w, true)
-        ctx.globalAlpha = 1
-        drawBar(ctx, T, box.x + 6, mid + 44, box.w - 12, 10, pct / 100, col)
-    }
-    finishFrame(ctx, T, D, Math.floor(t * 2) % 2 === 0)
+    var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level))
+    var st = baseState(T, D, time, pct)
+    st.t = t || 0
+    st.flags.blink = Math.floor(st.t * 2) % 2 === 0
+    st.vars.chargeLabel = pct >= 100 ? "FULL" : "CHARGING"
+    return renderScene(ctx, T, D, "charge", st)
 }
 
 function battery(ctx, T, D, time, level) {
-    if (T.frame.style === "cbm") { cbmBattery(ctx, T, D, time, level); return }
-    if (T.frame.style === "plain" && T.typo.clock === "sans") {
-        drawFrame(ctx, T, D, true, "", "")
-        drawText(ctx, T, D, D.clock(time), 64, 13, 12, T.c.muted, "center", 116, true)
-        var bx = 30, by = 48, bw = 64, bh = 34
-        ctx.strokeStyle = T.c.low; ctx.lineWidth = 3; roundRect(ctx, bx, by, bw, bh, 6); ctx.stroke()
-        ctx.fillStyle = T.c.low; roundRect(ctx, bx + bw + 3, by + 10, 5, 14, 2); ctx.fill()
-        roundRect(ctx, bx + 6, by + 6, Math.max(6, Math.round((bw - 12) * Math.max(0, level) / 100)), bh - 12, 3); ctx.fill()
-        drawText(ctx, T, D, level + "%", 64, 118, 30, T.c.low, "center", 116, true)
-        finishFrame(ctx, T, D, true)
-        return
-    }
-    if (T.frame.style === "plain" && T.typo.clock === "7seg") {
-        drawFrame(ctx, T, D, true, "", "")
-        segString(ctx, D.clock(time), 64, 17, 9, 14, 2, T.c.muted, T.c.unlit, true)
-        ctx.fillStyle = T.c.border; ctx.fillRect(8, 30, 112, 1)
-        ctx.strokeStyle = T.c.low; ctx.lineWidth = 2.5; ctx.strokeRect(26, 44, 70, 34)
-        ctx.fillStyle = T.c.low; ctx.fillRect(96, 54, 6, 14)
-        for (var bi = 0, bn = Math.max(1, Math.round(level / 100 * 6)); bi < 6; bi++) {
-            ctx.fillStyle = bi < bn ? T.c.low : T.c.unlit
-            ctx.fillRect(32 + bi * 10, 50, 7, 22)
-        }
-        segString(ctx, String(level), 58, 118, 22, 40, 4, T.c.low, T.c.unlit, true)
-        drawText(ctx, T, D, "%", 90, 124, 16, T.c.low, "left", 24, true)
-        finishFrame(ctx, T, D, true)
-        return
-    }
-    if (T.frame.style === "crt") {
-        drawFrame(ctx, T, D, true, "! PWR_LOW", D.clock(time))
-        ctx.strokeStyle = T.c.low; ctx.lineWidth = 1.5; ctx.strokeRect(14.5, 42.5, 99, 32)
-        drawText(ctx, T, D, "LOW BATTERY", 64, 58.5, 12, T.c.low, "center", 94, true)
-        drawText(ctx, T, D, level + "%", 64, 108, 34, T.c.low, "center", 116, true)
-        drawBar(ctx, T, 12, 134, 104, 10, Math.max(0.08, level / 100), T.c.low)
-        finishFrame(ctx, T, D, true)
-        return
-    }
-    drawFrame(ctx, T, D, true, "LOW BATT", D.clock(time))
-    var box = contentBox(T)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-    }
-    var mid = box.y + Math.round(box.h * 0.45)
-    drawBigNumber(ctx, T, D, level + "%", box.cx, mid, T.c.low)
-    drawText(ctx, T, D, "LOW BATTERY", box.cx, mid + 32, 10, T.c.low, "center", box.w, true)
-    drawBar(ctx, T, box.x + 8, mid + 46, box.w - 16, 8, Math.max(0.05, level / 100), T.c.low)
-    finishFrame(ctx, T, D, true)
+    var st = baseState(T, D, time, level)
+    setAlertColors(T, st, true, T.c.low)
+    return renderScene(ctx, T, D, "battery", st)
 }
 
 function callBig(ctx, T, D, time, line, blink) {
-    if (T.frame.style === "cbm") { cbmNews(ctx, T, D, "call", time, { rawGroup: "", rawWho: line, rawApp: "" }, 0, "", T.c.ok, blink, ""); return }
-    drawFrame(ctx, T, D, false, "CALL", D.clock(time))
-    var box = contentBox(T)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-    }
-    var mid = box.y + Math.round(box.h * 0.46)
-    drawText(ctx, T, D, D.tr("Incoming call"), box.cx, mid - 22, 10.5, blink ? T.c.ok : T.c.muted, "center", box.w, true)
-    drawText(ctx, T, D, line, box.cx, mid + 10, 18, T.c.text, "center", box.w - 4, true)
-    finishFrame(ctx, T, D, blink)
+    var st = baseState(T, D, time, -1)
+    st.flags.call = true; st.flags.blink = !!blink
+    st.vars.who = String(line || "")
+    st.vars.group = ""; st.vars.many = ""; st.vars.app = ""
+    st.vars.kindLabel = D.tr("Incoming call")
+    st.colors.news = T.c.ok
+    st.colors.borderState = blink ? T.c.ok : T.c.border
+    if (hasScreen(T, "call")) return renderScene(ctx, T, D, "call", st)
+    return renderScene(ctx, T, D, "news", st)
 }
 
 function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
-    if (T.frame.style === "cbm") { cbmNews(ctx, T, D, kind, time, lines, from, many, tint, blink, app); return }
-    var alert = kind === "missed"
-    var col = kind === "call" ? T.c.ok : kind === "missed" ? T.c.low : D.appTint(app, tint || T.c.accent)
-    var tag = kind === "message" ? (app || D.tr("New message")) : kind === "missed" ? D.tr("Missed call") : D.tr("Incoming call")
-    drawFrame(ctx, T, D, alert, tag, D.clock(time))
-    var box = contentBox(T)
-    var topY = box.y + (T.frame.header === "bar" ? 24 : 22)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-    }
-
-    // Badge / Card
-    if (T.frame.cardRadius > 0 || T.frame.style === "plain") {
-        roundRect(ctx, box.x + 2, topY, box.w - 4, box.h - (topY - box.y) - 10, T.frame.cardRadius)
-        ctx.fillStyle = T.c.surface; ctx.fill()
-        ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke()
-    }
-    var iconY = topY + 20
-    if (kind === "message" && D.sign(app || "")) {
-        D.drawSign(ctx, app, Math.round(box.cx - 13 - (many ? 10 : 0)), iconY - 12, 1, col)
-        if (many) drawText(ctx, T, D, "x" + many, box.cx + 18, iconY, 13, T.c.text, "left", 28, true)
-    } else {
-        drawText(ctx, T, D, (many ? many + " " : "") + tag, box.cx, iconY, 10.5, blink || kind !== "call" ? col : T.c.muted, "center", box.w - 10, true)
-    }
-
-    var y = iconY + 26
-    if (lines.rawGroup) {
-        drawText(ctx, T, D, lines.rawGroup, box.cx, y, 10.5, T.c.accent, "center", box.w - 10, true)
-        y += 17
-    }
-    var whoStr = lines.rawWho || (lines.who ? lines.who.join(" ") : "")
-    var wrapped = wrapStr(ctx, T, D, whoStr, 13, box.w - 12, 3, true)
-    for (var i = 0; i < wrapped.length; i++, y += 17) {
-        drawText(ctx, T, D, wrapped[i], box.cx, y, 13, T.c.text, "center", box.w - 10, true)
-    }
-    finishFrame(ctx, T, D, blink)
+    var st = baseState(T, D, time, -1)
+    var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
+    st.app = app || ""
+    st.flags.call = isCall; st.flags.missed = isMissed; st.flags.message = isMsg
+    st.flags.blink = !!blink; st.flags.many = !!many
+    st.flags.group = !!(lines && lines.rawGroup)
+    st.flags.appSign = isMsg && !!D.sign(st.app)
+    st.vars.group = (lines && lines.rawGroup) || ""
+    st.vars.who = (lines && lines.rawWho) || (lines && lines.who ? lines.who.join(" ") : "")
+    st.vars.many = many ? String(many) : ""
+    st.vars.app = st.app
+    st.vars.kindLabel = isMsg ? (st.app || D.tr("New message")) : isMissed ? D.tr("Missed call") : D.tr("Incoming call")
+    st.colors.app = D.appTint(st.app, tint || T.c.accent)
+    st.colors.news = isCall ? T.c.ok : isMissed ? T.c.low : st.colors.app
+    if (isMissed) setAlertColors(T, st, true, T.c.low)
+    else if (isCall && blink) st.colors.borderState = T.c.ok
+    return renderScene(ctx, T, D, "news", st)
 }
 
 function textPage(ctx, T, D, time, l, part, age, tint, app) {
-    if (T.frame.style === "cbm") { cbmTextPage(ctx, T, D, time, l, part, age); return }
-    var col = D.appTint(app, tint || T.c.accent)
-    var sender = l.rawWho || l.head || D.tr("New message")
-    drawFrame(ctx, T, D, false, sender, D.clock(time))
-    var box = contentBox(T)
-    var topY = box.y + (T.frame.header === "bar" ? 20 : 18)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, sender, box.x + 2, box.y + 8, 10.5, col, "left", box.w - 38, true)
-        drawText(ctx, T, D, D.clock(time), box.x + box.w - 2, box.y + 8, 9.5, T.c.muted, "right", 36, false)
-    }
-    if (l.rawGroup) {
-        drawText(ctx, T, D, l.rawGroup, box.x + 2, topY + 2, 9.5, T.c.accent, "left", box.w - 4, true)
-        topY += 14
-    }
-
-    var bodySz = T.typo.text === "bitmap" ? 9 : 11
-    var step = T.typo.text === "bitmap" ? 11 : 15
-    var availH = (box.y + box.h - 18) - topY
-    var perPage = Math.max(3, Math.floor(availH / step))
-    var rows = []
-    if (l.rawList && l.rawList.length > 1) {
-        for (var m = 0; m < l.rawList.length; m++) {
-            var ml = wrapStr(ctx, T, D, l.rawList[m], bodySz, box.w - 10, perPage * 3, false)
-            for (var j = 0; j < ml.length; j++) rows.push({ text: ml[j], first: j === 0 })
-        }
-        if (rows.length > perPage * 3) rows = rows.slice(rows.length - perPage * 3)
-    } else {
-        var sl = wrapStr(ctx, T, D, l.rawBody || "", bodySz, box.w - 4, perPage * 3, false)
-        for (var k = 0; k < sl.length; k++) rows.push({ text: sl[k], first: false })
-    }
-    var start = part * perPage
-    for (var i = 0; i < perPage && start + i < rows.length; i++) {
-        var ry = topY + 6 + i * step
-        if (rows[start + i].first) {
-            ctx.fillStyle = col
-            ctx.fillRect(box.x + 1, ry - 3, 3, 6)
-        }
-        drawText(ctx, T, D, rows[start + i].text, box.x + (rows[start + i].first ? 7 : 2), ry, bodySz, T.c.text, "left", box.w - 8, false)
-    }
-    var footY = box.y + box.h - 7
-    drawText(ctx, T, D, age || "", box.x + 2, footY, 9, T.c.muted, "left", box.w - 30, false)
-    if (l.parts > 1) drawText(ctx, T, D, (part + 1) + "/" + l.parts, box.x + box.w - 2, footY, 9, T.c.muted, "right", 28, false)
-    finishFrame(ctx, T, D, false)
+    var st = baseState(T, D, time, -1)
+    st.letter = l; st.part = part || 0; st.app = app || ""
+    st.flags.group = !!(l && l.rawGroup)
+    st.flags.pages = !!(l && l.parts > 1)
+    st.flags.appSign = !!D.sign(st.app)
+    st.vars.sender = (l && (l.rawWho || l.head)) || D.tr("New message")
+    st.vars.group = (l && l.rawGroup) || ""
+    st.vars.header = (l && (l.rawGroup || l.rawWho)) || D.clock(time)
+    st.vars.age = age || ""
+    st.vars.pageNum = String((part || 0) + 1)
+    st.vars.pageCount = String((l && l.parts) || 1)
+    st.vars.pageFrac = st.vars.pageNum + "/" + st.vars.pageCount
+    st.colors.app = D.appTint(st.app, tint || T.c.accent)
+    return renderScene(ctx, T, D, "textPage", st)
 }
 
 function clear(ctx, T, D, lines, done, rest) {
-    if (T.frame.style === "cbm") { cbmClear(ctx, T, D, lines, done, rest); return }
-    drawFrame(ctx, T, D, !done, done ? D.tr("CLEARED") : D.tr("CLEAR?"), "")
-    var box = contentBox(T)
-    if (done) {
-        drawText(ctx, T, D, D.tr("CLEARED"), box.cx, box.y + Math.round(box.h * 0.5), 16, T.c.ok, "center", box.w - 4, true)
-        finishFrame(ctx, T, D, false)
-        return
-    }
-    var topY = box.y + (T.frame.header === "bar" ? 26 : 22)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.tr("CLEAR?"), box.cx, topY, 14, T.c.low, "center", box.w - 4, true)
-    }
-    var who = lines.rawWho || (lines.who ? lines.who.join(" ") : "")
-    drawText(ctx, T, D, who, box.cx, box.y + Math.round(box.h * 0.48), 12.5, T.c.text, "center", box.w - 6, true)
-
-    var btnY = box.y + box.h - 24
-    drawText(ctx, T, D, "- " + D.tr("YES"), box.x + 4, btnY, 11, T.c.low, "left", box.w / 2, true)
-    drawText(ctx, T, D, "+ " + D.tr("NO"), box.x + box.w - 4, btnY, 11, T.c.text, "right", box.w / 2, true)
-    if (rest !== undefined) drawBar(ctx, T, box.x + 4, box.y + box.h - 10, box.w - 8, 5, rest, T.c.muted)
-    finishFrame(ctx, T, D, false)
+    var st = baseState(T, D, null, -1)
+    st.flags.done = !!done
+    st.flags.rest = rest !== undefined
+    st.flags.group = !!(lines && lines.rawGroup)
+    st.metrics.rest = rest !== undefined ? Math.max(0, Math.min(1, rest)) : 1
+    st.vars.who = (lines && lines.rawWho) || (lines && lines.who ? lines.who.join(" ") : "")
+    st.vars.group = (lines && lines.rawGroup) || ""
+    st.vars.clearLabel = D.tr("CLEAR?")
+    st.vars.clearedLabel = D.tr("CLEARED")
+    st.vars.yesLabel = D.tr("YES")
+    st.vars.noLabel = D.tr("NO")
+    if (done) st.colors.borderState = T.c.ok
+    else setAlertColors(T, st, true, T.c.low)
+    return renderScene(ctx, T, D, "clear", st)
 }
 
 function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
-    if (T.frame.style === "cbm") { cbmMusic(ctx, T, D, time, lines, from, skip, loud, most, mode, playing); return }
-    drawFrame(ctx, T, D, false, D.tr("MUSIC"), D.clock(time))
-    var box = contentBox(T)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
-    }
-    var ctrlY = box.y + (T.frame.header === "bar" ? 30 : 32)
-    if (loud >= 0 && most > 0) {
-        drawText(ctx, T, D, "VOL " + loud + "/" + most, box.cx, ctrlY - 6, 9.5, T.c.warn, "center", box.w, true)
-        drawBar(ctx, T, box.x + 4, ctrlY + 4, box.w - 8, 8, loud / most, T.c.warn)
-    } else {
-        var badge = mode === "pause" ? (playing === false ? "PAUSED" : "PLAYING") : mode === "seek" ? "<< SEEK >>" : "|< TRACK >|"
-        var bCol = skip ? T.c.warn : (mode === "pause" ? T.c.ok : T.c.accent)
-        if (T.frame.cardRadius > 0) {
-            roundRect(ctx, box.x + 8, ctrlY - 10, box.w - 16, 20, T.frame.cardRadius)
-            ctx.fillStyle = T.c.surface; ctx.fill()
-        }
-        drawText(ctx, T, D, badge, box.cx, ctrlY, 10.5, bCol, "center", box.w - 8, true)
-    }
-
-    var song = D.cleanSong(lines.rawSong, lines.rawArtist)
-    var artist = D.cleanBand(lines.rawArtist)
-    var sLines = wrapStr(ctx, T, D, song || D.tr("MUSIC"), 12.5, box.w - 6, 3, true)
-    var y = ctrlY + 28
-    for (var i = 0; i < sLines.length; i++, y += 17) {
-        drawText(ctx, T, D, sLines[i], box.cx, y, 12.5, T.c.text, "center", box.w - 4, true)
-    }
-    if (artist) drawText(ctx, T, D, artist, box.cx, Math.min(box.y + box.h - 14, y + 6), 10.5, T.c.accent, "center", box.w - 4, false)
-    finishFrame(ctx, T, D, false)
+    var st = baseState(T, D, time, -1)
+    var isVol = loud >= 0 && most > 0
+    var m = mode || "track"
+    st.flags.volume = isVol; st.flags.pause = !isVol && m === "pause"
+    st.flags.seek = !isVol && m === "seek"; st.flags.track = !isVol && m !== "pause" && m !== "seek"
+    st.flags.playing = playing !== false
+    st.metrics.volume = isVol ? (loud / most) : 0
+    var song = D.cleanSong(lines && lines.rawSong, lines && lines.rawArtist)
+    var artist = D.cleanBand(lines && lines.rawArtist)
+    st.flags.artist = !!artist
+    st.vars.song = song || D.tr("MUSIC")
+    st.vars.artist = artist
+    st.vars.vol = String(Math.max(0, loud))
+    st.vars.volMax = String(Math.max(1, most))
+    st.vars.playLabel = playing === false ? "PLAY" : "PAUSE"
+    st.vars.musicBadge = isVol ? ("VOL " + loud + "/" + most) : m === "pause" ? (playing === false ? "PAUSED" : "PLAYING") : m === "seek" ? "<< SEEK >>" : "|< TRACK >|"
+    st.colors.skipPrev = skip < 0 ? T.c.warn : T.c.text
+    st.colors.skipNext = skip > 0 ? T.c.warn : T.c.text
+    st.colors.skipPlay = skip ? T.c.warn : T.c.ok
+    st.colors.musicAccent = skip ? T.c.warn : (m === "pause" ? T.c.ok : T.c.accent)
+    return renderScene(ctx, T, D, "music", st)
 }
 
 function weather(ctx, T, D, w, step) {
-    if (T.frame.style === "cbm") { cbmWeather(ctx, T, D, w, step); return }
-    drawFrame(ctx, T, D, false, "WEATHER", w.here ? "GPS" : "")
-    var box = contentBox(T)
-    var skyY = box.y + (T.frame.header === "bar" ? 32 : 28)
-    drawSky(ctx, T, D, w.code, w.day, step, box.cx, skyY)
-
-    var tempY = skyY + 38
-    drawBigNumber(ctx, T, D, w.now + "\u00b0", box.cx, tempY, T.c.text)
-
-    var cityY = tempY + 30
-    drawText(ctx, T, D, (w.here ? "\u2022 " : "") + w.city, box.cx, cityY, 11.5, T.c.accent, "center", box.w - 4, true)
-    drawText(ctx, T, D, "\u2191" + w.high + "\u00b0  \u2193" + w.low + "\u00b0", box.cx, cityY + 17, 10.5, T.c.warm, "center", box.w - 4, true)
-    finishFrame(ctx, T, D, false)
+    var st = baseState(T, D, null, -1)
+    st.weather = w; st.step = step || 0
+    var k = D.sky(w.code)
+    st.flags.here = !!w.here; st.flags.day = !!w.day; st.flags.city = !!w.city
+    st.vars.temp = String(w.now)
+    st.vars.high = String(w.high)
+    st.vars.low = String(w.low)
+    st.vars.city = w.city || ""
+    st.vars.cityMark = w.here ? "*" : ""
+    st.vars.cityDot = w.here ? "\u2022 " : ""
+    st.vars.sky = (k === "clear" ? (w.day ? "CLEAR" : "NIGHT") : k.toUpperCase())
+    st.vars.skyCode2 = st.vars.sky.slice(0, 2)
+    return renderScene(ctx, T, D, "weather", st)
 }
 
 function alarm(ctx, T, D, h, m, below, rings) {
-    if (T.frame.style === "cbm") { cbmAlarm(ctx, T, D, h, m, below, rings); return }
-    drawFrame(ctx, T, D, rings, D.tr("ALARM"), "")
-    var box = contentBox(T)
-    var topY = box.y + (T.frame.header === "bar" ? 28 : 24)
-    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
-        drawText(ctx, T, D, D.tr("ALARM"), box.cx, topY, 11, rings ? T.c.alarm : T.c.muted, "center", box.w, true)
-    }
-    drawBigClock(ctx, T, D, D.hour(h), D.two(m), true, box.cx, box.y + Math.round(box.h * 0.5), rings ? T.c.text : T.c.alarm)
-    drawText(ctx, T, D, D.tr(below), box.cx, box.y + box.h - 20, 11.5, T.c.text, "center", box.w - 4, true)
-    finishFrame(ctx, T, D, rings)
+    var st = baseState(T, D, null, -1)
+    st.flags.ringing = !!rings; st.flags.blink = !!rings
+    st.vars.alarmHour = D.hour(h); st.vars.alarmMinute = D.two(m)
+    st.vars.alarmTime = st.vars.alarmHour + ":" + st.vars.alarmMinute
+    st.vars.alarmBelow = D.tr(below)
+    st.vars.alarmLabel = D.tr("ALARM")
+    st.colors.ringing = rings ? T.c.warn : T.c.alarm
+    if (rings) setAlertColors(T, st, true, T.c.warn)
+    return renderScene(ctx, T, D, "alarm", st)
 }
 
 function countdown(ctx, T, D, left) {
-    if (T.frame.style === "cbm") { cbmCountdown(ctx, T, D, left); return }
-    drawFrame(ctx, T, D, false, "LIGHTS", "")
-    var box = contentBox(T)
-    var mid = box.y + Math.round(box.h * 0.44)
-    drawBigNumber(ctx, T, D, String(left), box.cx, mid, T.c.text)
-    drawBar(ctx, T, box.x + 8, mid + 32, box.w - 16, 8, Math.min(10, left) / 10, T.c.warn)
-    drawText(ctx, T, D, "LIGHTS", box.cx, mid + 50, 10.5, T.c.accent, "center", box.w, true)
-    finishFrame(ctx, T, D, false)
+    var st = baseState(T, D, null, -1)
+    st.metrics.countdown = Math.min(10, Math.max(0, left)) / 10
+    st.flags.blink = left % 2 === 0
+    st.vars.seconds = String(left)
+    st.vars.mod16 = String(left % 16)
+    return renderScene(ctx, T, D, "countdown", st)
 }
 
     return {
@@ -1800,7 +1356,7 @@ function heading(ctx, s, r) {
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
 function alarm(ctx, h, m, below, rings) {
-    if (richTheme) { TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings); return }
+    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings)) return
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -1968,7 +1524,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n) {
-    if (richTheme) { TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n); return }
+    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n)) return
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -1977,7 +1533,7 @@ function face(ctx, time, level, colon, n) {
 }
 
 function charge(ctx, time, level, t) {
-    if (richTheme) { TR.charge(ctx, richTheme, renderHelpers(), time, level, t); return }
+    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t)) return
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -1996,7 +1552,7 @@ function charge(ctx, time, level, t) {
 }
 
 function battery(ctx, time, level) {
-    if (richTheme) { TR.battery(ctx, richTheme, renderHelpers(), time, level); return }
+    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -2008,7 +1564,7 @@ function battery(ctx, time, level) {
 }
 
 function callBig(ctx, time, line, letters, blink) {
-    if (richTheme) { TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink); return }
+    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -2023,7 +1579,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
-    if (richTheme) { TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing); return }
+    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -2122,7 +1678,7 @@ var MINUS = ["....","....","....","....","....","####","####"], DEGREE = [".##."
 // Before the name of a town that was found by the phone's location
 var PIN = [".###.","#####","##.##","#####",".###.",".###.","..#.."]
 function weather(ctx, w, step) {
-    if (richTheme) { TR.weather(ctx, richTheme, renderHelpers(), w, step); return }
+    if (richTheme && TR.weather(ctx, richTheme, renderHelpers(), w, step)) return
     board(ctx)
     skyPicture(ctx, w.code, w.day, step)
     var v = String(Math.abs(w.now)), wd = wide(BIG, v) + 5 + (w.now < 0 ? 5 : 0), x = Math.floor((30 - wd) / 2) + (w.now < 0 ? 0 : 1)
@@ -2147,7 +1703,7 @@ function weather(ctx, w, step) {
 
 // ---------- how long the lights being tried out stay on ----------
 function countdown(ctx, left) {
-    if (richTheme) { TR.countdown(ctx, richTheme, renderHelpers(), left); return }
+    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left)) return
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
@@ -2195,7 +1751,7 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app) {
-    if (richTheme) { TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app); return }
+    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
@@ -2373,7 +1929,7 @@ function ago(when, now) {
     return m < 1 ? tr("NOW") : tr(m < 60 ? "# MIN AGO" : m < 1440 ? "# H AGO" : "# D AGO").replace("#", m < 60 ? m : Math.floor(m / (m < 1440 ? 60 : 1440)))
 }
 function textPage(ctx, time, l, part, age, tint, app) {
-    if (richTheme) { TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app); return }
+    if (richTheme && TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app)) return
     board(ctx)
     var rows = sign(app || ""), size = rows ? 1 : 2, col = appTint(app, tint)
     if (!rows) rows = BUBBLE
@@ -2413,7 +1969,7 @@ function clearLines(kind, name, app) {
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
 function clear(ctx, lines, done, rest) {
-    if (richTheme) { TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest); return }
+    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest)) return
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)
