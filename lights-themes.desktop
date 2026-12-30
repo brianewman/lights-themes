@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lights Themes
+Comment=Preview and switch front screen themes for Callback Lights
+Icon=lights-themes
+Exec=sailfish-qml lights-themes
+X-Nemo-Application-Type=silica-qt5
+
+[X-Sailjail]
+Sandboxing=Disabled

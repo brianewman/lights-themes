@@ -1,0 +1,37 @@
+{
+  "api": 1,
+  "themes": [
+    {
+      "id": "clean",
+      "name": "Clean",
+      "author": "Brian Newman",
+      "version": "1.0",
+      "description": "Crisp modern sans-serif typography, smooth vector icons, subtle dark pills.",
+      "file": "clean.js"
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "author": "Brian Newman",
+      "version": "1.0",
+      "description": "Retro green-phosphor CRT HUD with scanlines, prompts, and block bars.",
+      "file": "terminal.js"
+    },
+    {
+      "id": "digital",
+      "name": "Digital",
+      "author": "Brian Newman",
+      "version": "1.0",
+      "description": "Classic seven-segment VFD / Casio digital watch aesthetic with ghost segments.",
+      "file": "digital.js"
+    },
+    {
+      "id": "c64",
+      "name": "C64",
+      "author": "Brian Newman",
+      "version": "1.0",
+      "description": "Commodore 64 BASIC V2 with authentic 16-color Colodore VIC-II palette and PETSCII font.",
+      "file": "c64.js"
+    }
+  ]
+}
