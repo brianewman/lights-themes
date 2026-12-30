@@ -29,6 +29,7 @@ ApplicationWindow {
     readonly property bool hasPhase2: hookCaps.indexOf("frame") >= 0
 
     property int previewRev: 0
+    property int catalogRev: 0
     property string previewError: ""
     property var loadedSources: ({})     // path -> { ok, name, author, description, phase, source, error }
 
@@ -115,10 +116,12 @@ ApplicationWindow {
         for (var i = 0; i < themesModel.count; i++) {
             if (themesModel.get(i).path === entry.path) {
                 themesModel.set(i, entry)
+                catalogRev++
                 return
             }
         }
         themesModel.append(entry)
+        catalogRev++
     }
 
     function addThemeFromFile(path, origin, fallbackMeta) {
@@ -150,6 +153,7 @@ ApplicationWindow {
             phase: 1,
             valid: true
         })
+        catalogRev++
 
         readLocalFile(bundledDir + "/manifest.json", function(raw) {
             try {
