@@ -10,9 +10,9 @@
     "border": "#706deb",
     "grid": "#2e2c9b",
     "unlit": "#4a4a4a",
-    "text": "#ffffff",
+    "text": "#706deb",
     "muted": "#b2b2b2",
-    "accent": "#706deb",
+    "accent": "#ffffff",
     "ok": "#a9ff9f",
     "warn": "#edf171",
     "alarm": "#c46c71",
@@ -28,8 +28,8 @@
     }
   },
   "frame": {
-    "style": "border",
-    "borderWidth": 6,
+    "style": "cbm",
+    "borderWidth": 4,
     "header": "bar",
     "cardRadius": 0,
     "scanlines": 0
@@ -625,66 +625,12 @@
     "icons": "pixel",
     "bar": "blocks",
     "charge": "bar",
-    "headerTitle": "0 \"LIGHTS\" 80",
+    "banner": "**** CBM 8020 ****",
+    "blocksFree": "664 BLOCKS FREE.",
+    "diskId": "2A",
+    "musicTitle": "SID PLAYER",
+    "musicFooter": "SID 6581",
     "footer": "READY.",
-    "cursor": true,
-    "pictures": {
-      "clear": [
-        "....y....",
-        ".y..y..y.",
-        "..yyyyy..",
-        "yyyyyyyyy",
-        "..yyyyy..",
-        ".y..y..y.",
-        "....y...."
-      ],
-      "partly": [
-        ".....yy..",
-        "....yyyy.",
-        "..wwww...",
-        ".wwwwwww.",
-        "wwwwwwwww",
-        ".wwwwwww."
-      ],
-      "cloud": [
-        "...wwww..",
-        ".wwwwwww.",
-        "wwwwwwwww",
-        "wwwwwwwww",
-        ".wwwwwww."
-      ],
-      "fog": [
-        "..mmmmm..",
-        ".mmmmmmm.",
-        ".........",
-        "mmmmmmmmm",
-        ".........",
-        ".mmmmmmm."
-      ],
-      "rain": [
-        "..mmmmm..",
-        ".mmmmmmm.",
-        "mmmmmmmmm",
-        "..a..a...",
-        ".a..a..a.",
-        "..a..a..."
-      ],
-      "snow": [
-        "..wwwww..",
-        ".wwwwwww.",
-        "wwwwwwwww",
-        ".w..w..w.",
-        "..w..w...",
-        ".w..w..w."
-      ],
-      "storm": [
-        "..mmmmm..",
-        ".mmmmmmm.",
-        "mmmmmmmmm",
-        "...yyy...",
-        "..yy.....",
-        "...yy...."
-      ]
-    }
+    "cursor": true
   }
 }

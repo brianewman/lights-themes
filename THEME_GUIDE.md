@@ -84,7 +84,7 @@ Add any of these optional sections to transform layout, chrome, and typography (
 - `rail`: array of 3 hex colors for `"lcars"` elbow & vertical rail segments (e.g. `["#ff9966", "#cc99cc", "#9999ff"]`)
 
 ### `frame`
-- `style`: `"dots"` | `"plain"` | `"crt"` (inset border + corner ticks) | `"border"` (thick outer border like C64) | `"lcars"` (Star Trek LCARS elbow + segmented left rail + footer pill)
+- `style`: `"dots"` | `"plain"` | `"crt"` (inset border + corner ticks) | `"border"` (thick outer border) | `"cbm"` (authentic Commodore 8-bit disk-directory screen with reverse-video header, `dirRow`, `blocksFree`, and `READY.` cursor) | `"lcars"` (Star Trek LCARS elbow + segmented left rail + footer pill)
 - `borderWidth`: `0..10` (pixels, for `"border"` style; default `6`)
 - `header`: `"none"` | `"minimal"` | `"bar"` | `"lcars"`
 - `cardRadius`: `0..16` (rounded corner radius for cards/pills)

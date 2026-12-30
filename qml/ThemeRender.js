@@ -9,7 +9,7 @@ var MAX_GLYPH_DIM = 12
 var MAX_PICTURES = 24
 var MAX_PIC_DIM = 24
 
-var FRAME_STYLES = { dots: 1, plain: 1, crt: 1, border: 1, lcars: 1 }
+var FRAME_STYLES = { dots: 1, plain: 1, crt: 1, border: 1, cbm: 1, lcars: 1 }
 var HEADER_STYLES = { none: 1, minimal: 1, bar: 1, lcars: 1 }
 var CLOCK_STYLES = { dots: 1, sans: 1, mono: 1, "7seg": 1, bitmap: 1 }
 var TEXT_STYLES = { dots: 1, sans: 1, mono: 1, bitmap: 1 }
@@ -118,8 +118,8 @@ function parseConfig(data, pal) {
         },
         frame: {
             style: frameStyle,
-            borderWidth: Math.floor(clamp(f.borderWidth, 0, 10, frameStyle === "border" ? 6 : 0)),
-            header: pickEnum(f, "header", HEADER_STYLES, frameStyle === "lcars" ? "lcars" : frameStyle === "crt" || frameStyle === "border" ? "bar" : "minimal"),
+            borderWidth: Math.floor(clamp(f.borderWidth, 0, 10, frameStyle === "cbm" ? 4 : frameStyle === "border" ? 6 : 0)),
+            header: pickEnum(f, "header", HEADER_STYLES, frameStyle === "lcars" ? "lcars" : frameStyle === "crt" || frameStyle === "border" || frameStyle === "cbm" ? "bar" : "minimal"),
             cardRadius: Math.floor(clamp(f.cardRadius, 0, 16, frameStyle === "plain" ? 8 : frameStyle === "lcars" ? 10 : 0)),
             scanlines: clamp(f.scanlines, 0, 0.6, 0),
             dividers: !!f.dividers
@@ -138,6 +138,11 @@ function parseConfig(data, pal) {
             cursor: !!el.cursor,
             prompt: typeof el.prompt === "string" ? el.prompt.slice(0, 4) : "",
             headerTitle: typeof el.headerTitle === "string" ? el.headerTitle.slice(0, 16) : "",
+            banner: typeof el.banner === "string" ? el.banner.slice(0, 18) : "**** CBM 8020 ****",
+            blocksFree: typeof el.blocksFree === "string" ? el.blocksFree.slice(0, 18) : "664 BLOCKS FREE.",
+            diskId: typeof el.diskId === "string" ? el.diskId.slice(0, 2) : "2A",
+            musicTitle: typeof el.musicTitle === "string" ? el.musicTitle.slice(0, 12) : "SID PLAYER",
+            musicFooter: typeof el.musicFooter === "string" ? el.musicFooter.slice(0, 12) : "SID 6581",
             pictures: parsePictures(el.pictures)
         }
     }
@@ -590,6 +595,335 @@ function drawSky(ctx, T, D, code, day, step, cx, cy) {
     }
 }
 
+// ---------- Authentic CBM / Commodore 8-bit disk-directory renderer (100% JSON data driven) ----------
+
+function cbmStr(D, text) { return D.latin(String(text || "")).replace(/\s+/g, " ").trim() }
+function cbmPadR(s, n) { while (s.length < n) s += " "; return s.slice(0, n) }
+function cbmClip(s, n) { return s.length <= n ? s : s.slice(0, Math.max(1, n - 1)) + "." }
+function cbmWrap(s, cols, maxLines) {
+    var words = s.split(" "), out = [], line = ""
+    for (var i = 0; i < words.length; i++) {
+        var w = words[i]
+        if (!w) continue
+        var test = line ? line + " " + w : w
+        if (test.length <= cols) { line = test; continue }
+        if (line) { out.push(line); if (maxLines && out.length >= maxLines) return out; line = "" }
+        while (w.length > cols) {
+            out.push(w.slice(0, cols))
+            if (maxLines && out.length >= maxLines) return out
+            w = w.slice(cols)
+        }
+        line = w
+    }
+    if (line && (!maxLines || out.length < maxLines)) out.push(line)
+    return out
+}
+function cbmPet(ctx, T, str, x, y, color, sx, sy) {
+    sx = sx || 1; sy = sy || 1
+    var bm = T.typo.bm
+    if (!bm) {
+        ctx.fillStyle = color; ctx.font = "bold " + (7 * sy) + "px monospace"
+        ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(str, x, y)
+        return
+    }
+    var step = (bm.width + 1) * sx
+    ctx.fillStyle = color
+    for (var i = 0; i < str.length; i++) {
+        var ch = str.charAt(i)
+        var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()] || bm.glyphs[" "]
+        if (g) {
+            for (var r = 0; r < g.length; r++) {
+                var row = g[r]
+                for (var c = 0; c < row.length; c++) {
+                    if (row.charAt(c) !== "." && row.charAt(c) !== " ") ctx.fillRect(x + i * step + c * sx, y + r * sy, sx, sy)
+                }
+            }
+        }
+    }
+}
+function cbmMid(ctx, T, str, y, color, sx, sy) {
+    sx = sx || 1
+    var pitch = T.typo.bm ? (T.typo.bm.width + 1) : 7
+    var w = str.length > 0 ? str.length * pitch * sx - sx : 0
+    cbmPet(ctx, T, str, Math.round((128 - w) / 2), y, color, sx, sy)
+}
+function cbmScreen(ctx, T, borderCol) {
+    var bw = T.frame.borderWidth || 4
+    ctx.fillStyle = borderCol || T.c.border
+    ctx.fillRect(0, 0, 128, 160)
+    ctx.fillStyle = T.c.bg
+    ctx.fillRect(bw, bw, 128 - bw * 2, 160 - bw * 2)
+}
+function cbmDirHeader(ctx, T, D, title, rightCode, barCol) {
+    var col = barCol || T.c.text
+    var t = cbmClip(cbmStr(D, title), 10)
+    var code = cbmStr(D, rightCode || T.el.diskId || "2A").slice(0, 2)
+    cbmPet(ctx, T, "0", 7, 8, col, 1, 1)
+    ctx.fillStyle = col
+    ctx.fillRect(15, 7, 106, 9)
+    cbmPet(ctx, T, "\"" + cbmPadR(t, 10) + "\"" + cbmPadR(code, 2), 16, 8, T.c.bg, 1, 1)
+}
+function cbmDirRow(ctx, T, D, blocks, name, ext, y, nameCol, extCol) {
+    cbmPet(ctx, T, cbmPadR(String(blocks), 3), 7, y, T.c.text, 1, 1)
+    cbmPet(ctx, T, "\"" + cbmClip(cbmStr(D, name), 8) + "\"", 28, y, nameCol || T.c.muted, 1, 1)
+    cbmPet(ctx, T, cbmStr(D, ext || "PRG").slice(0, 3), 100, y, extCol || T.c.text, 1, 1)
+}
+function cbmReady(ctx, T, y, on, color) {
+    var col = color || T.c.text
+    cbmPet(ctx, T, T.el.footer || "READY.", 7, y, col, 1, 1)
+    if (T.el.cursor && on) { ctx.fillStyle = col; ctx.fillRect(7, y + 10, 6, 7) }
+}
+function cbmBar(ctx, T, x, y, cells, lit, onCol) {
+    for (var i = 0; i < cells; i++) {
+        ctx.fillStyle = i < lit ? (onCol || T.c.warn) : T.c.unlit
+        ctx.fillRect(x + i * 9, y, 7, 8)
+    }
+}
+function cbmSky(ctx, T, D, code, day, step) {
+    var k = D.sky(code), anim = (step || 0) % 4
+    if (k === "clear") {
+        if (day) {
+            ctx.fillStyle = T.c.warn
+            ctx.fillRect(56, 26, 16, 14); ctx.fillRect(59, 23, 10, 20)
+            var d = anim < 2 ? 12 : 14
+            ctx.fillRect(63, 32 - d, 2, 4); ctx.fillRect(63, 32 + d - 4, 2, 4)
+            ctx.fillRect(64 - d - 2, 32, 4, 2); ctx.fillRect(64 + d - 2, 32, 4, 2)
+        } else {
+            ctx.fillStyle = T.c.moon; ctx.fillRect(56, 23, 14, 18)
+            ctx.fillStyle = T.c.bg; ctx.fillRect(63, 21, 12, 14)
+        }
+        return
+    }
+    if (k === "partly" && day) { ctx.fillStyle = T.c.warn; ctx.fillRect(72, 22, 12, 10) }
+    ctx.fillStyle = k === "snow" || k === "partly" ? T.c.accent : T.c.muted
+    ctx.fillRect(46, 30, 36, 10); ctx.fillRect(52, 24, 22, 8)
+    if (k === "fog") {
+        ctx.fillStyle = T.c.warm
+        for (var f = 0; f < 2; f++) ctx.fillRect(44 + ((anim + f) % 2) * 4, 43 + f * 4, 36, 2)
+    } else if (k === "rain" || k === "snow" || k === "storm") {
+        ctx.fillStyle = k === "snow" ? T.c.accent : T.c.warm
+        for (var i = 0; i < 4; i++) {
+            var dy = ((step || 0) + i * 2) % 6
+            ctx.fillRect(48 + i * 10, 42 + dy, 2, k === "snow" ? 2 : 4)
+        }
+        if (k === "storm" && (step || 0) % 6 < 4) {
+            ctx.fillStyle = T.c.warn
+            ctx.fillRect(61, 40, 5, 4); ctx.fillRect(59, 44, 5, 4)
+        }
+    }
+}
+
+function cbmFace(ctx, T, D, time, level, colon, n) {
+    cbmScreen(ctx, T)
+    cbmDirHeader(ctx, T, D, D.day(time), T.el.diskId, T.c.text)
+    if (n) {
+        if (n.mobile === "plane") cbmPet(ctx, T, "FLIGHT MODE", 7, 22, T.c.warm, 1, 1)
+        else if (n.mobile === "none") cbmPet(ctx, T, cbmStr(D, D.tr("NO SIM")), 7, 22, T.c.low, 1, 1)
+        else if (n.mobile === "bars") {
+            cbmPet(ctx, T, cbmStr(D, n.kind || "NET").slice(0, 3), 7, 22, T.c.warm, 1, 1)
+            for (var b = 0; b < 5; b++) {
+                ctx.fillStyle = b < n.bars ? T.c.warm : T.c.unlit
+                var bh = 3 + b; ctx.fillRect(31 + b * 4, 29 - bh, 3, bh)
+            }
+        }
+        if (n.wifi > 0) {
+            cbmPet(ctx, T, "WF", 85, 22, T.c.warm, 1, 1)
+            for (var w = 0; w < 3; w++) {
+                ctx.fillStyle = w < n.wifi ? T.c.warm : T.c.unlit
+                ctx.fillRect(102 + w * 6, 23, 4, 6)
+            }
+        }
+    } else {
+        cbmMid(ctx, T, T.el.banner.slice(0, 16), 22, T.c.text, 1, 1)
+    }
+    cbmMid(ctx, T, D.hour(time.getHours()) + (colon ? ":" : " ") + D.two(time.getMinutes()), n ? 46 : 42, T.c.accent, 3, 4)
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 88, 114, 1)
+    if (level >= 0) {
+        var low = level <= 15
+        cbmDirRow(ctx, T, D, level, "BATTERY", low ? "LOW" : "PRG", 96, low ? T.c.low : T.c.muted, low ? T.c.low : T.c.warm)
+        cbmBar(ctx, T, 10, 108, 12, Math.round(level / 100 * 12), low ? T.c.low : T.c.ok)
+    }
+    cbmPet(ctx, T, T.el.blocksFree, 7, 122, T.c.text, 1, 1)
+    cbmReady(ctx, T, 134, colon, T.c.text)
+}
+
+function cbmCharge(ctx, T, D, time, level, t) {
+    var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level)), full = pct >= 100
+    cbmScreen(ctx, T)
+    cbmDirHeader(ctx, T, D, "CHARGER", "80", full ? T.c.ok : T.c.warn)
+    cbmMid(ctx, T, level >= 0 ? pct + "%" : "--%", 32, full ? T.c.ok : T.c.warn, 3, 4)
+    var cells = 12, filled = Math.round(pct / 100 * cells), pulse = Math.floor(((t || 0) * 6) % Math.max(1, filled + 2))
+    for (var i = 0; i < cells; i++) {
+        if (i < filled) ctx.fillStyle = !full && i === pulse ? T.c.accent : (full ? T.c.ok : T.c.warn)
+        else if (!full && i === filled && ((t || 0) % 1.0) < 0.5) ctx.fillStyle = T.c.warn
+        else ctx.fillStyle = T.c.unlit
+        ctx.fillRect(10 + i * 9, 74, 7, 12)
+    }
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 94, 114, 1)
+    cbmDirRow(ctx, T, D, pct, D.clock(time), "CLK", 102, T.c.accent, T.c.warm)
+    cbmPet(ctx, T, full ? "POWER FULL." : "LOADING POWER...", 7, 116, full ? T.c.ok : T.c.text, 1, 1)
+    cbmReady(ctx, T, 132, Math.floor((t || 0) * 2) % 2 === 0, T.c.text)
+}
+
+function cbmBattery(ctx, T, D, time, level) {
+    cbmScreen(ctx, T, T.c.low)
+    cbmDirHeader(ctx, T, D, "LOW BATT", "!!", T.c.low)
+    cbmMid(ctx, T, level + "%", 34, T.c.low, 3, 4)
+    cbmBar(ctx, T, 10, 74, 12, Math.max(1, Math.round(level / 100 * 12)), T.c.low)
+    cbmPet(ctx, T, "?OUT OF POWER", 7, 94, T.c.low, 1, 1)
+    cbmPet(ctx, T, " ERROR", 7, 106, T.c.low, 1, 1)
+    cbmDirRow(ctx, T, D, level, D.clock(time), "CLK", 120, T.c.accent, T.c.warm)
+    cbmReady(ctx, T, 134, true, T.c.text)
+}
+
+function cbmNews(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
+    var isCall = kind === "call", isMissed = kind === "missed"
+    cbmScreen(ctx, T, isCall && blink ? T.c.ok : isMissed ? T.c.low : T.c.border)
+    var hdr = isCall ? "CALL IN" : isMissed ? "MISSED" : (many ? "MSG X" + many : "MESSAGE")
+    cbmDirHeader(ctx, T, D, hdr, T.el.diskId, isCall ? T.c.ok : isMissed ? T.c.low : T.c.warm)
+    cbmMid(ctx, T, D.clock(time), 22, T.c.text, 1, 1)
+    if (isCall) cbmMid(ctx, T, blink ? "((( RING )))" : " (  RING  ) ", 40, T.c.ok, 1, 2)
+    else if (isMissed) cbmMid(ctx, T, "[X] MISSED", 40, T.c.low, 1, 2)
+    else if (D.sign(app || "")) D.drawSign(ctx, app, 51, 34, 1, D.appTint(app, T.c.muted))
+    else cbmMid(ctx, T, "[ NEW MAIL ]", 42, T.c.warn, 1, 1)
+
+    var group = lines && lines.rawGroup ? cbmStr(D, lines.rawGroup) : ""
+    var who = lines && lines.rawWho ? cbmStr(D, lines.rawWho) : ""
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 68, 114, 1)
+    var y = 76
+    if (group) { cbmMid(ctx, T, "\"" + cbmClip(group, 14) + "\"", y, T.c.warm, 1, 1); y += 14 }
+    var wrapped = cbmWrap(who, 15, group ? 2 : 3)
+    var bigName = wrapped.length === 1 && !group && wrapped[0].length <= 7
+    var sy = wrapped.length === 1 && !group ? 88 : y
+    for (var i = 0; i < wrapped.length; i++) cbmMid(ctx, T, wrapped[i], sy + i * 13, T.c.accent, bigName ? 2 : 1, bigName ? 2 : 1)
+    cbmPet(ctx, T, isCall ? "OPEN TO ANSWER" : isMissed ? "LOAD\"LOG\",8" : "LOAD\"MSG\",8,1", 7, 134, T.c.text, 1, 1)
+    if (T.el.cursor && blink) { ctx.fillStyle = T.c.text; ctx.fillRect(7, 145, 6, 7) }
+}
+
+function cbmTextPage(ctx, T, D, time, l, part, age) {
+    cbmScreen(ctx, T)
+    cbmDirHeader(ctx, T, D, l.rawGroup || l.rawWho || D.clock(time), l.parts > 1 ? ((part || 0) + 1) + "/" + l.parts : "TX", T.c.warm)
+    var topY = 22
+    if (l.rawGroup && l.rawWho) { cbmPet(ctx, T, "\"" + cbmClip(cbmStr(D, l.rawWho), 14) + "\"", 7, 21, T.c.warn, 1, 1); topY = 34 }
+    var perPage = l.rawGroup ? 7 : 8
+    if (l.rawList && l.rawList.length > 1) {
+        var most = perPage * Math.max(1, l.parts || 3), rows = [], sum = 0, mi
+        for (mi = l.rawList.length - 1; mi >= 0 && sum < most; mi--) {
+            var ml = cbmWrap(cbmStr(D, l.rawList[mi]), 15, most)
+            if (!ml.length) continue
+            rows.unshift(ml); sum += ml.length
+        }
+        var items = []
+        for (mi = 0; mi < rows.length; mi++) for (var mj = 0; mj < rows[mi].length; mj++) items.push({ text: rows[mi][mj], first: mj === 0 })
+        if (items.length > most) items = items.slice(items.length - most)
+        var mp = Math.min(part || 0, Math.max(1, Math.ceil(items.length / perPage)) - 1)
+        for (mi = 0; mi < perPage && mp * perPage + mi < items.length; mi++) {
+            var it = items[mp * perPage + mi], my = topY + mi * 12
+            if (it.first) { ctx.fillStyle = T.c.warm; ctx.fillRect(7, my + 1, 4, 5) }
+            cbmPet(ctx, T, it.text, 14, my, T.c.accent, 1, 1)
+        }
+    } else {
+        var all = cbmWrap(cbmStr(D, l.rawBody || (l.lines ? l.lines.join(" ") : "")), 16, perPage * Math.max(1, l.parts || 1))
+        var p = Math.min(part || 0, Math.max(1, Math.ceil(all.length / perPage)) - 1)
+        for (var i = 0; i < perPage && p * perPage + i < all.length; i++) cbmPet(ctx, T, all[p * perPage + i], 7, topY + i * 12, T.c.accent, 1, 1)
+    }
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 135, 114, 1)
+    cbmPet(ctx, T, cbmStr(D, age || ""), 7, 141, T.c.text, 1, 1)
+    var right = l.parts > 1 ? (((part || 0) + 1) + "/" + l.parts) : D.clock(time)
+    cbmPet(ctx, T, right, 121 - right.length * 7, 141, T.c.warm, 1, 1)
+}
+
+function cbmMusic(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
+    cbmScreen(ctx, T)
+    cbmDirHeader(ctx, T, D, T.el.musicTitle, "64", T.c.warm)
+    cbmMid(ctx, T, D.clock(time), 21, T.c.text, 1, 1)
+    if (loud >= 0 && most > 0) {
+        cbmPet(ctx, T, "VOL", 7, 36, T.c.warn, 1, 1)
+        cbmBar(ctx, T, 32, 35, 10, loud ? Math.max(1, Math.round(loud / most * 10)) : 0, T.c.warn)
+    } else if (mode === "pause") {
+        ctx.fillStyle = skip ? T.c.warn : T.c.ok; ctx.fillRect(36, 34, 56, 11)
+        cbmMid(ctx, T, playing === false ? "PLAY" : "PAUSE", 36, T.c.bg, 1, 1)
+    } else {
+        var isSeek = mode === "seek"
+        cbmPet(ctx, T, isSeek ? "<<" : "|<", 12, 36, skip < 0 ? T.c.warn : T.c.accent, 1, 1)
+        cbmMid(ctx, T, isSeek ? "SEEK" : "TRK", 36, T.c.text, 1, 1)
+        cbmPet(ctx, T, isSeek ? ">>" : ">|", 102, 36, skip > 0 ? T.c.warn : T.c.accent, 1, 1)
+    }
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 52, 114, 1)
+    var song = cbmStr(D, D.cleanSong(lines.rawSong, lines.rawArtist))
+    var artist = cbmStr(D, D.cleanBand(lines.rawArtist))
+    var sLines = cbmWrap(song, 15, 3), y = 60
+    for (var i = 0; i < sLines.length; i++, y += 13) {
+        cbmMid(ctx, T, i === 0 ? "\"" + cbmClip(sLines[i], 14) + (sLines.length === 1 ? "\"" : "") : sLines[i] + (i === sLines.length - 1 ? "\"" : ""), y, T.c.accent, 1, 1)
+    }
+    if (artist) {
+        y += 6
+        var aLines = cbmWrap(artist, 16, 2)
+        for (i = 0; i < aLines.length; i++, y += 12) cbmMid(ctx, T, aLines[i], y, T.c.warm, 1, 1)
+    }
+    cbmPet(ctx, T, T.el.musicFooter, 7, 141, T.c.text, 1, 1)
+    cbmPet(ctx, T, "PRG", 100, 141, T.c.ok, 1, 1)
+}
+
+function cbmWeather(ctx, T, D, w, step) {
+    cbmScreen(ctx, T)
+    var k = D.sky(w.code), tag = k === "clear" ? (w.day ? "CLEAR" : "NIGHT") : k.toUpperCase()
+    cbmDirHeader(ctx, T, D, "WEATHER", tag.slice(0, 2), T.c.warm)
+    cbmSky(ctx, T, D, w.code, w.day, step)
+    cbmMid(ctx, T, String(w.now) + "\u00b0", 58, T.c.accent, 3, 4)
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 98, 114, 1)
+    if (w.city) cbmMid(ctx, T, (w.here ? "*" : "") + "\"" + cbmClip(cbmStr(D, w.city), 12) + "\"", 108, T.c.warn, 1, 1)
+    var hi = "\u2191" + w.high + "\u00b0", lo = "\u2193" + w.low + "\u00b0"
+    cbmPet(ctx, T, hi, 14, 134, T.c.alarm, 1, 1)
+    cbmPet(ctx, T, lo, 114 - lo.length * 7, 134, T.c.warm, 1, 1)
+}
+
+function cbmAlarm(ctx, T, D, h, m, below, rings) {
+    cbmScreen(ctx, T, rings ? T.c.warn : T.c.border)
+    cbmDirHeader(ctx, T, D, rings ? "WAKE UP!" : "ALARM", T.el.diskId, rings ? T.c.warn : T.c.alarm)
+    cbmMid(ctx, T, D.hour(h) + ":" + D.two(m), 40, T.c.warn, 3, 4)
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 84, 114, 1)
+    ctx.fillStyle = rings ? T.c.warn : T.c.text; ctx.fillRect(10, 98, 108, 15)
+    cbmMid(ctx, T, cbmClip(cbmStr(D, D.tr(below)), 14), 102, T.c.bg, 1, 1)
+    cbmReady(ctx, T, 132, rings, T.c.text)
+}
+
+function cbmCountdown(ctx, T, D, left) {
+    cbmScreen(ctx, T)
+    cbmDirHeader(ctx, T, D, "LIGHTS", String(left), T.c.warn)
+    cbmMid(ctx, T, String(left), 34, T.c.accent, 3, 4)
+    cbmBar(ctx, T, 19, 78, 10, Math.min(10, Math.max(0, left)), T.c.warn)
+    cbmMid(ctx, T, "POKE 53280," + (left % 16), 106, T.c.warm, 1, 1)
+    cbmReady(ctx, T, 130, left % 2 === 0, T.c.text)
+}
+
+function cbmClear(ctx, T, D, lines, done, rest) {
+    if (done) {
+        cbmScreen(ctx, T, T.c.ok)
+        cbmDirHeader(ctx, T, D, "SCRATCHED", "OK", T.c.ok)
+        cbmMid(ctx, T, "OK", 42, T.c.ok, 3, 4)
+        cbmMid(ctx, T, "01,SCRATCHED", 96, T.c.accent, 1, 1)
+        cbmReady(ctx, T, 130, true, T.c.text)
+        return
+    }
+    cbmScreen(ctx, T, T.c.low)
+    cbmDirHeader(ctx, T, D, D.tr("CLEAR?"), "!!", T.c.low)
+    var group = lines && lines.rawGroup ? cbmStr(D, lines.rawGroup) : ""
+    var who = lines && lines.rawWho ? cbmStr(D, lines.rawWho) : ""
+    if (group) {
+        cbmMid(ctx, T, "\"" + cbmClip(group, 14) + "\"", 34, T.c.warm, 1, 1)
+        cbmMid(ctx, T, cbmClip(who, 15), 52, T.c.accent, 1, 1)
+    } else {
+        cbmMid(ctx, T, "\"" + cbmClip(who, 14) + "\"", 44, T.c.accent, 1, 1)
+    }
+    cbmPet(ctx, T, "SCRATCH FILE?", 7, 78, T.c.low, 1, 1)
+    ctx.fillStyle = T.c.unlit; ctx.fillRect(7, 94, 114, 1)
+    var yes = "-" + cbmStr(D, D.tr("YES")).slice(0, 5), no = "+" + cbmStr(D, D.tr("NO")).slice(0, 5)
+    cbmPet(ctx, T, yes, 10, 108, T.c.low, 1, 1)
+    cbmPet(ctx, T, no, 118 - no.length * 7, 108, T.c.ok, 1, 1)
+    cbmBar(ctx, T, 10, 136, 12, Math.ceil((rest === undefined ? 1 : Math.max(0, Math.min(1, rest))) * 12), T.c.low)
+}
+
 // ---------- The 11 Screen Renderers ----------
 
 function headerArgsForFace(T, D, n) {
@@ -601,6 +935,7 @@ function headerArgsForFace(T, D, n) {
 }
 
 function face(ctx, T, D, time, level, colon, n) {
+    if (T.frame.style === "cbm") { cbmFace(ctx, T, D, time, level, colon, n); return }
     var ha = headerArgsForFace(T, D, n)
     drawFrame(ctx, T, D, false, ha[0], ha[1])
     var box = contentBox(T)
@@ -630,6 +965,7 @@ function face(ctx, T, D, time, level, colon, n) {
 }
 
 function charge(ctx, T, D, time, level, t) {
+    if (T.frame.style === "cbm") { cbmCharge(ctx, T, D, time, level, t); return }
     drawFrame(ctx, T, D, false, "POWER", D.clock(time))
     var box = contentBox(T)
     if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
@@ -660,6 +996,7 @@ function charge(ctx, T, D, time, level, t) {
 }
 
 function battery(ctx, T, D, time, level) {
+    if (T.frame.style === "cbm") { cbmBattery(ctx, T, D, time, level); return }
     drawFrame(ctx, T, D, true, "LOW BATT", D.clock(time))
     var box = contentBox(T)
     if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
@@ -673,6 +1010,7 @@ function battery(ctx, T, D, time, level) {
 }
 
 function callBig(ctx, T, D, time, line, blink) {
+    if (T.frame.style === "cbm") { cbmNews(ctx, T, D, "call", time, { rawGroup: "", rawWho: line, rawApp: "" }, 0, "", T.c.ok, blink, ""); return }
     drawFrame(ctx, T, D, false, "CALL", D.clock(time))
     var box = contentBox(T)
     if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
@@ -685,6 +1023,7 @@ function callBig(ctx, T, D, time, line, blink) {
 }
 
 function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
+    if (T.frame.style === "cbm") { cbmNews(ctx, T, D, kind, time, lines, from, many, tint, blink, app); return }
     var alert = kind === "missed"
     var col = kind === "call" ? T.c.ok : kind === "missed" ? T.c.low : D.appTint(app, tint || T.c.accent)
     var tag = kind === "message" ? (app || D.tr("New message")) : kind === "missed" ? D.tr("Missed call") : D.tr("Incoming call")
@@ -723,6 +1062,7 @@ function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
 }
 
 function textPage(ctx, T, D, time, l, part, age, tint, app) {
+    if (T.frame.style === "cbm") { cbmTextPage(ctx, T, D, time, l, part, age); return }
     var col = D.appTint(app, tint || T.c.accent)
     var sender = l.rawWho || l.head || D.tr("New message")
     drawFrame(ctx, T, D, false, sender, D.clock(time))
@@ -768,6 +1108,7 @@ function textPage(ctx, T, D, time, l, part, age, tint, app) {
 }
 
 function clear(ctx, T, D, lines, done, rest) {
+    if (T.frame.style === "cbm") { cbmClear(ctx, T, D, lines, done, rest); return }
     drawFrame(ctx, T, D, !done, done ? D.tr("CLEARED") : D.tr("CLEAR?"), "")
     var box = contentBox(T)
     if (done) {
@@ -790,6 +1131,7 @@ function clear(ctx, T, D, lines, done, rest) {
 }
 
 function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
+    if (T.frame.style === "cbm") { cbmMusic(ctx, T, D, time, lines, from, skip, loud, most, mode, playing); return }
     drawFrame(ctx, T, D, false, D.tr("MUSIC"), D.clock(time))
     var box = contentBox(T)
     if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
@@ -821,6 +1163,7 @@ function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
 }
 
 function weather(ctx, T, D, w, step) {
+    if (T.frame.style === "cbm") { cbmWeather(ctx, T, D, w, step); return }
     drawFrame(ctx, T, D, false, "WEATHER", w.here ? "GPS" : "")
     var box = contentBox(T)
     var skyY = box.y + (T.frame.header === "bar" ? 32 : 28)
@@ -836,6 +1179,7 @@ function weather(ctx, T, D, w, step) {
 }
 
 function alarm(ctx, T, D, h, m, below, rings) {
+    if (T.frame.style === "cbm") { cbmAlarm(ctx, T, D, h, m, below, rings); return }
     drawFrame(ctx, T, D, rings, D.tr("ALARM"), "")
     var box = contentBox(T)
     var topY = box.y + (T.frame.header === "bar" ? 28 : 24)
@@ -848,6 +1192,7 @@ function alarm(ctx, T, D, h, m, below, rings) {
 }
 
 function countdown(ctx, T, D, left) {
+    if (T.frame.style === "cbm") { cbmCountdown(ctx, T, D, left); return }
     drawFrame(ctx, T, D, false, "LIGHTS", "")
     var box = contentBox(T)
     var mid = box.y + Math.round(box.h * 0.44)
