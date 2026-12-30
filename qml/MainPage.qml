@@ -16,6 +16,13 @@ Page {
     readonly property string selectedPath: selectedItem ? selectedItem.path : ""
     readonly property bool isApplied: selectedPath === app.activePath
 
+    function formatHookStatus(s) {
+        if (!s || s === "builtin") return "Built-in Dots"
+        if (s.indexOf("ok") === 0) return "Applied"
+        if (s.indexOf("error") === 0) return s.replace(/^error\s+\S+:\s*/, "Error: ")
+        return s
+    }
+
     function selectIndex(idx) {
         if (app.themes.count === 0) return
         selectedIndex = Math.max(0, Math.min(idx, app.themes.count - 1))
@@ -91,7 +98,7 @@ Page {
             PageHeader {
                 title: "Lights Themes"
                 description: app.hookReady
-                    ? ("Hook API v" + app.hookApi + " \u2022 " + (app.hookStatus || "ready"))
+                    ? ("Hook API v" + app.hookApi + " \u2022 " + page.formatHookStatus(app.hookStatus))
                     : "Lights theme hook not detected"
             }
 
@@ -117,14 +124,16 @@ Page {
                 }
             }
 
-            // Live 128x160 front-screen preview panel
-            Item {
+            // Live 128x160 front-screen preview panel (auto-sized so multi-line descriptions never overlap)
+            Column {
                 width: parent.width
-                height: previewFrame.height + screenRow.height + Theme.paddingSmall
+                spacing: Theme.paddingSmall
+                topPadding: Theme.paddingSmall
 
                 Row {
                     id: previewRow
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - Theme.horizontalPageMargin * 2
                     spacing: Theme.paddingMedium
 
                     Rectangle {
@@ -155,8 +164,8 @@ Page {
                     }
 
                     Column {
-                        width: Math.max(120, page.width - previewFrame.width - Theme.horizontalPageMargin * 2 - Theme.paddingMedium)
-                        anchors.verticalCenter: previewFrame.verticalCenter
+                        id: infoCol
+                        width: Math.max(100, previewRow.width - previewFrame.width - previewRow.spacing)
                         spacing: Theme.paddingSmall
 
                         Label {
@@ -181,7 +190,8 @@ Page {
                         Label {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            maximumLineCount: 3
+                            maximumLineCount: 4
+                            elide: Text.ElideRight
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: app.previewError ? "#ff6666" : Theme.secondaryHighlightColor
                             text: app.previewError
@@ -202,14 +212,20 @@ Page {
                 // Screen cycler row
                 Row {
                     id: screenRow
-                    anchors.top: previewRow.bottom
-                    anchors.topMargin: Theme.paddingSmall
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: Theme.paddingMedium
 
-                    IconButton {
-                        icon.source: "image://theme/icon-s-previous"
+                    BackgroundItem {
+                        width: Theme.itemSizeExtraSmall
+                        height: Theme.itemSizeExtraSmall
                         onClicked: page.cycleScreen(-1)
+                        Label {
+                            anchors.centerIn: parent
+                            text: "\u2039"
+                            font.pixelSize: Theme.fontSizeLarge
+                            font.bold: true
+                            color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        }
                     }
 
                     Label {
@@ -219,9 +235,17 @@ Page {
                         text: Samples.SCREENS[page.screenIndex].label + " (" + (page.screenIndex + 1) + "/" + Samples.SCREENS.length + ")"
                     }
 
-                    IconButton {
-                        icon.source: "image://theme/icon-s-next"
+                    BackgroundItem {
+                        width: Theme.itemSizeExtraSmall
+                        height: Theme.itemSizeExtraSmall
                         onClicked: page.cycleScreen(1)
+                        Label {
+                            anchors.centerIn: parent
+                            text: "\u203a"
+                            font.pixelSize: Theme.fontSizeLarge
+                            font.bold: true
+                            color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        }
                     }
                 }
             }
@@ -267,7 +291,7 @@ Page {
 
                             Label {
                                 width: parent.width
-                                text: model.origin + (model.author ? " \u2022 " + model.author : "") + " \u2022 " + model.callbacks + "/11 screens"
+                                text: model.origin + (model.author ? " \u2022 " + model.author : "") + (model.callbacks < 11 ? " \u2022 " + model.callbacks + "/11" : "")
                                 font.pixelSize: Theme.fontSizeExtraSmall
                                 color: model.valid ? Theme.secondaryColor : "#ff6666"
                                 truncationMode: TruncationMode.Fade
