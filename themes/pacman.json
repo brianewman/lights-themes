@@ -517,39 +517,34 @@
         "skit": 0,
         "anim": {
           "cycle": 8,
-          "autoFlipX": true,
           "path": [
             [
               0,
               18,
-              82,
-              false
+              82
             ],
             [
               3,
               110,
-              82,
-              false
+              82
             ],
             [
               4.2,
               110,
-              124,
-              true
+              124
             ],
             [
               7.2,
               18,
-              124,
-              true
+              124
             ],
             [
               8,
               18,
-              82,
-              false
+              82
             ]
-          ]
+          ],
+          "autoRotate": true
         }
       },
       {
@@ -596,7 +591,8 @@
               38,
               124
             ]
-          ]
+          ],
+          "autoFlipX": true
         }
       },
       {
@@ -646,7 +642,8 @@
               62,
               124
             ]
-          ]
+          ],
+          "autoFlipX": true
         }
       },
       {
@@ -689,34 +686,30 @@
             [
               0,
               66,
-              82,
-              true
+              82
             ],
             [
               2.2,
               20,
-              82,
-              true
+              82
             ],
             [
               5.2,
               110,
-              82,
-              false
+              82
             ],
             [
               6.4,
               110,
-              124,
-              true
+              124
             ],
             [
               8,
               66,
-              124,
-              true
+              124
             ]
-          ]
+          ],
+          "autoRotate": true
         }
       },
       {
@@ -750,38 +743,39 @@
               0,
               96,
               82,
-              true,
+              null,
               "chase"
             ],
             [
               2.2,
               54,
               82,
-              false,
+              null,
               "scared"
             ],
             [
               4.6,
               110,
               82,
-              false,
+              null,
               "scared"
             ],
             [
               5.8,
               110,
               124,
-              true,
+              null,
               "scared"
             ],
             [
               8,
               40,
               124,
-              true,
+              null,
               "scared"
             ]
-          ]
+          ],
+          "autoFlipX": true
         }
       },
       {
@@ -815,38 +809,39 @@
               0,
               110,
               82,
-              true,
+              null,
               "chase"
             ],
             [
               2.2,
               74,
               82,
-              false,
+              null,
               "scared"
             ],
             [
               4,
               110,
               82,
-              false,
+              null,
               "scared"
             ],
             [
               5.2,
               110,
               124,
-              true,
+              null,
               "scared"
             ],
             [
               8,
               22,
               124,
-              true,
+              null,
               "scared"
             ]
-          ]
+          ],
+          "autoFlipX": true
         }
       },
       {

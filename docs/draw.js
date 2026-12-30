@@ -336,10 +336,13 @@ function drawPicture(ctx, T, rows, cx, cy, scale, opts) {
     var h = rows.length, w = rows[0].length
     var centered = !opts || opts.centered !== false
     var flipX = !!(opts && opts.flipX), flipY = !!(opts && opts.flipY)
+    var rot = opts && opts.rot ? (((Math.round(Number(opts.rot) / 90) % 4) + 4) % 4) : 0
+    var outW = (rot === 1 || rot === 3) ? h : w
+    var outH = (rot === 1 || rot === 3) ? w : h
     var remap = opts && opts.remap && typeof opts.remap === "object" ? opts.remap : null
     var st = opts && opts.st ? opts.st : { colors: {} }
-    var ox = centered ? Math.round(cx - (w * scale) / 2) : Math.round(cx)
-    var oy = centered ? Math.round(cy - (h * scale) / 2) : Math.round(cy)
+    var ox = centered ? Math.round(cx - (outW * scale) / 2) : Math.round(cx)
+    var oy = centered ? Math.round(cy - (outH * scale) / 2) : Math.round(cy)
     var basePal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "c": T.c.warm, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
     for (var j = 0; j < h; j++) {
         var row = rows[flipY ? h - 1 - j : j]
@@ -347,9 +350,13 @@ function drawPicture(ctx, T, rows, cx, cy, scale, opts) {
         for (var k = 0; k < rw; k++) {
             var ch = row.charAt(flipX ? rw - 1 - k : k)
             if (ch === "." || ch === " ") continue
+            var dk = k, dj = j
+            if (rot === 1) { dk = h - 1 - j; dj = k }
+            else if (rot === 2) { dk = rw - 1 - k; dj = h - 1 - j }
+            else if (rot === 3) { dk = j; dj = rw - 1 - k }
             var spec = (remap && remap[ch]) || (T.palette && T.palette[ch]) || basePal[ch]
             ctx.fillStyle = spec ? (spec.charAt(0) === "$" ? resolveColor(T, spec, st, T.c.text) : spec) : T.c.text
-            ctx.fillRect(ox + k * scale, oy + j * scale, scale, scale)
+            ctx.fillRect(ox + dk * scale, oy + dj * scale, scale, scale)
         }
     }
 }
@@ -418,13 +425,18 @@ function evalPath(path, ct) {
             var f = (ct - a[0]) / span
             var ax = Number(a[1]) || 0, ay = Number(a[2]) || 0
             var bx = Number(b[1]) || 0, by = Number(b[2]) || 0
-            var dx = bx - ax
+            var dx = bx - ax, dy = by - ay
+            var rot = null
+            if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+                rot = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 0 : 180) : (dy >= 0 ? 90 : 270)
+            }
             return {
                 x: ax + dx * f,
-                y: ay + (by - ay) * f,
+                y: ay + dy * f,
                 flipX: typeof a[3] === "boolean" ? a[3] : null,
                 frameSet: typeof a[4] === "string" ? a[4] : null,
-                dir: dx < -0.01 ? -1 : dx > 0.01 ? 1 : 0
+                dir: dx < -0.01 ? -1 : dx > 0.01 ? 1 : 0,
+                rot: rot
             }
         }
     }
@@ -440,6 +452,7 @@ function evalAnim(e, T, st) {
         cy: Number(e.cy) || 0,
         flipX: !!e.flipX,
         flipY: !!e.flipY,
+        rot: Number(e.rot) || 0,
         frameSet: null,
         alpha: e.alpha !== undefined ? clamp(e.alpha, 0, 1, 1) : 1
     }
@@ -453,8 +466,13 @@ function evalAnim(e, T, st) {
         var pt = evalPath(a.path, ct)
         if (pt) {
             out.x = pt.x; out.y = pt.y; out.cx = pt.x; out.cy = pt.y
-            if (pt.flipX !== null) out.flipX = pt.flipX
-            else if (a.autoFlipX && pt.dir !== 0) out.flipX = pt.dir < 0
+            if (a.autoRotate && pt.rot !== null) {
+                out.rot = pt.rot; out.flipX = false
+            } else if (pt.flipX !== null) {
+                out.flipX = pt.flipX
+            } else if (a.autoFlipX && pt.dir !== 0) {
+                out.flipX = pt.dir < 0
+            }
             if (pt.frameSet) out.frameSet = pt.frameSet
         }
     }
@@ -490,6 +508,7 @@ function drawSpriteEl(ctx, T, e, st, tr) {
         centered: e.centered !== false,
         flipX: tr.flipX,
         flipY: tr.flipY,
+        rot: tr.rot,
         remap: e.remap,
         st: st
     })
@@ -1094,7 +1113,7 @@ function drawElement(ctx, T, D, e, st) {
             drawHandset(ctx, Number(e.cx) || 64, Number(e.cy) || 46, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.ok))
         } else if (ik === "picture" && e.name && T.pictures[String(e.name).toLowerCase()]) {
             drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], tr.cx || 64, tr.cy || 48, Number(e.scale) || 2, {
-                centered: e.centered !== false, flipX: tr.flipX, flipY: tr.flipY, remap: e.remap, st: st
+                centered: e.centered !== false, flipX: tr.flipX, flipY: tr.flipY, rot: tr.rot, remap: e.remap, st: st
             })
         }
     } else if (type === "messages") {
