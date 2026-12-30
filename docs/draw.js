@@ -618,50 +618,187 @@ function drawBarEl(ctx, T, e, st) {
     }
 }
 
+function clipCols(s, cols) {
+    if (s.length <= cols) return s
+    return s.slice(0, Math.max(1, cols - 2)).replace(/[ .]*$/, "") + ".."
+}
+
+function estCharW(ch, size, bold, mono) {
+    if (mono) return size * (bold ? 0.63 : 0.61)
+    var f = 0.56
+    if (ch === " ") f = 0.30
+    else if ("iIl1.,!|:;'`".indexOf(ch) >= 0) f = 0.30
+    else if ("fjt()[]{}-/\\\"".indexOf(ch) >= 0) f = 0.40
+    else if ("mwMW@#%&".indexOf(ch) >= 0) f = 0.86
+    else if (ch >= "A" && ch <= "Z") f = 0.68
+    return size * f * (bold ? 1.07 : 1.0)
+}
+function estTextW(s, size, bold, mono) {
+    var w = 0
+    for (var i = 0; i < s.length; i++) w += estCharW(s.charAt(i), size, bold, mono)
+    return w
+}
+function clipEst(s, maxW, size, bold, mono) {
+    if (estTextW(s, size, bold, mono) <= maxW) return s
+    var dots = "..", dw = estTextW(dots, size, bold, mono)
+    while (s.length > 1 && estTextW(s, size, bold, mono) + dw > maxW) s = s.slice(0, -1)
+    return s.replace(/[ .]*$/, "") + dots
+}
+function wrapEst(s, maxW, size, bold, mono, maxLines) {
+    var words = s.replace(/\s+/g, " ").trim().split(" "), out = [], line = ""
+    function pushLine(ln, hasMore) {
+        if (maxLines && out.length + 1 >= maxLines && hasMore) {
+            out.push(clipEst(ln + "..", maxW, size, bold, mono))
+            return true
+        }
+        out.push(ln)
+        return !!(maxLines && out.length >= maxLines)
+    }
+    for (var i = 0; i < words.length; i++) {
+        var w = words[i]
+        if (!w) continue
+        var test = line ? line + " " + w : w
+        if (estTextW(test, size, bold, mono) <= maxW) { line = test; continue }
+        if (line) {
+            if (pushLine(line, true)) return out
+            line = ""
+        }
+        while (estTextW(w, size, bold, mono) > maxW && w.length > 1) {
+            var cut = 1
+            while (cut < w.length && estTextW(w.slice(0, cut + 1), size, bold, mono) <= maxW) cut++
+            if (pushLine(w.slice(0, cut), true)) return out
+            w = w.slice(cut)
+        }
+        line = w
+    }
+    if (line && (!maxLines || out.length < maxLines)) out.push(line)
+    return out
+}
+
+function wrapMsgText(T, D, e, raw, maxW, maxLines) {
+    var isBm = e.font === "bitmap" && e.fontName && T.fonts[e.fontName]
+    var text = isBm || e.uppercase ? D.latin(String(raw || "")) : String(raw || "")
+    text = text.replace(/\s+/g, " ").trim()
+    if (!text) return []
+    if (isBm) {
+        var bm = T.fonts[e.fontName]
+        var cols = Math.max(4, Math.floor(maxW / (bm.width + 1)))
+        var all = wrapBitmap(text, cols, maxLines ? maxLines + 1 : 0)
+        if (maxLines && all.length > maxLines) {
+            all = all.slice(0, maxLines)
+            all[maxLines - 1] = clipCols(all[maxLines - 1] + "..", cols)
+        }
+        return all
+    }
+    return wrapEst(text, maxW, Number(e.size) || 11, !!e.bold, e.font === "mono", maxLines)
+}
+
+function findMessagesEl(T, hasGroup) {
+    if (!T || !T.screens || !T.screens.textPage) return null
+    var list = T.screens.textPage, st = { flags: { group: !!hasGroup } }
+    for (var i = 0; i < list.length; i++) {
+        if (list[i].type === "messages" && evalWhen(list[i].when, st)) return list[i]
+    }
+    return null
+}
+
+function layoutMessages(T, D, hasGroup, rawList, rawBody) {
+    var e = findMessagesEl(T, hasGroup)
+    if (!e) return null
+    var w = Number(e.w) || 116, h = Number(e.h) || 104
+    var isBm = e.font === "bitmap" && e.fontName && T.fonts[e.fontName]
+    var step = Number(e.lineHeight) || (isBm ? 12 : 15)
+    var perPage = Math.max(2, Math.floor(h / step))
+    var most = perPage * 3
+    var markIndent = isBm ? 7 : 6
+
+    if (rawList && rawList.length > 1) {
+        var availW = Math.max(24, w - markIndent)
+        var blocks = [], sum = 0, i
+        for (i = rawList.length - 1; i >= 0 && sum < most; i--) {
+            var wrapped = wrapMsgText(T, D, e, rawList[i], availW, most)
+            blocks.unshift(wrapped)
+            sum += wrapped.length
+        }
+        function place(whole) {
+            var o = { rows: [], at: [], many: 0 }
+            for (var bi = 0; bi < blocks.length; bi++) {
+                var l = blocks[bi]
+                var used = o.rows.length % perPage
+                if (whole && used && l.length > 0 && l.length <= perPage && used + l.length > perPage) {
+                    for (; used < perPage; used++) o.rows.push({ text: "", first: false })
+                }
+                o.at.push(Math.floor(o.rows.length / perPage))
+                if (l.length) o.many++
+                for (var li = 0; li < l.length; li++) o.rows.push({ text: l[li], first: li === 0 })
+            }
+            o.parts = Math.max(1, Math.ceil(o.rows.length / perPage))
+            return o
+        }
+        var r = place(true)
+        if (r.parts > 3) r = place(false)
+        while (r.parts > 3 && blocks.length > 0) {
+            var over = r.rows.length - most
+            var firstBlk = blocks[0]
+            var stay = firstBlk.length - over
+            if (stay > 0) {
+                blocks[0] = firstBlk.slice(0, stay)
+                var lastIdx = stay - 1
+                if (isBm) {
+                    var cols = Math.max(4, Math.floor(availW / (T.fonts[e.fontName].width + 1)))
+                    blocks[0][lastIdx] = clipCols(blocks[0][lastIdx] + "..", cols)
+                } else {
+                    blocks[0][lastIdx] = clipEst(blocks[0][lastIdx] + "..", availW, Number(e.size) || 11, !!e.bold, e.font === "mono")
+                }
+            } else {
+                blocks.shift()
+            }
+            r = place(false)
+        }
+        var skipped = rawList.length - blocks.length
+        for (i = 0; i < skipped; i++) r.at.unshift(0)
+        for (i = 0; i < r.at.length; i++) r.at[i] = Math.min(r.at[i], r.parts - 1)
+        return { rows: r.rows, perPage: perPage, parts: r.parts, at: r.at, multi: r.many > 1, markIndent: markIndent }
+    }
+
+    var single = wrapMsgText(T, D, e, rawBody, w, most)
+    var sRows = []
+    for (var si = 0; si < single.length; si++) sRows.push({ text: single[si], first: false })
+    var sParts = Math.max(1, Math.ceil(sRows.length / perPage))
+    return { rows: sRows, perPage: perPage, parts: sParts, at: null, multi: false, markIndent: 0 }
+}
+
 function drawMessagesEl(ctx, T, D, e, st) {
     var l = st.letter
     if (!l) return
-    var x = Number(e.x) || 6, y = Number(e.y) || 26, w = Number(e.w) || 116, h = Number(e.h) || 104
+    var x = Number(e.x) || 6, y = Number(e.y) || 26, w = Number(e.w) || 116
     var col = resolveColor(T, e.color, st, T.c.text)
     var markCol = resolveColor(T, e.markerColor, st, T.c.accent)
     var isBm = e.font === "bitmap" && e.fontName && T.fonts[e.fontName]
     var bm = isBm ? T.fonts[e.fontName] : null
     var step = Number(e.lineHeight) || (isBm ? 12 : 15)
-    var perPage = Math.max(2, Math.floor(h / step))
-    var rows = []
-
-    if (l.rawList && l.rawList.length > 1) {
-        var maxMost = perPage * Math.max(1, l.parts || 3), blocks = [], sum = 0, mi
-        for (mi = l.rawList.length - 1; mi >= 0 && sum < maxMost; mi--) {
-            var raw = isBm || e.uppercase ? D.latin(String(l.rawList[mi] || "")) : String(l.rawList[mi] || "")
-            var wrapped = isBm ? wrapBitmap(raw, Math.max(4, Math.floor((w - 8) / (bm.width + 1))), maxMost)
-                               : (ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif"), D.wrapText(ctx, raw, w - 8, maxMost))
-            if (!wrapped.length) continue
-            blocks.unshift(wrapped); sum += wrapped.length
-        }
-        for (mi = 0; mi < blocks.length; mi++) for (var mj = 0; mj < blocks[mi].length; mj++) rows.push({ text: blocks[mi][mj], first: mj === 0 })
-        if (rows.length > maxMost) rows = rows.slice(rows.length - maxMost)
-    } else {
-        var body = isBm || e.uppercase ? D.latin(l.rawBody || "") : (l.rawBody || "")
-        var single = isBm ? wrapBitmap(body, Math.max(4, Math.floor(w / (bm.width + 1))), perPage * 3)
-                          : (ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif"), D.wrapText(ctx, body, w, perPage * 3))
-        for (var si = 0; si < single.length; si++) rows.push({ text: single[si], first: false })
-    }
-
-    var page = Math.min(st.part || 0, Math.max(0, Math.ceil(rows.length / perPage) - 1))
+    var lay = l.themeLayout || layoutMessages(T, D, !!l.rawGroup, l.rawList, l.rawBody)
+    if (!lay) return
+    var perPage = lay.perPage
+    var rows = lay.rows
+    var multi = !!lay.multi
+    var indent = multi ? lay.markIndent : 0
+    var availW = Math.max(24, w - indent)
+    var page = Math.min(st.part || 0, Math.max(0, lay.parts - 1))
     var start = page * perPage
     for (var i = 0; i < perPage && start + i < rows.length; i++) {
         var item = rows[start + i], ry = y + i * step
-        var tx = x
-        if (item.first) {
+        if (!item.text) continue
+        var tx = x + indent
+        if (multi && item.first) {
             ctx.fillStyle = markCol
             ctx.fillRect(x, isBm ? ry + 1 : ry - 3, isBm ? 4 : 3, isBm ? 5 : 6)
-            tx = x + (isBm ? 7 : 6)
         }
         if (isBm) drawBitmapText(ctx, bm, item.text, tx, ry, col, 1, 1, "left", "top")
         else {
             ctx.fillStyle = col; ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif")
-            ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(item.text, tx, ry)
+            ctx.textAlign = "left"; ctx.textBaseline = "middle"
+            ctx.fillText(D.ellipsis(ctx, item.text, availW), tx, ry)
         }
     }
 }
@@ -980,6 +1117,7 @@ function countdown(ctx, T, D, left) {
 
     return {
       parseConfig: parseConfig,
+      layoutMessages: layoutMessages,
       face: face, charge: charge, battery: battery, callBig: callBig,
       news: news, textPage: textPage, clear: clear, music: music,
       weather: weather, alarm: alarm, countdown: countdown
@@ -1895,11 +2033,16 @@ function textLines(name, body, app) {
     var rawBody = String(list.length ? list[list.length - 1] : body || "").trim()
     var rawList = list.length > 1 ? list.slice() : null
     var row = list.length > 1 ? inRow(list, room) : null
-    if (row && row.many) return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: row.lines, first: row.first, at: row.at, step: faces ? 19 : 17, big: null, parts: row.parts,
+    var themeLayout = (richTheme && TR.layoutMessages) ? TR.layoutMessages(richTheme, renderHelpers(), !!raw.group, rawList, rawBody) : null
+    if (row && row.many) return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: row.lines, first: row.first,
+                                  at: themeLayout && themeLayout.at ? themeLayout.at : row.at, step: faces ? 19 : 17, big: null,
+                                  parts: themeLayout ? themeLayout.parts : row.parts, themeLayout: themeLayout,
                                   rawGroup: raw.group, rawWho: raw.who, rawBody: rawBody, rawList: rawList, rawApp: String(app || "") }
     var all = wrap(text, 62)
     if (all.length > most) { all = all.slice(0, most); all[most - 1] = cut(all[most - 1] + " ....", 62).replace(/[ .]*$/, "..") }
-    return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: all, step: faces ? 19 : 17, big: bigLines(text, beside), parts: Math.max(1, Math.ceil(all.length / room)),
+    return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: all, step: faces ? 19 : 17, big: bigLines(text, beside),
+             at: themeLayout && themeLayout.at ? themeLayout.at : undefined,
+             parts: themeLayout ? themeLayout.parts : Math.max(1, Math.ceil(all.length / room)), themeLayout: themeLayout,
              rawGroup: raw.group, rawWho: raw.who, rawBody: rawBody, rawList: rawList, rawApp: String(app || "") }
 }
 // Several messages of one person, one under the other as they came, each with a small blue sign where it begins. If they do not all fit, they go on over

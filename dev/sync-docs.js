@@ -26,6 +26,7 @@ const browserDraw =
 ${rawTR}
     return {
       parseConfig: parseConfig,
+      layoutMessages: layoutMessages,
       face: face, charge: charge, battery: battery, callBig: callBig,
       news: news, textPage: textPage, clear: clear, music: music,
       weather: weather, alarm: alarm, countdown: countdown

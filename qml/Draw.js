@@ -911,11 +911,16 @@ function textLines(name, body, app) {
     var rawBody = String(list.length ? list[list.length - 1] : body || "").trim()
     var rawList = list.length > 1 ? list.slice() : null
     var row = list.length > 1 ? inRow(list, room) : null
-    if (row && row.many) return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: row.lines, first: row.first, at: row.at, step: faces ? 19 : 17, big: null, parts: row.parts,
+    var themeLayout = (richTheme && TR.layoutMessages) ? TR.layoutMessages(richTheme, renderHelpers(), !!raw.group, rawList, rawBody) : null
+    if (row && row.many) return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: row.lines, first: row.first,
+                                  at: themeLayout && themeLayout.at ? themeLayout.at : row.at, step: faces ? 19 : 17, big: null,
+                                  parts: themeLayout ? themeLayout.parts : row.parts, themeLayout: themeLayout,
                                   rawGroup: raw.group, rawWho: raw.who, rawBody: rawBody, rawList: rawList, rawApp: String(app || "") }
     var all = wrap(text, 62)
     if (all.length > most) { all = all.slice(0, most); all[most - 1] = cut(all[most - 1] + " ....", 62).replace(/[ .]*$/, "..") }
-    return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: all, step: faces ? 19 : 17, big: bigLines(text, beside), parts: Math.max(1, Math.ceil(all.length / room)),
+    return { head: beside ? who : group ? cut(group, 46) : "", who: beside ? "" : person(who), room: room, lines: all, step: faces ? 19 : 17, big: bigLines(text, beside),
+             at: themeLayout && themeLayout.at ? themeLayout.at : undefined,
+             parts: themeLayout ? themeLayout.parts : Math.max(1, Math.ceil(all.length / room)), themeLayout: themeLayout,
              rawGroup: raw.group, rawWho: raw.who, rawBody: rawBody, rawList: rawList, rawApp: String(app || "") }
 }
 // Several messages of one person, one under the other as they came, each with a small blue sign where it begins. If they do not all fit, they go on over
