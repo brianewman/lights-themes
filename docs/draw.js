@@ -1241,9 +1241,11 @@ function drawSign(ctx, app, x, y, scale, tint) {
     return true
 }
 function cleanWho(kind, name, app) {
-    var s = String(name || "").trim(), m = kind === "message" ? s.match(/^(.+?)\s*:\s+(.+)$/) : null
+    var raw = String(name || "").trim(), hadPua = /[\uE000-\uE0FF]/.test(raw)
+    var s = raw.replace(/[\uE000-\uE0FF]+/g, "").trim(), m = kind === "message" ? s.match(/^(.*?)\s*:\s+(.+)$/) : null
     var group = m ? m[1].trim() : "", who = m ? m[2].trim() : s
-    if (!who) { who = group; group = "" }
+    if (m && !group && hadPua) group = tr("GROUP")
+    if (!who) { who = group || (hadPua ? tr("GROUP") : ""); group = "" }
     if (!who) who = tr(kind === "message" ? "New message" : kind === "missed" ? "Missed call" : "Incoming call")
     if (app && !group && (kind !== "message" ? true : !sign(app) && who.toLowerCase().indexOf(String(app).toLowerCase()) < 0)) group = String(app)
     return { group: group, who: who }
@@ -1270,7 +1272,7 @@ var WORDS = {
         "days": ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"],
         "NO SIM": "BEZ SIM", "NEW": "NOVÉ", "HIDDEN": "SKRYTÉ", "MUSIC": "HUDBA", "ALARM": "BUDÍK", "SNOOZE": "ODLOŽENO",
         "New message": "Nová zpráva", "New messages": "Nové zprávy", "Missed call": "Zmeškaný hovor", "Missed calls": "Zmeškané hovory", "Incoming call": "Příchozí hovor",
-        "CLEAR?": "SMAZAT?", "CLEARED": "SMAZÁNO", "YES": "ANO", "NO": "NE", "HERE": "TADY",
+        "CLEAR?": "SMAZAT?", "CLEARED": "SMAZÁNO", "YES": "ANO", "NO": "NE", "HERE": "TADY", "GROUP": "SKUPINA",
         "NOW": "TEĎ", "# MIN AGO": "# MIN", "# H AGO": "# H", "# D AGO": "# D"
     }
 }
@@ -1890,11 +1892,17 @@ function countdown(ctx, left) {
 }
 
 // ---------- news: messages, missed calls, a call from a long name ----------
+// The name of a group; if there are no letters in it, its emojis, else the page would look as if the person wrote to you alone
+function crowd(name) {
+    for (var i = 0; i < name.length; i++) if ((SMALL[name.charAt(i)] || MARKS[name.charAt(i)]) && /[^\s!-\/:-@]/.test(name.charAt(i))) return name
+    var s = said(name)
+    return /[\uE000-\uE0FF]/.test(s) ? s : latin(tr("GROUP"))
+}
 // "Group: person" becomes two names, the group above in blue. Four lines in all.
 function newsLines(kind, name, app) {
-    var s = latin(String(name).slice(0, NAME)).trim(), m = kind === "message" ? s.match(/^(.+?)\s*:\s+(.+)$/) : null
+    var s = latin(String(name).slice(0, NAME)).trim(), m = kind === "message" ? s.match(/^(.*?)\s*:\s+(.+)$/) : null
     if (/^[+\d][\d\s()\/-]{8,}$/.test(s)) s = twoLines(s)
-    var who = wrap(m ? m[2] : s, 62), group = m ? wrap(m[1], 62) : []
+    var who = wrap(m ? m[2] : s, 62), group = m ? wrap(crowd(m[1]), 62) : []
     if (!who.length) { who = group; group = [] }
     if (!who.length) who = wrap(latin(tr(kind === "message" ? "New message" : kind === "missed" ? "Missed call" : "Incoming call")), 62)      // no letters for it
     // Which app calls; and which one wrote, when it has no sign and its name is not there already
@@ -1965,7 +1973,8 @@ var CLEARED = [".##.#...###..#..##..###.##.","#...#...#...#.#.#.#.#...#.#","#...
 // Whose: two lines at most, the group's name above in blue
 // ---------- emojis in the text of a message ----------
 // The most used ones, 9 x 9, each also for those that look much the same (their code points). In a text each is one
-// character, from \uE000 on, the heart last. In names they are left out as before, and so is here what is not among them.
+// character, from \uE000 on, the heart last. In names they are left out,
+// but for a group that is called nothing else (crowd), and so is here what is not among them.
 var EMOJI = [
     { of: "1F642 1F60A 1F603 1F604 1F600 1F601 1F607 1F917 1F60C 1F60B 263A", rows: ["..yyyyy..",".yyyyyyy.","yykyyykyy","yykyyykyy","yyyyyyyyy","ykyyyyyky","yykyyykyy",".yykkkyy.","..yyyyy.."] },
     { of: "1F602 1F923 1F606 1F605 1F639", rows: ["..yyyyy..",".yyyyyyy.","ykkyyykky","yyyyyyyyy","bykkkkkyb","bykwwwkyb","byykkkyyb",".yyyyyyy.","..yyyyy.."] },
@@ -1977,9 +1986,33 @@ var EMOJI = [
     { of: "1F525", rows: ["....o....","...oo....","...ooo...",".o.oooo..",".oooooooo","ooooyyooo","oooyyyyoo",".ooyyyyo.","..oyyyo.."] },
     { of: "1F64F", rows: ["...sss...","...sks...","..sskss..","..sskss..",".ssskss..",".ssskssss",".ssskssss","bbbskbbbb","bbb...bbb"] },
     { of: "1F389 1F38A 1F973", rows: ["r..b..g..","..r...r.b","...y.g...","..yyy..r.","..yoyy...",".yyyoyy.g",".yoyyy...","yyyoy....","yyy......"] },
+    { of: "1F35F", rows: ["..y..y...",".yy.yy.y.",".yyoyyoy.",".yyoyyoy.","rryoyyorr","rrrrrrrrr","rrrwwwrrr",".rrrrrrr.",".rrrrrrr."] },
+    { of: "1F355", rows: [".nnnnnnn.","nnnnnnnnn","yyyyyyyyy",".yrryyyy.",".yrryrry.","..yyyrry.","..yyyyy..","...yry...","....y...."] },
+    { of: "1F354 1F96A", rows: ["..nnnnn..",".nnwnnwn.","nnnnnnnnn","ggggggggg","yyyyyyyyy","rrrrrrrrr","nnnnnnnnn",".nnnnnnn.","........."] },
+    { of: "1F37A 1F37B", rows: [".wwwww...","wwwwwww..","wwwwwwwww","yyyyyyy.w","yoyoyoy.w","yoyoyoy.w","yoyoyoyww","yyyyyyy..","yyyyyyy.."] },
+    { of: "2615 1F375", rows: ["..w..w...","...w..w..","..w..w...",".........","wwwwwwwww","wnnnnnw.w","wwwwwwwww","wwwwwww..",".wwwww..."] },
+    { of: "1F377 1F378 1F379 1F942", rows: ["..w...w..","..w...w..","..rrrrr..","..rrrrr..","...rrr...","....w....","....w....","....w....","..wwwww.."] },
+    { of: "1F382 1F370 1F9C1", rows: ["..o.o.o..","..w.w.w..",".........",".ppppppp.",".pwpwpwp.",".nnnnnnn.",".wwwwwww.",".nnnnnnn.","wwwwwwwww"] },
+    { of: "26BD", rows: ["..wwwww..",".wdwwwdw.","wwwwwwwww","wwwkkkwww","dwwkkkwwd","wwwwkwwww","wwwwwwwww",".wwdwdww.","..wwwww.."] },
+    { of: "1F3C0", rows: ["..oonoo..",".noonoon.","oonononoo","oonononoo","nnnnnnnnn","oonononoo","oonononoo",".noonoon.","..oonoo.."] },
+    { of: "1F697 1F698 1F699 1F695 1F3CE", rows: ["..rrrrr..",".rbbrbbr.",".rbbrbbr.","rrrrrrrrr","yrrrrrrry","rrrrrrrrr","rrrrrrrrr",".dd...dd.",".dd...dd."] },
+    { of: "1F3E0 1F3E1 1F3D8", rows: ["....r....","...rrr...","..rrrrr..",".rrrrrrr.","rrrrrrrrr",".wwwwwww.",".wbbwnnw.",".wbbwnnw.",".wwwwnnw."] },
+    { of: "1F436 1F415 1F429", rows: ["nn.....nn","nnnnnnnnn","nnsssssnn","nnksssknn","n.sssss.n","..swwws..","..wkkkw..","..wwkww..","...rrr..."] },
+    { of: "1F431 1F408", rows: ["o.......o","oo.....oo","ooooooooo","ooooooooo","ogkoookgo","ooookoooo","oowwpwwoo",".owwwwwo.","..ooooo.."] },
+    { of: "1F3B5 1F3B6 1F3BC", rows: ["...bbbbbb","...bbbbbb","...b....b","...b....b","...b....b","...b....b",".bbb..bbb","bbbb.bbbb",".bb...bb."] },
+    { of: "1F3AE 1F579", rows: [".........","..ddddd..",".ddddddd.","ddwdddrdd","dwwwdgdbd","ddwdddydd","ddddddddd","ddd...ddd",".d.....d."] },
+    { of: "2600 1F31E 1F324", rows: ["....y....",".y.....y.","...yyy...","..yyyyy..","y.yyyyy.y","..yyyyy..","...yyy...",".y.....y.","....y...."] },
+    { of: "1F319 1F31B 1F31C 1F31A", rows: ["...yyy...","..yyy....",".yyy.....",".yyy.....",".yyy.....",".yyyy...y","..yyyyyyy","...yyyyy.","....yy..."] },
+    { of: "2B50 1F31F 2728", rows: ["....y....","....y....","...yyy...","yyyyyyyyy",".yyyyyyy.","..yyyyy..","..yyyyy..",".yyy.yyy.",".y.....y."] },
+    { of: "2708 1F6EB 1F6EC", rows: ["....w....","....w....","...www...","...wbw...",".wwwwwww.","wwwwwwwww","....w....","...www...","..ww.ww.."] },
+    { of: "1F680", rows: ["....r....","...rrr...","...www...","...wbw...","...www...","..rwwwr..",".rrwwwrr.","....o....","...oyo..."] },
+    { of: "1F451", rows: [".........","y...y...y","yy.yyy.yy","yyyyyyyyy","yyyyyyyyy","yryybyyry","yyyyyyyyy",".........","yyyyyyyyy"] },
+    { of: "1F480 2620", rows: ["..wwwww..",".wwwwwww.","wwwwwwwww","wkkwwwkkw","wkkwwwkkw","wwwwkwwww",".wwwwwww.","..wkwkw..","..wkwkw.."] },
+    { of: "1F338 1F33A 1F337 1F490 1F33C", rows: ["...ppp...","...ppp...","ppppppppp","pppyyyppp",".ppyyypp.","pppyyyppp","ppppppppp","...ppp...","...ppp..."] },
+    { of: "1F4B0 1F4B8 1F4B5 1F911", rows: ["...ggg...","....g....","...ggg...","..ggygg..",".gyyyyyg.","ggygygggg",".gyyyyyg.","ggggygygg",".gyyyyyg."] },
     { of: "", rows: [".........",".rrr.rrr.","rrrrrrrrr","rrrrrrrrr","rrrrrrrrr",".rrrrrrr.","..rrrrr..","...rrr...","....r...."] }
 ]
-var TINTS = { "y": "#ffd02e", "k": "#000000", "w": WHITE, "b": BLUE, "r": LOW, "o": "#ff8a1f", "s": "#ffc83d", "g": GREEN }
+var TINTS = { "y": "#ffd02e", "k": "#000000", "w": WHITE, "b": BLUE, "r": LOW, "o": "#ff8a1f", "s": "#ffc83d", "g": GREEN, "p": "#ff8fb3", "n": "#b5713a", "d": "#a8a8a8" }
 var EMOJIS = {}
 for (var e = 0; e < EMOJI.length; e++) EMOJI[e].of.split(" ").forEach(function(code) { if (code) EMOJIS[code] = String.fromCharCode(0xE000 + e) })
 var HEART = String.fromCharCode(0xE000 + EMOJI.length - 1)
@@ -2023,7 +2056,7 @@ function legible(text) {
 // The text on three pages at most. A short one is in the middle: in the board's own dots if it fits there on two lines
 // without breaking a word, else in small letters if it is a single line
 function textLines(name, body, app) {
-    var s = latin(String(name).slice(0, NAME)).trim(), m = s.match(/^(.+?)\s*:\s+(.+)$/), group = m ? m[1] : "", who = m ? m[2] : s
+    var s = latin(String(name).slice(0, NAME)).trim(), m = s.match(/^(.*?)\s*:\s+(.+)$/), group = m ? crowd(m[1]) : "", who = m ? m[2] : s
     if (!m && app && !sign(app) && s.indexOf(latin(app)) < 0) group = latin(app)
     if (!word(who).width) who = latin(tr("New message"))
     var list = typeof body === "string" ? [] : body || []                           // several, the oldest first
