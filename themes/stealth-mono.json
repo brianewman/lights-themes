@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "stealth-mono",
+  "name": "Stealth Mono",
+  "author": "Brian Newman",
+  "description": "Grid-less pure black background with crisp ice-white and silver dots.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#000000",
+    "unlit": "#2c3238",
+    "text": "#f2f6fa",
+    "muted": "#808c96",
+    "accent": "#dce8f2",
+    "ok": "#c8dce8",
+    "warn": "#e6eef5",
+    "alarm": "#dce8f2",
+    "low": "#ff5548",
+    "warm": "#c0ccd6",
+    "moon": "#dce8f2"
+  }
+}

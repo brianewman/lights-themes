@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "night-red",
+  "name": "Night Red",
+  "author": "Brian Newman",
+  "description": "Low-glare astronomy / darkroom red palette to preserve night vision.",
+  "colors": {
+    "background": "#000000",
+    "grid": "#180404",
+    "unlit": "#380b0b",
+    "text": "#ff4438",
+    "muted": "#99241e",
+    "accent": "#ff2418",
+    "ok": "#cc3328",
+    "warn": "#ff5533",
+    "alarm": "#ff2418",
+    "low": "#ff1810",
+    "warm": "#cc2820",
+    "moon": "#aa221a",
+    "apps": {
+      "whatsapp": "#cc2c22",
+      "telegram": "#dd3328",
+      "signal": "#bb2820",
+      "viber": "#aa221a",
+      "mail": "#dd3828"
+    }
+  }
+}

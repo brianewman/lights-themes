@@ -1,56 +1,160 @@
-// Auto-generated from qml/Draw.js by dev/sync-docs.js — do not edit directly.
+// Auto-generated from qml/ThemeRender.js + qml/Draw.js by dev/sync-docs.js — do not edit directly.
 (function(global) {
   var Qt = {
     rgba: function(r, g, b, a) {
       return "rgba(" + Math.round(r * 255) + "," + Math.round(g * 255) + "," + Math.round(b * 255) + "," + a + ")";
     }
   };
-// Shared drawing for the front screen. Everything sits on whole pixels of the 128 x 160 panel.
-// The built-in theme ("dots") is drawn below; an optional external ES5 theme loaded via Main.qml
-// may override any subset of the 11 draw callbacks and automatically falls back to Dots on omission or error.
+  var TR = (function() {
+// Bounded, zero-code declarative JSON theme renderer for Callback Lights (Phase 2).
+// Renders Clean, Terminal, Digital, C64, LCARS, and custom JSON themes strictly from data.
+// Strictly ES5 / QtQuick 2.6 Canvas 2D compatible (128 x 160).
 
-var THEME_API = 1
-var customTheme = null
-var themeErrorFn = null
+var MAX_GLYPHS = 128
+var MAX_GLYPH_DIM = 12
+var MAX_PICTURES = 24
+var MAX_PIC_DIM = 24
 
-function setThemeErrorHandler(fn) { themeErrorFn = fn }
-function clearCustomTheme() { customTheme = null }
-function loadCustomTheme(source) {
-    if (!source) { customTheme = null; return { ok: true, builtin: true } }
-    try {
-        var t = {}
-        var fn = new Function("theme", source)
-        fn(t)
-        if (t.api !== undefined && Number(t.api) > THEME_API) {
-            customTheme = null
-            return { ok: false, error: "requires api " + t.api + " (have " + THEME_API + ")" }
+var FRAME_STYLES = { dots: 1, plain: 1, crt: 1, border: 1, lcars: 1 }
+var HEADER_STYLES = { none: 1, minimal: 1, bar: 1, lcars: 1 }
+var CLOCK_STYLES = { dots: 1, sans: 1, mono: 1, "7seg": 1, bitmap: 1 }
+var TEXT_STYLES = { dots: 1, sans: 1, mono: 1, bitmap: 1 }
+var ICON_STYLES = { dots: 1, vector: 1, ascii: 1, pixel: 1 }
+var BAR_STYLES = { dots: 1, pill: 1, blocks: 1 }
+var CHARGE_STYLES = { bolt: 1, ring: 1, bar: 1 }
+
+function pickHex(obj, key, fallback) {
+    var v = obj && typeof obj[key] === "string" ? obj[key].trim() : ""
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback
+}
+function pickEnum(obj, key, map, fallback) {
+    var v = obj && typeof obj[key] === "string" ? obj[key].trim().toLowerCase() : ""
+    return map[v] ? v : fallback
+}
+function clamp(v, lo, hi, fallback) {
+    var n = Number(v)
+    return isNaN(n) ? fallback : Math.max(lo, Math.min(hi, n))
+}
+
+function parseBitmapFont(raw) {
+    if (!raw || typeof raw !== "object" || !raw.glyphs || typeof raw.glyphs !== "object") return null
+    var w = Math.floor(clamp(raw.width, 3, MAX_GLYPH_DIM, 6))
+    var h = Math.floor(clamp(raw.height, 4, MAX_GLYPH_DIM, 7))
+    var glyphs = {}, count = 0
+    for (var ch in raw.glyphs) {
+        if (count >= MAX_GLYPHS) break
+        if (ch.length !== 1) continue
+        var rows = raw.glyphs[ch]
+        if (!Array.isArray(rows) || rows.length === 0) continue
+        var out = []
+        for (var r = 0; r < h && r < rows.length; r++) out.push(String(rows[r] || "").slice(0, w))
+        glyphs[ch] = out
+        count++
+    }
+    return count > 0 ? { width: w, height: h, glyphs: glyphs } : null
+}
+
+function parsePictures(raw) {
+    var pics = {}, count = 0
+    if (!raw || typeof raw !== "object") return pics
+    for (var k in raw) {
+        if (count >= MAX_PICTURES) break
+        var rows = raw[k]
+        if (!Array.isArray(rows) || rows.length === 0) continue
+        var out = []
+        for (var r = 0; r < MAX_PIC_DIM && r < rows.length; r++) out.push(String(rows[r] || "").slice(0, MAX_PIC_DIM))
+        pics[String(k).toLowerCase()] = out
+        count++
+    }
+    return pics
+}
+
+// Returns null if theme only overrides Phase 1 colors (pure Dots mode); else returns bounded Phase 2 config.
+function parseConfig(data, pal) {
+    if (!data || typeof data !== "object") return null
+    var hasRich = !!(data.frame || data.typography || data.elements)
+    if (!hasRich) return null
+
+    var f = data.frame && typeof data.frame === "object" ? data.frame : {}
+    var ty = data.typography && typeof data.typography === "object" ? data.typography : {}
+    var el = data.elements && typeof data.elements === "object" ? data.elements : {}
+    var col = data.colors && typeof data.colors === "object" ? data.colors : {}
+
+    var frameStyle = pickEnum(f, "style", FRAME_STYLES, "plain")
+    var clockStyle = pickEnum(ty, "clock", CLOCK_STYLES, "sans")
+    var textStyle = pickEnum(ty, "text", TEXT_STYLES, "sans")
+    var iconStyle = pickEnum(el, "icons", ICON_STYLES, "vector")
+    var barStyle = pickEnum(el, "bar", BAR_STYLES, "pill")
+    var chargeStyle = pickEnum(el, "charge", CHARGE_STYLES, "bar")
+
+    if (frameStyle === "dots" && clockStyle === "dots" && textStyle === "dots" && iconStyle === "dots" && barStyle === "dots" && chargeStyle === "bolt") {
+        return null
+    }
+
+    var bm = parseBitmapFont(ty.bitmapFont)
+    if (clockStyle === "bitmap" && !bm) clockStyle = "mono"
+    if (textStyle === "bitmap" && !bm) textStyle = "mono"
+
+    var rail = []
+    if (Array.isArray(col.rail)) {
+        for (var i = 0; i < 4 && i < col.rail.length; i++) {
+            var rv = typeof col.rail[i] === "string" ? col.rail[i].trim() : ""
+            if (/^#[0-9a-fA-F]{6}$/.test(rv)) rail.push(rv.toLowerCase())
         }
-        customTheme = t
-        return { ok: true, theme: t }
-    } catch (e) {
-        customTheme = null
-        return { ok: false, error: String(e) }
     }
-}
-function callTheme(name, args) {
-    if (!customTheme || typeof customTheme[name] !== "function") return false
-    var ctx = args[0]
-    try {
-        if (ctx && ctx.save) ctx.save()
-        customTheme[name].apply(customTheme, args)
-        if (ctx && ctx.restore) ctx.restore()
-        return true
-    } catch (e) {
-        try { if (ctx && ctx.restore) ctx.restore() } catch (ignored) {}
-        if (themeErrorFn) try { themeErrorFn(name + ": " + e) } catch (ignored2) {}
-        return false
+    if (rail.length < 3) rail = [pal.alarm, pal.accent, pal.warm]
+
+    return {
+        c: {
+            bg: pal.bg,
+            surface: pickHex(col, "surface", frameStyle === "crt" ? "#0a1f10" : "#141a21"),
+            border: pickHex(col, "border", pal.accent),
+            grid: pal.grid,
+            unlit: pal.unlit,
+            text: pal.text,
+            muted: pal.muted,
+            accent: pal.accent,
+            ok: pal.ok,
+            warn: pal.warn,
+            alarm: pal.alarm,
+            low: pal.low,
+            warm: pal.warm,
+            moon: pal.moon,
+            rail: rail
+        },
+        frame: {
+            style: frameStyle,
+            borderWidth: Math.floor(clamp(f.borderWidth, 0, 10, frameStyle === "border" ? 6 : 0)),
+            header: pickEnum(f, "header", HEADER_STYLES, frameStyle === "lcars" ? "lcars" : frameStyle === "crt" || frameStyle === "border" ? "bar" : "minimal"),
+            cardRadius: Math.floor(clamp(f.cardRadius, 0, 16, frameStyle === "plain" ? 8 : frameStyle === "lcars" ? 10 : 0)),
+            scanlines: clamp(f.scanlines, 0, 0.6, 0),
+            dividers: !!f.dividers
+        },
+        typo: {
+            clock: clockStyle,
+            text: textStyle,
+            uppercase: !!ty.uppercase,
+            bm: bm
+        },
+        el: {
+            icons: iconStyle,
+            bar: barStyle,
+            charge: chargeStyle,
+            footer: typeof el.footer === "string" ? el.footer.slice(0, 16) : "",
+            cursor: !!el.cursor,
+            prompt: typeof el.prompt === "string" ? el.prompt.slice(0, 4) : "",
+            headerTitle: typeof el.headerTitle === "string" ? el.headerTitle.slice(0, 16) : "",
+            pictures: parsePictures(el.pictures)
+        }
     }
 }
 
-// Shared Canvas 2D and text helpers exposed to themes (strictly ES5 / QtQuick 2.6 Canvas compatible)
+// ---------- Canvas geometry & text primitives ----------
+
 function roundRect(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2)
+    r = Math.max(0, Math.min(r, w / 2, h / 2))
     ctx.beginPath()
+    if (r <= 0) { ctx.rect(x, y, w, h); return }
     ctx.moveTo(x + r, y)
     ctx.lineTo(x + w - r, y)
     ctx.quadraticCurveTo(x + w, y, x + w, y + r)
@@ -61,6 +165,781 @@ function roundRect(ctx, x, y, w, h, r) {
     ctx.lineTo(x, y + r)
     ctx.quadraticCurveTo(x, y, x + r, y)
     ctx.closePath()
+}
+
+function contentBox(T) {
+    var st = T.frame.style
+    if (st === "lcars") return { x: 26, y: 24, w: 98, h: 118, cx: 75 }
+    if (st === "border") {
+        var bw = T.frame.borderWidth || 6
+        return { x: bw + 2, y: bw + 2, w: 128 - (bw + 2) * 2, h: 160 - (bw + 2) * 2, cx: 64 }
+    }
+    if (st === "crt") return { x: 6, y: 5, w: 116, h: 150, cx: 64 }
+    return { x: 6, y: 4, w: 116, h: 152, cx: 64 }
+}
+
+function normStr(T, D, s) {
+    var out = String(s || "")
+    if (T.typo.uppercase || T.typo.text === "bitmap") out = D.latin(out)
+    return out
+}
+
+function drawBitmapStr(ctx, bm, str, x, y, color, sx, sy, align) {
+    sx = sx || 1; sy = sy || 1
+    var pitch = (bm.width + 1) * sx
+    var totalW = str.length > 0 ? str.length * pitch - sx : 0
+    var ox = align === "center" ? Math.round(x - totalW / 2) : align === "right" ? Math.round(x - totalW) : Math.round(x)
+    var oy = Math.round(y - (bm.height * sy) / 2)
+    ctx.fillStyle = color
+    for (var i = 0; i < str.length; i++) {
+        var ch = str.charAt(i)
+        var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()] || bm.glyphs[" "]
+        if (g) {
+            for (var r = 0; r < g.length; r++) {
+                var row = g[r]
+                for (var c = 0; c < row.length; c++) {
+                    if (row.charAt(c) !== "." && row.charAt(c) !== " ") {
+                        ctx.fillRect(ox + i * pitch + c * sx, oy + r * sy, sx, sy)
+                    }
+                }
+            }
+        }
+    }
+}
+
+function fontSpec(T, size, bold) {
+    var fam = T.typo.text === "mono" ? "monospace" : "sans-serif"
+    return (bold ? "bold " : "") + Math.round(size) + "px " + fam
+}
+
+function drawText(ctx, T, D, text, x, y, size, color, align, maxW, bold) {
+    var s = normStr(T, D, text)
+    align = align || "center"
+    if (T.typo.text === "bitmap" && T.typo.bm) {
+        var sc = size >= 18 ? 2 : 1
+        var pitch = (T.typo.bm.width + 1) * sc
+        if (maxW && s.length * pitch > maxW) {
+            var fit = Math.max(1, Math.floor(maxW / pitch))
+            s = s.length > fit && fit > 2 ? s.slice(0, fit - 2) + ".." : s.slice(0, fit)
+        }
+        drawBitmapStr(ctx, T.typo.bm, s, x, y, color, sc, sc, align)
+        return
+    }
+    ctx.fillStyle = color
+    ctx.font = fontSpec(T, size, bold)
+    ctx.textAlign = align
+    ctx.textBaseline = "middle"
+    if (maxW) s = D.ellipsis(ctx, s, maxW)
+    ctx.fillText(s, x, y)
+}
+
+function wrapStr(ctx, T, D, text, size, maxW, maxLines, bold) {
+    var s = normStr(T, D, text).replace(/\s+/g, " ").trim()
+    if (!s) return []
+    if (T.typo.text === "bitmap" && T.typo.bm) {
+        var sc = size >= 18 ? 2 : 1
+        var cols = Math.max(4, Math.floor((maxW + sc) / ((T.typo.bm.width + 1) * sc)))
+        var words = s.split(" "), out = [], line = ""
+        for (var i = 0; i < words.length; i++) {
+            var w = words[i], test = line ? line + " " + w : w
+            if (test.length <= cols) { line = test; continue }
+            if (line) { out.push(line); if (maxLines && out.length >= maxLines) return out; line = "" }
+            while (w.length > cols) {
+                out.push(w.slice(0, cols))
+                if (maxLines && out.length >= maxLines) return out
+                w = w.slice(cols)
+            }
+            line = w
+        }
+        if (line && (!maxLines || out.length < maxLines)) out.push(line)
+        return out
+    }
+    ctx.font = fontSpec(T, size, bold)
+    return D.wrapText(ctx, s, maxW, maxLines)
+}
+
+// ---------- 7-Segment beveled renderer (for Digital) ----------
+
+var SEG_MAP = {
+    "0": 63, "1": 6, "2": 91, "3": 79, "4": 102, "5": 109, "6": 125, "7": 7, "8": 127, "9": 111,
+    "-": 64, " ": 0
+}
+function hSeg(ctx, x, y, len, t) {
+    var ht = t / 2
+    ctx.beginPath()
+    ctx.moveTo(x + ht, y); ctx.lineTo(x + len - ht, y); ctx.lineTo(x + len, y + ht)
+    ctx.lineTo(x + len - ht, y + t); ctx.lineTo(x + ht, y + t); ctx.lineTo(x, y + ht)
+    ctx.closePath(); ctx.fill()
+}
+function vSeg(ctx, x, y, len, t) {
+    var ht = t / 2
+    ctx.beginPath()
+    ctx.moveTo(x + ht, y); ctx.lineTo(x + t, y + ht); ctx.lineTo(x + t, y + len - ht)
+    ctx.lineTo(x + ht, y + len); ctx.lineTo(x, y + len - ht); ctx.lineTo(x, y + ht)
+    ctx.closePath(); ctx.fill()
+}
+function segDigit(ctx, ch, x, y, w, h, t, onCol, offCol) {
+    var mask = SEG_MAP[ch] !== undefined ? SEG_MAP[ch] : 0
+    var gap = t <= 2.5 ? 0.5 : Math.max(1, Math.round(t * 0.35))
+    var midY = Math.round((h - t) / 2), hl = w - t - gap * 2, vlTop = midY - gap * 2, vlBot = h - midY - t - gap * 2
+    function seg(bit, fn) { ctx.fillStyle = (mask & bit) ? onCol : offCol; fn() }
+    seg(1,  function() { hSeg(ctx, x + t / 2 + gap, y, hl, t) })
+    seg(64, function() { hSeg(ctx, x + t / 2 + gap, y + midY, hl, t) })
+    seg(8,  function() { hSeg(ctx, x + t / 2 + gap, y + h - t, hl, t) })
+    seg(32, function() { vSeg(ctx, x, y + t / 2 + gap, vlTop, t) })
+    seg(2,  function() { vSeg(ctx, x + w - t, y + t / 2 + gap, vlTop, t) })
+    seg(16, function() { vSeg(ctx, x, y + midY + t / 2 + gap, vlBot, t) })
+    seg(4,  function() { vSeg(ctx, x + w - t, y + midY + t / 2 + gap, vlBot, t) })
+}
+function segString(ctx, str, cx, cy, dw, dh, dt, onCol, offCol, colonOn) {
+    var gap = Math.max(3, Math.round(dw * 0.22)), colW = Math.max(5, Math.round(dt * 1.9))
+    var total = 0, i
+    for (i = 0; i < str.length; i++) total += (str.charAt(i) === ":" ? colW : dw) + (i > 0 ? gap : 0)
+    var x = Math.round(cx - total / 2), y = Math.round(cy - dh / 2)
+    for (i = 0; i < str.length; i++) {
+        var ch = str.charAt(i)
+        if (ch === ":") {
+            ctx.fillStyle = colonOn ? onCol : offCol
+            var s = Math.max(2.5, dt * 0.9)
+            ctx.fillRect(x + (colW - s) / 2, y + dh * 0.28 - s / 2, s, s)
+            ctx.fillRect(x + (colW - s) / 2, y + dh * 0.72 - s / 2, s, s)
+            x += colW + gap
+        } else {
+            segDigit(ctx, ch, x, y, dw, dh, dt, onCol, offCol)
+            x += dw + gap
+        }
+    }
+}
+
+function drawBigClock(ctx, T, D, hStr, mStr, colon, cx, cy, color) {
+    var str = hStr + ":" + mStr
+    if (T.typo.clock === "7seg") {
+        var dw = T.frame.style === "lcars" ? 16 : 21
+        var dh = T.frame.style === "lcars" ? 32 : 40
+        segString(ctx, str, cx, cy, dw, dh, 3.6, color, T.c.unlit, colon)
+        return
+    }
+    if (T.typo.clock === "bitmap" && T.typo.bm) {
+        var sx = str.length <= 4 ? 3 : 2, sy = 4
+        var disp = hStr + (colon ? ":" : " ") + mStr
+        drawBitmapStr(ctx, T.typo.bm, disp, cx, cy, color, sx, sy, "center")
+        return
+    }
+    var fam = T.typo.clock === "mono" ? "monospace" : "sans-serif"
+    var sz = T.frame.style === "lcars" ? 32 : (T.typo.clock === "mono" ? 34 : 38)
+    ctx.fillStyle = color
+    ctx.font = "bold " + sz + "px " + fam
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.fillText(hStr + (colon ? ":" : " ") + mStr, cx, cy)
+}
+
+function drawBigNumber(ctx, T, D, text, cx, cy, color) {
+    if (T.typo.clock === "7seg") {
+        var clean = String(text).replace(/[^0-9-]/g, "")
+        var dw = clean.length >= 3 ? 19 : 23, dh = 40
+        segString(ctx, clean, cx, cy, dw, dh, 3.6, color, T.c.unlit, true)
+        return
+    }
+    if (T.typo.clock === "bitmap" && T.typo.bm) {
+        drawBitmapStr(ctx, T.typo.bm, String(text), cx, cy, color, 3, 4, "center")
+        return
+    }
+    var fam = T.typo.clock === "mono" ? "monospace" : "sans-serif"
+    var sz = T.frame.style === "lcars" ? 34 : 38
+    ctx.fillStyle = color
+    ctx.font = "bold " + sz + "px " + fam
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.fillText(String(text), cx, cy)
+}
+
+// ---------- Frame & Chrome ----------
+
+function drawFrame(ctx, T, D, alertMode, headerLeft, headerRight) {
+    var st = T.frame.style, c = T.c
+    ctx.fillStyle = c.bg
+    ctx.fillRect(0, 0, 128, 160)
+
+    if (st === "border") {
+        var bw = T.frame.borderWidth || 6
+        ctx.fillStyle = c.border
+        ctx.fillRect(0, 0, 128, 160)
+        ctx.fillStyle = c.bg
+        ctx.fillRect(bw, bw, 128 - bw * 2, 160 - bw * 2)
+    } else if (st === "crt") {
+        ctx.strokeStyle = c.border
+        ctx.lineWidth = 1
+        ctx.strokeRect(2.5, 2.5, 123, 155)
+        ctx.fillStyle = c.accent
+        ctx.fillRect(2, 2, 5, 1); ctx.fillRect(2, 2, 1, 5)
+        ctx.fillRect(121, 2, 5, 1); ctx.fillRect(125, 2, 1, 5)
+        ctx.fillRect(2, 157, 5, 1); ctx.fillRect(2, 153, 1, 5)
+        ctx.fillRect(121, 157, 5, 1); ctx.fillRect(125, 153, 1, 5)
+    } else if (st === "lcars") {
+        var r0 = alertMode ? c.low : c.rail[0]
+        var r1 = alertMode ? c.low : c.rail[1]
+        var r2 = alertMode ? c.warn : c.rail[2]
+        // Top-left LCARS elbow sweeping into horizontal header bar
+        ctx.fillStyle = r0
+        roundRect(ctx, 2, 2, 34, 24, 11); ctx.fill()
+        ctx.fillRect(24, 2, 102, 15)
+        ctx.fillStyle = c.bg
+        roundRect(ctx, 22, 17, 20, 14, 7); ctx.fill()
+        // Left vertical segmented rail
+        ctx.fillStyle = r1; ctx.fillRect(2, 29, 19, 34)
+        ctx.fillStyle = r2; ctx.fillRect(2, 66, 19, 44)
+        ctx.fillStyle = r0; ctx.fillRect(2, 113, 19, 24)
+        // Bottom-left elbow sweeping into footer pill bar
+        ctx.fillStyle = r1
+        roundRect(ctx, 2, 136, 34, 22, 10); ctx.fill()
+        ctx.fillRect(24, 146, 102, 12)
+        ctx.fillStyle = c.bg
+        roundRect(ctx, 22, 132, 20, 14, 6); ctx.fill()
+        // Top-right rounded cap & header title pill cutout
+        ctx.fillStyle = c.bg
+        ctx.fillRect(46, 2, 68, 15)
+        ctx.fillStyle = r2
+        roundRect(ctx, 116, 2, 10, 15, 5); ctx.fill()
+        drawText(ctx, T, D, headerLeft || T.el.headerTitle || "LCARS", 80, 9.5, 9, r0, "center", 66, true)
+        if (T.el.footer) {
+            ctx.fillStyle = c.bg
+            ctx.fillRect(42, 146, 62, 12)
+            drawText(ctx, T, D, T.el.footer, 73, 152, 8.5, r1, "center", 60, true)
+        }
+        return
+    }
+
+    // Header bar for border / crt
+    if (T.frame.header === "bar") {
+        var bx = st === "border" ? (T.frame.borderWidth || 6) + 2 : 3
+        var by = st === "border" ? (T.frame.borderWidth || 6) + 2 : 3
+        var bw2 = 128 - bx * 2
+        var bh = st === "border" ? 13 : 18
+        ctx.fillStyle = st === "border" ? c.surface : c.surface
+        ctx.fillRect(bx, by, bw2, bh)
+        if (st === "crt") {
+            ctx.fillStyle = c.border
+            ctx.fillRect(bx, by + bh, bw2, 1)
+        }
+        var hTextCol = st === "border" ? c.bg : (alertMode ? c.low : c.accent)
+        var title = headerLeft || T.el.headerTitle || "LIGHTS"
+        drawText(ctx, T, D, title, bx + 4, by + bh / 2, st === "border" ? 9 : 10, hTextCol, "left", headerRight ? bw2 - 42 : bw2 - 8, true)
+        if (headerRight) {
+            drawText(ctx, T, D, headerRight, bx + bw2 - 4, by + bh / 2, st === "border" ? 9 : 10, st === "border" ? c.bg : c.warm, "right", 40, true)
+        }
+    }
+}
+
+function finishFrame(ctx, T, D, blink) {
+    if (T.el.footer && T.frame.style !== "lcars") {
+        var box = contentBox(T)
+        var y = box.y + box.h - 7
+        drawText(ctx, T, D, T.el.footer, box.x + 2, y, 9, T.c.text, "left", box.w - 14, false)
+        if (T.el.cursor && blink) {
+            var cx = box.x + 2 + T.el.footer.length * (T.typo.bm ? T.typo.bm.width + 1 : 6) + 2
+            ctx.fillStyle = T.c.text
+            ctx.fillRect(cx, y - 4, 6, 7)
+        }
+    }
+    if (T.frame.scanlines > 0) {
+        ctx.fillStyle = "rgba(0,0,0," + T.frame.scanlines + ")"
+        for (var y2 = 0; y2 < 160; y2 += 2) ctx.fillRect(0, y2, 128, 1)
+    }
+}
+
+// ---------- Pixel sprite & bar primitives ----------
+
+function drawPicture(ctx, T, rows, cx, cy, scale) {
+    if (!rows || !rows.length) return false
+    scale = scale || 2
+    var h = rows.length, w = rows[0].length
+    var ox = Math.round(cx - (w * scale) / 2), oy = Math.round(cy - (h * scale) / 2)
+    var pal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
+    for (var j = 0; j < h; j++) {
+        var row = rows[j]
+        for (var k = 0; k < row.length; k++) {
+            var ch = row.charAt(k)
+            if (ch === "." || ch === " ") continue
+            ctx.fillStyle = pal[ch] || T.c.text
+            ctx.fillRect(ox + k * scale, oy + j * scale, scale, scale)
+        }
+    }
+    return true
+}
+
+function drawBar(ctx, T, x, y, w, h, frac, color) {
+    frac = Math.max(0, Math.min(1, frac))
+    if (T.el.bar === "blocks") {
+        var cells = Math.max(6, Math.min(16, Math.floor(w / 7)))
+        var gap = 2, cw = Math.max(2, Math.floor((w - (cells - 1) * gap) / cells))
+        var lit = frac > 0 ? Math.max(1, Math.round(frac * cells)) : 0
+        for (var i = 0; i < cells; i++) {
+            ctx.fillStyle = i < lit ? color : T.c.unlit
+            ctx.fillRect(x + i * (cw + gap), y, cw, h)
+        }
+        return
+    }
+    var r = Math.min(T.frame.cardRadius, Math.floor(h / 2))
+    roundRect(ctx, x, y, w, h, r)
+    ctx.fillStyle = T.c.unlit
+    ctx.fill()
+    if (frac > 0) {
+        roundRect(ctx, x, y, Math.max(r * 2 || 3, Math.round(w * frac)), h, r)
+        ctx.fillStyle = color
+        ctx.fill()
+    }
+}
+
+function drawSignal(ctx, T, D, n, box) {
+    if (!n) return
+    var y = box.y + 8
+    if (T.el.icons === "ascii") {
+        var left = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? ((n.kind || "NET") + " " + n.bars + "/5") : "READY"
+        var right = n.wifi > 0 ? ("WF:" + n.wifi) : ""
+        if (T.frame.header === "bar") return // already shown in header bar
+        drawText(ctx, T, D, left, box.x + 2, y, 9, T.c.muted, "left", box.w * 0.6, true)
+        if (right) drawText(ctx, T, D, right, box.x + box.w - 2, y, 9, T.c.accent, "right", box.w * 0.35, true)
+        return
+    }
+    // Vector / pixel signal bars & Wi-Fi arcs
+    if (n.mobile === "plane") {
+        drawText(ctx, T, D, "PLANE", box.x + 2, y, 9, T.c.text, "left", 44, true)
+    } else if (n.mobile === "none") {
+        drawText(ctx, T, D, D.tr("NO SIM"), box.x + 2, y, 9, T.c.muted, "left", 48, true)
+    } else if (n.mobile === "bars") {
+        for (var i = 0; i < 5; i++) {
+            var bh = 3 + i * 2
+            ctx.fillStyle = i < n.bars ? T.c.text : T.c.unlit
+            ctx.fillRect(box.x + 2 + i * 4.5, y + 5 - bh, 3, bh)
+        }
+        if (n.kind) drawText(ctx, T, D, n.kind, box.x + 27, y + 1, 8.5, T.c.muted, "left", 28, true)
+    }
+    if (n.wifi > 0) {
+        var wx = box.x + box.w - 9, wy = y + 4
+        ctx.fillStyle = n.wifi >= 1 ? T.c.text : T.c.unlit
+        ctx.beginPath(); ctx.arc(wx, wy, 1.5, 0, Math.PI * 2); ctx.fill()
+        ctx.lineCap = "round"; ctx.lineWidth = 1.4
+        for (var a = 1; a <= 2; a++) {
+            ctx.strokeStyle = n.wifi >= a + 1 ? T.c.text : T.c.unlit
+            ctx.beginPath(); ctx.arc(wx, wy, a * 3.4 + 1, Math.PI * 1.22, Math.PI * 1.78); ctx.stroke()
+        }
+    }
+}
+
+function drawSky(ctx, T, D, code, day, step, cx, cy) {
+    var k = D.sky(code)
+    if (T.el.icons === "pixel" && T.el.pictures[k]) {
+        drawPicture(ctx, T, T.el.pictures[k], cx, cy, 2)
+        return
+    }
+    if (T.el.icons === "ascii") {
+        var tag = k === "clear" ? (day ? "[SUN]" : "[MOON]") : "[" + k.toUpperCase() + "]"
+        var col = k === "clear" ? (day ? T.c.warn : T.c.moon) : k === "storm" ? T.c.warn : k === "rain" ? T.c.accent : T.c.text
+        drawText(ctx, T, D, tag, cx, cy, 12, col, "center", 90, true)
+        return
+    }
+    // Smooth vector weather icon
+    if (k === "clear") {
+        if (day) {
+            ctx.fillStyle = T.c.warn
+            ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill()
+            ctx.strokeStyle = T.c.warn; ctx.lineWidth = 2; ctx.lineCap = "round"
+            var rot = (step % 8) * Math.PI / 16
+            for (var i = 0; i < 8; i++) {
+                var ang = rot + i * Math.PI / 4
+                ctx.beginPath()
+                ctx.moveTo(cx + Math.cos(ang) * 12, cy + Math.sin(ang) * 12)
+                ctx.lineTo(cx + Math.cos(ang) * 15, cy + Math.sin(ang) * 15)
+                ctx.stroke()
+            }
+        } else {
+            ctx.fillStyle = T.c.moon
+            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill()
+            ctx.fillStyle = T.c.bg
+            ctx.beginPath(); ctx.arc(cx + 5, cy - 3, 8, 0, Math.PI * 2); ctx.fill()
+        }
+        return
+    }
+    // Cloud base for partly, cloud, fog, rain, snow, storm
+    if (k === "partly" && day) {
+        ctx.fillStyle = T.c.warn
+        ctx.beginPath(); ctx.arc(cx + 9, cy - 6, 7, 0, Math.PI * 2); ctx.fill()
+    }
+    ctx.fillStyle = (k === "storm" || k === "rain" || k === "fog") ? T.c.muted : T.c.text
+    ctx.beginPath()
+    ctx.arc(cx - 8, cy, 7, 0, Math.PI * 2)
+    ctx.arc(cx, cy - 4, 9, 0, Math.PI * 2)
+    ctx.arc(cx + 9, cy, 7, 0, Math.PI * 2)
+    ctx.fillRect(cx - 8, cy, 17, 7)
+    ctx.fill()
+    if (k === "rain" || k === "storm") {
+        ctx.fillStyle = T.c.accent
+        for (var r = 0; r < 3; r++) {
+            var dy = ((step + r * 2) % 6) * 1.6
+            ctx.fillRect(cx - 9 + r * 8, cy + 9 + dy, 2, 4)
+        }
+        if (k === "storm" && step % 6 < 4) {
+            ctx.fillStyle = T.c.warn
+            ctx.beginPath(); ctx.moveTo(cx + 1, cy + 7); ctx.lineTo(cx - 3, cy + 14); ctx.lineTo(cx + 1, cy + 14); ctx.lineTo(cx - 1, cy + 20); ctx.lineTo(cx + 5, cy + 12); ctx.lineTo(cx + 1, cy + 12); ctx.closePath(); ctx.fill()
+        }
+    } else if (k === "snow") {
+        ctx.fillStyle = T.c.text
+        for (var sn = 0; sn < 4; sn++) {
+            var sdy = ((Math.floor(step / 2) + sn * 2) % 6) * 1.8
+            ctx.fillRect(cx - 11 + sn * 7, cy + 9 + sdy, 2.5, 2.5)
+        }
+    } else if (k === "fog") {
+        ctx.fillStyle = T.c.muted
+        ctx.fillRect(cx - 14, cy + 11, 28, 2)
+        ctx.fillRect(cx - 10, cy + 15, 20, 2)
+    }
+}
+
+// ---------- The 11 Screen Renderers ----------
+
+function headerArgsForFace(T, D, n) {
+    if (T.frame.header !== "bar") return [T.el.headerTitle || "LIGHTS", ""]
+    if (!n) return [T.el.headerTitle || "LIGHTS", ""]
+    var l = n.mobile === "plane" ? "FLT MODE" : n.mobile === "none" ? D.tr("NO SIM") : n.mobile === "bars" ? ((n.kind || "NET") + " " + n.bars + "/5") : (T.el.headerTitle || "READY")
+    var r = n.wifi > 0 ? ("W:" + n.wifi) : ""
+    return [l, r]
+}
+
+function face(ctx, T, D, time, level, colon, n) {
+    var ha = headerArgsForFace(T, D, n)
+    drawFrame(ctx, T, D, false, ha[0], ha[1])
+    var box = contentBox(T)
+    if (n && T.frame.header !== "bar" && T.frame.style !== "lcars") drawSignal(ctx, T, D, n, box)
+    if (T.frame.style === "lcars" && n) drawSignal(ctx, T, D, n, { x: box.x, y: box.y - 2, w: box.w, h: 16, cx: box.cx })
+
+    var topOff = T.frame.header === "bar" ? 22 : (n ? 18 : 6)
+    var cy = box.y + topOff + Math.round((box.h - topOff - 32) / 2)
+
+    // Date
+    drawText(ctx, T, D, D.day(time), box.cx, cy - 30, 11, T.c.muted, "center", box.w - 4, true)
+    if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy - 21, box.w - 12, 1) }
+
+    // Big clock
+    drawBigClock(ctx, T, D, D.hour(time.getHours()), D.two(time.getMinutes()), colon, box.cx, cy + 2, T.c.accent)
+    if (T.frame.dividers) { ctx.fillStyle = T.c.unlit; ctx.fillRect(box.x + 6, cy + 26, box.w - 12, 1) }
+
+    // Battery bar + percentage
+    if (level >= 0) {
+        var batCol = level <= 15 ? T.c.low : level >= 80 ? T.c.ok : T.c.accent
+        var by = box.y + box.h - (T.el.footer && T.frame.style !== "lcars" ? 26 : 16)
+        var bw = Math.min(58, box.w - 38)
+        drawBar(ctx, T, box.x + 4, by - 4, bw, 8, level / 100, batCol)
+        drawText(ctx, T, D, level + "%", box.x + bw + 10, by, 10.5, level <= 15 ? T.c.low : T.c.text, "left", 36, true)
+    }
+    finishFrame(ctx, T, D, colon)
+}
+
+function charge(ctx, T, D, time, level, t) {
+    drawFrame(ctx, T, D, false, "POWER", D.clock(time))
+    var box = contentBox(T)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+    }
+    var pct = Math.max(0, Math.min(100, level))
+    var col = pct >= 100 ? T.c.ok : T.c.warn
+
+    if (T.el.charge === "ring") {
+        var r = Math.min(34, Math.floor(box.w * 0.32)), rcy = box.y + Math.round(box.h * 0.48)
+        ctx.strokeStyle = T.c.unlit; ctx.lineWidth = 6
+        ctx.beginPath(); ctx.arc(box.cx, rcy, r, 0, Math.PI * 2); ctx.stroke()
+        ctx.strokeStyle = col; ctx.lineCap = "round"
+        var start = -Math.PI / 2, end = start + Math.PI * 2 * (pct / 100)
+        ctx.beginPath(); ctx.arc(box.cx, rcy, r, start, end); ctx.stroke()
+        drawText(ctx, T, D, pct + "%", box.cx, rcy, 20, T.c.text, "center", r * 1.7, true)
+        drawText(ctx, T, D, pct >= 100 ? "FULL" : "CHARGING", box.cx, rcy + r + 16, 10, col, "center", box.w, true)
+    } else {
+        var mid = box.y + Math.round(box.h * 0.44)
+        drawBigNumber(ctx, T, D, pct + "%", box.cx, mid, col)
+        var anim = pct >= 100 ? 1 : (0.55 + 0.45 * Math.sin(t * 4))
+        ctx.globalAlpha = anim
+        drawText(ctx, T, D, pct >= 100 ? "CHARGED" : (T.el.prompt + "CHARGING"), box.cx, mid + 30, 10, col, "center", box.w, true)
+        ctx.globalAlpha = 1
+        drawBar(ctx, T, box.x + 6, mid + 44, box.w - 12, 10, pct / 100, col)
+    }
+    finishFrame(ctx, T, D, Math.floor(t * 2) % 2 === 0)
+}
+
+function battery(ctx, T, D, time, level) {
+    drawFrame(ctx, T, D, true, "LOW BATT", D.clock(time))
+    var box = contentBox(T)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+    }
+    var mid = box.y + Math.round(box.h * 0.45)
+    drawBigNumber(ctx, T, D, level + "%", box.cx, mid, T.c.low)
+    drawText(ctx, T, D, "LOW BATTERY", box.cx, mid + 32, 10, T.c.low, "center", box.w, true)
+    drawBar(ctx, T, box.x + 8, mid + 46, box.w - 16, 8, Math.max(0.05, level / 100), T.c.low)
+    finishFrame(ctx, T, D, true)
+}
+
+function callBig(ctx, T, D, time, line, blink) {
+    drawFrame(ctx, T, D, false, "CALL", D.clock(time))
+    var box = contentBox(T)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+    }
+    var mid = box.y + Math.round(box.h * 0.46)
+    drawText(ctx, T, D, D.tr("Incoming call"), box.cx, mid - 22, 10.5, blink ? T.c.ok : T.c.muted, "center", box.w, true)
+    drawText(ctx, T, D, line, box.cx, mid + 10, 18, T.c.text, "center", box.w - 4, true)
+    finishFrame(ctx, T, D, blink)
+}
+
+function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
+    var alert = kind === "missed"
+    var col = kind === "call" ? T.c.ok : kind === "missed" ? T.c.low : D.appTint(app, tint || T.c.accent)
+    var tag = kind === "message" ? (app || D.tr("New message")) : kind === "missed" ? D.tr("Missed call") : D.tr("Incoming call")
+    drawFrame(ctx, T, D, alert, tag, D.clock(time))
+    var box = contentBox(T)
+    var topY = box.y + (T.frame.header === "bar" ? 24 : 22)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+    }
+
+    // Badge / Card
+    if (T.frame.cardRadius > 0 || T.frame.style === "plain") {
+        roundRect(ctx, box.x + 2, topY, box.w - 4, box.h - (topY - box.y) - 10, T.frame.cardRadius)
+        ctx.fillStyle = T.c.surface; ctx.fill()
+        ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke()
+    }
+    var iconY = topY + 20
+    if (kind === "message" && D.sign(app || "")) {
+        D.drawSign(ctx, app, Math.round(box.cx - 13 - (many ? 10 : 0)), iconY - 12, 1, col)
+        if (many) drawText(ctx, T, D, "x" + many, box.cx + 18, iconY, 13, T.c.text, "left", 28, true)
+    } else {
+        drawText(ctx, T, D, (many ? many + " " : "") + tag, box.cx, iconY, 10.5, blink || kind !== "call" ? col : T.c.muted, "center", box.w - 10, true)
+    }
+
+    var y = iconY + 26
+    if (lines.rawGroup) {
+        drawText(ctx, T, D, lines.rawGroup, box.cx, y, 10.5, T.c.accent, "center", box.w - 10, true)
+        y += 17
+    }
+    var whoStr = lines.rawWho || (lines.who ? lines.who.join(" ") : "")
+    var wrapped = wrapStr(ctx, T, D, whoStr, 13, box.w - 12, 3, true)
+    for (var i = 0; i < wrapped.length; i++, y += 17) {
+        drawText(ctx, T, D, wrapped[i], box.cx, y, 13, T.c.text, "center", box.w - 10, true)
+    }
+    finishFrame(ctx, T, D, blink)
+}
+
+function textPage(ctx, T, D, time, l, part, age, tint, app) {
+    var col = D.appTint(app, tint || T.c.accent)
+    var sender = l.rawWho || l.head || D.tr("New message")
+    drawFrame(ctx, T, D, false, sender, D.clock(time))
+    var box = contentBox(T)
+    var topY = box.y + (T.frame.header === "bar" ? 20 : 18)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, sender, box.x + 2, box.y + 8, 10.5, col, "left", box.w - 38, true)
+        drawText(ctx, T, D, D.clock(time), box.x + box.w - 2, box.y + 8, 9.5, T.c.muted, "right", 36, false)
+    }
+    if (l.rawGroup) {
+        drawText(ctx, T, D, l.rawGroup, box.x + 2, topY + 2, 9.5, T.c.accent, "left", box.w - 4, true)
+        topY += 14
+    }
+
+    var bodySz = T.typo.text === "bitmap" ? 9 : 11
+    var step = T.typo.text === "bitmap" ? 11 : 15
+    var availH = (box.y + box.h - 18) - topY
+    var perPage = Math.max(3, Math.floor(availH / step))
+    var rows = []
+    if (l.rawList && l.rawList.length > 1) {
+        for (var m = 0; m < l.rawList.length; m++) {
+            var ml = wrapStr(ctx, T, D, l.rawList[m], bodySz, box.w - 10, perPage * 3, false)
+            for (var j = 0; j < ml.length; j++) rows.push({ text: ml[j], first: j === 0 })
+        }
+        if (rows.length > perPage * 3) rows = rows.slice(rows.length - perPage * 3)
+    } else {
+        var sl = wrapStr(ctx, T, D, l.rawBody || "", bodySz, box.w - 4, perPage * 3, false)
+        for (var k = 0; k < sl.length; k++) rows.push({ text: sl[k], first: false })
+    }
+    var start = part * perPage
+    for (var i = 0; i < perPage && start + i < rows.length; i++) {
+        var ry = topY + 6 + i * step
+        if (rows[start + i].first) {
+            ctx.fillStyle = col
+            ctx.fillRect(box.x + 1, ry - 3, 3, 6)
+        }
+        drawText(ctx, T, D, rows[start + i].text, box.x + (rows[start + i].first ? 7 : 2), ry, bodySz, T.c.text, "left", box.w - 8, false)
+    }
+    var footY = box.y + box.h - 7
+    drawText(ctx, T, D, age || "", box.x + 2, footY, 9, T.c.muted, "left", box.w - 30, false)
+    if (l.parts > 1) drawText(ctx, T, D, (part + 1) + "/" + l.parts, box.x + box.w - 2, footY, 9, T.c.muted, "right", 28, false)
+    finishFrame(ctx, T, D, false)
+}
+
+function clear(ctx, T, D, lines, done, rest) {
+    drawFrame(ctx, T, D, !done, done ? D.tr("CLEARED") : D.tr("CLEAR?"), "")
+    var box = contentBox(T)
+    if (done) {
+        drawText(ctx, T, D, D.tr("CLEARED"), box.cx, box.y + Math.round(box.h * 0.5), 16, T.c.ok, "center", box.w - 4, true)
+        finishFrame(ctx, T, D, false)
+        return
+    }
+    var topY = box.y + (T.frame.header === "bar" ? 26 : 22)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.tr("CLEAR?"), box.cx, topY, 14, T.c.low, "center", box.w - 4, true)
+    }
+    var who = lines.rawWho || (lines.who ? lines.who.join(" ") : "")
+    drawText(ctx, T, D, who, box.cx, box.y + Math.round(box.h * 0.48), 12.5, T.c.text, "center", box.w - 6, true)
+
+    var btnY = box.y + box.h - 24
+    drawText(ctx, T, D, "- " + D.tr("YES"), box.x + 4, btnY, 11, T.c.low, "left", box.w / 2, true)
+    drawText(ctx, T, D, "+ " + D.tr("NO"), box.x + box.w - 4, btnY, 11, T.c.text, "right", box.w / 2, true)
+    if (rest !== undefined) drawBar(ctx, T, box.x + 4, box.y + box.h - 10, box.w - 8, 5, rest, T.c.muted)
+    finishFrame(ctx, T, D, false)
+}
+
+function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
+    drawFrame(ctx, T, D, false, D.tr("MUSIC"), D.clock(time))
+    var box = contentBox(T)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.clock(time), box.cx, box.y + 8, 11, T.c.muted, "center", box.w, true)
+    }
+    var ctrlY = box.y + (T.frame.header === "bar" ? 30 : 32)
+    if (loud >= 0 && most > 0) {
+        drawText(ctx, T, D, "VOL " + loud + "/" + most, box.cx, ctrlY - 6, 9.5, T.c.warn, "center", box.w, true)
+        drawBar(ctx, T, box.x + 4, ctrlY + 4, box.w - 8, 8, loud / most, T.c.warn)
+    } else {
+        var badge = mode === "pause" ? (playing === false ? "PAUSED" : "PLAYING") : mode === "seek" ? "<< SEEK >>" : "|< TRACK >|"
+        var bCol = skip ? T.c.warn : (mode === "pause" ? T.c.ok : T.c.accent)
+        if (T.frame.cardRadius > 0) {
+            roundRect(ctx, box.x + 8, ctrlY - 10, box.w - 16, 20, T.frame.cardRadius)
+            ctx.fillStyle = T.c.surface; ctx.fill()
+        }
+        drawText(ctx, T, D, badge, box.cx, ctrlY, 10.5, bCol, "center", box.w - 8, true)
+    }
+
+    var song = D.cleanSong(lines.rawSong, lines.rawArtist)
+    var artist = D.cleanBand(lines.rawArtist)
+    var sLines = wrapStr(ctx, T, D, song || D.tr("MUSIC"), 12.5, box.w - 6, 3, true)
+    var y = ctrlY + 28
+    for (var i = 0; i < sLines.length; i++, y += 17) {
+        drawText(ctx, T, D, sLines[i], box.cx, y, 12.5, T.c.text, "center", box.w - 4, true)
+    }
+    if (artist) drawText(ctx, T, D, artist, box.cx, Math.min(box.y + box.h - 14, y + 6), 10.5, T.c.accent, "center", box.w - 4, false)
+    finishFrame(ctx, T, D, false)
+}
+
+function weather(ctx, T, D, w, step) {
+    drawFrame(ctx, T, D, false, "WEATHER", w.here ? "GPS" : "")
+    var box = contentBox(T)
+    var skyY = box.y + (T.frame.header === "bar" ? 32 : 28)
+    drawSky(ctx, T, D, w.code, w.day, step, box.cx, skyY)
+
+    var tempY = skyY + 38
+    drawBigNumber(ctx, T, D, w.now + "\u00b0", box.cx, tempY, T.c.text)
+
+    var cityY = tempY + 30
+    drawText(ctx, T, D, (w.here ? "\u2022 " : "") + w.city, box.cx, cityY, 11.5, T.c.accent, "center", box.w - 4, true)
+    drawText(ctx, T, D, "\u2191" + w.high + "\u00b0  \u2193" + w.low + "\u00b0", box.cx, cityY + 17, 10.5, T.c.warm, "center", box.w - 4, true)
+    finishFrame(ctx, T, D, false)
+}
+
+function alarm(ctx, T, D, h, m, below, rings) {
+    drawFrame(ctx, T, D, rings, D.tr("ALARM"), "")
+    var box = contentBox(T)
+    var topY = box.y + (T.frame.header === "bar" ? 28 : 24)
+    if (T.frame.header !== "bar" && T.frame.style !== "lcars") {
+        drawText(ctx, T, D, D.tr("ALARM"), box.cx, topY, 11, rings ? T.c.alarm : T.c.muted, "center", box.w, true)
+    }
+    drawBigClock(ctx, T, D, D.hour(h), D.two(m), true, box.cx, box.y + Math.round(box.h * 0.5), rings ? T.c.text : T.c.alarm)
+    drawText(ctx, T, D, D.tr(below), box.cx, box.y + box.h - 20, 11.5, T.c.text, "center", box.w - 4, true)
+    finishFrame(ctx, T, D, rings)
+}
+
+function countdown(ctx, T, D, left) {
+    drawFrame(ctx, T, D, false, "LIGHTS", "")
+    var box = contentBox(T)
+    var mid = box.y + Math.round(box.h * 0.44)
+    drawBigNumber(ctx, T, D, String(left), box.cx, mid, T.c.text)
+    drawBar(ctx, T, box.x + 8, mid + 32, box.w - 16, 8, Math.min(10, left) / 10, T.c.warn)
+    drawText(ctx, T, D, "LIGHTS", box.cx, mid + 50, 10.5, T.c.accent, "center", box.w, true)
+    finishFrame(ctx, T, D, false)
+}
+
+    return {
+      parseConfig: parseConfig,
+      face: face, charge: charge, battery: battery, callBig: callBig,
+      news: news, textPage: textPage, clear: clear, music: music,
+      weather: weather, alarm: alarm, countdown: countdown
+    };
+  })();
+// Shared drawing for the front screen. Everything sits on whole pixels of the 128 x 160 panel.
+// Built-in palette ("Dots"); an optional external JSON theme may override Phase 1 colors or Phase 2 layout/style.
+
+var DEFAULTS = {
+    background: "#000000", grid: "#1b1b1b", unlit: "#3a3a3a",
+    text: "#ffffff", muted: "#a8a8a8", accent: "#5ab9ff",
+    ok: "#18c418", warn: "#f5c000", alarm: "#ff9a3c",
+    low: "#ff5040", warm: "#ff7a5c", moon: "#ffd8a0"
+}
+var BG = DEFAULTS.background, GRID = DEFAULTS.grid, UNLIT = DEFAULTS.unlit
+var WHITE = DEFAULTS.text, GREY = DEFAULTS.muted, LOW = DEFAULTS.low, WARM = DEFAULTS.moon
+var BLUE = DEFAULTS.accent, CORAL = DEFAULTS.warm, YELLOW = DEFAULTS.warn, GREEN = DEFAULTS.ok
+var AMBER = DEFAULTS.alarm, WARN_RGB = [245, 192, 0], APP_TINTS = {}
+var THEME_MAX_BYTES = 65536
+var richTheme = null
+
+function hexRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+}
+function pickHex(obj, key, fallback) {
+    var v = obj && typeof obj[key] === "string" ? obj[key].trim() : ""
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback
+}
+function applyPalette(c) {
+    BG = pickHex(c, "background", DEFAULTS.background)
+    GRID = pickHex(c, "grid", DEFAULTS.grid)
+    UNLIT = pickHex(c, "unlit", DEFAULTS.unlit)
+    WHITE = pickHex(c, "text", DEFAULTS.text)
+    GREY = pickHex(c, "muted", DEFAULTS.muted)
+    BLUE = pickHex(c, "accent", DEFAULTS.accent)
+    GREEN = pickHex(c, "ok", DEFAULTS.ok)
+    YELLOW = pickHex(c, "warn", DEFAULTS.warn)
+    AMBER = pickHex(c, "alarm", DEFAULTS.alarm)
+    LOW = pickHex(c, "low", DEFAULTS.low)
+    CORAL = pickHex(c, "warm", DEFAULTS.warm)
+    WARM = pickHex(c, "moon", c && typeof c.warm === "string" ? CORAL : DEFAULTS.moon)
+    WARN_RGB = hexRgb(YELLOW)
+    APP_TINTS = {}
+    if (c && c.apps && typeof c.apps === "object") {
+        for (var k in c.apps) {
+            var v = typeof c.apps[k] === "string" ? c.apps[k].trim() : ""
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) APP_TINTS[String(k).toLowerCase()] = v.toLowerCase()
+        }
+    }
+    if (typeof INK !== "undefined") {
+        INK.Y = YELLOW; INK.W = WHITE; INK.G = GREY; INK.B = BLUE; INK.M = WARM; INK.A = AMBER
+    }
+    if (typeof TINTS !== "undefined") {
+        TINTS.w = WHITE; TINTS.k = BG; TINTS.b = BLUE; TINTS.r = LOW; TINTS.g = GREEN
+    }
+}
+function appTint(app, fallback) {
+    var a = String(app || "").toLowerCase()
+    for (var k in APP_TINTS) if (a.indexOf(k) >= 0) return APP_TINTS[k]
+    return fallback || WHITE
+}
+function clearTheme() { applyPalette(null); richTheme = null }
+function loadThemeJson(source) {
+    if (!source) { clearTheme(); return { ok: true, builtin: true } }
+    if (source.length > THEME_MAX_BYTES) { clearTheme(); return { ok: false, error: "file too large" } }
+    var data
+    try { data = JSON.parse(source) } catch (e) { clearTheme(); return { ok: false, error: "invalid json" } }
+    if (!data || typeof data !== "object" || Array.isArray(data)) { clearTheme(); return { ok: false, error: "invalid theme object" } }
+    if (data.version !== undefined && Number(data.version) > 1) { clearTheme(); return { ok: false, error: "unsupported version " + data.version } }
+    applyPalette(data.colors && typeof data.colors === "object" ? data.colors : null)
+    richTheme = typeof TR !== "undefined" ? TR.parseConfig(data, {
+        bg: BG, grid: GRID, unlit: UNLIT, text: WHITE, muted: GREY, accent: BLUE,
+        ok: GREEN, warn: YELLOW, alarm: AMBER, low: LOW, warm: CORAL, moon: WARM
+    }) : null
+    return { ok: true, theme: data, rich: !!richTheme }
 }
 function ellipsis(ctx, text, maxW) {
     var s = String(text || "")
@@ -74,8 +953,7 @@ function wrapText(ctx, text, maxW, maxLines) {
     if (!raw) return []
     var words = raw.split(" "), out = [], line = ""
     for (var i = 0; i < words.length; i++) {
-        var w = words[i]
-        var test = line ? line + " " + w : w
+        var w = words[i], test = line ? line + " " + w : w
         if (ctx.measureText(test).width <= maxW) { line = test; continue }
         if (line) {
             out.push(line)
@@ -86,8 +964,7 @@ function wrapText(ctx, text, maxW, maxLines) {
         while (w.length > 0) {
             var n = 1
             while (n < w.length && ctx.measureText(w.slice(0, n + 1)).width <= maxW) n++
-            var chunk = w.slice(0, n)
-            w = w.slice(n)
+            var chunk = w.slice(0, n); w = w.slice(n)
             if (w.length > 0) {
                 out.push(chunk)
                 if (maxLines && out.length >= maxLines) { out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1] + w, maxW); return out }
@@ -95,16 +972,8 @@ function wrapText(ctx, text, maxW, maxLines) {
         }
     }
     if (line) out.push(line)
-    if (maxLines && out.length > maxLines) {
-        out = out.slice(0, maxLines)
-        out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1], maxW)
-    }
+    if (maxLines && out.length > maxLines) { out = out.slice(0, maxLines); out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1], maxW) }
     return out
-}
-function appKey(app) {
-    var a = String(app || "").toLowerCase()
-    for (var k in SIGNS) if (a.indexOf(k) >= 0) return k
-    return ""
 }
 function drawSign(ctx, app, x, y, scale, tint) {
     var rows = sign(app || "")
@@ -113,7 +982,7 @@ function drawSign(ctx, app, x, y, scale, tint) {
         for (var k = 0; k < rows[j].length; k++) {
             var ch = rows[j].charAt(k)
             if (ch === ".") continue
-            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : tint
             ctx.fillRect(x + k * scale, y + j * scale, scale, scale)
         }
     return true
@@ -126,44 +995,20 @@ function cleanWho(kind, name, app) {
     if (app && !group && (kind !== "message" ? true : !sign(app) && who.toLowerCase().indexOf(String(app).toLowerCase()) < 0)) group = String(app)
     return { group: group, who: who }
 }
-function cleanBand(artist) {
-    return String(artist || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim()
-}
+function cleanBand(artist) { return String(artist || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim() }
 function cleanSong(song, artist) {
     var s = String(song || "").trim(), b = cleanBand(artist)
     var t = s.replace(/\([^)]*(official|lyric|video|audio|visuali|\bhd\b|\bhq\b|\b4k\b)[^)]*\)/ig, "").replace(/\s+/g, " ").trim()
     if (b && t.toLowerCase().indexOf(b.toLowerCase() + " - ") === 0) t = t.slice(b.length + 3)
     return t || s
 }
-function wrapMessages(ctx, list, maxW, perPage, maxPages) {
-    var most = perPage * (maxPages || 3), rows = [], sum = 0, i
-    for (i = list.length - 1; i >= 0 && sum < most; i--) {
-        var l = wrapText(ctx, list[i], maxW, most)
-        if (!l.length) continue
-        rows.unshift(l)
-        sum += l.length
-    }
-    var out = []
-    for (i = 0; i < rows.length; i++) {
-        for (var j = 0; j < rows[i].length; j++) out.push({ text: rows[i][j], first: j === 0 })
-    }
-    if (out.length > most) out = out.slice(out.length - most)
-    return { lines: out, pages: Math.max(1, Math.ceil(out.length / perPage)) }
-}
-function helpers() {
+function renderHelpers() {
     return {
-        api: THEME_API,
-        WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER,
-        tr: tr, day: day, two: two, plain: plain, twoLines: twoLines, hour: hour, clock: clock, glow: glow, twelve: twelve,
-        latin: latin, readable: readable, bandName: bandName, songName: songName, cleanBand: cleanBand, cleanSong: cleanSong, cleanWho: cleanWho,
-        board: board, word: word, fine: fine, fineOn: fineOn, dot: dot, dots: dots, dotsMid: dotsMid, picture: picture,
-        BIG: BIG, SMALL: SMALL, BOLT: BOLT, SIGNS: SIGNS, sign: sign, appKey: appKey, drawSign: drawSign,
-        EMOJI: EMOJI, TINTS: TINTS, emoji: emoji, said: said, sky: sky, ago: ago,
-        roundRect: roundRect, ellipsis: ellipsis, wrapText: wrapText, wrapMessages: wrapMessages
+        tr: tr, day: day, two: two, hour: hour, clock: clock, latin: latin, sky: sky,
+        sign: sign, drawSign: drawSign, appTint: appTint, ellipsis: ellipsis, wrapText: wrapText,
+        cleanBand: cleanBand, cleanSong: cleanSong
     }
 }
-
-var WHITE = "#ffffff", GREY = "#a8a8a8", LOW = "#ff5040", WARM = "#ffd8a0", BLUE = "#5ab9ff", CORAL = "#ff7a5c", YELLOW = "#f5c000", GREEN = "#18c418"
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 // The page's own words in other languages, and the days from Sunday on. A new language: one more block
@@ -270,9 +1115,10 @@ var BOLT = [
 function dot(ctx, c, r) { ctx.fillRect(4 + c * 4, 1 + r * 4, 3, 3) }
 
 function board(ctx) {
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 0, 128, 160)
-    ctx.fillStyle = "#1b1b1b"
+    if (GRID === BG) return
+    ctx.fillStyle = GRID
     for (var r = 1; r < 39; r++)
         for (var c = 0; c < 30; c++)
             dot(ctx, c, r)
@@ -421,7 +1267,6 @@ var CELL = ["##################..","##################..","##..............##.."
             "##..............####","##..............####","##..............##..","##################..","##################.."]
 
 // ---------- alarm ----------
-var AMBER = "#ff9a3c"
 var ALARM = [".##.......##.","###..###..###","##.##...##.##","..#...#...#..",".#....#....#.",".#....#....#.",".#....###..#.",".#.........#.","..#.......#..","...##...##...","..#..###..#.."]
 var RINGS = ["..#...............#..",".#.................#.","#...................#","#...................#","#...................#",".#.................#.","..#...............#.."]
 // In big dots, or in small ones where the word is too long for that
@@ -432,7 +1277,7 @@ function heading(ctx, s, r) {
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
 function alarm(ctx, h, m, below, rings) {
-    if (callTheme("alarm", [ctx, helpers(), h, m, below, rings])) return
+    if (richTheme) { TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings); return }
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -552,7 +1397,7 @@ function fine(ctx, w, left, y) {
 // not touch it
 var EDGE = 1
 function fineOn(ctx, w, left, y, color) {
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     if (EDGE) for (var c = 0; c < w.cells.length; c++) ctx.fillRect((left + w.cells[c][0]) * 2 - EDGE, y + w.cells[c][1] * 2 - EDGE, 2 + 2 * EDGE, 2 + 2 * EDGE)
     ctx.fillStyle = color
     fine(ctx, w, left, y)
@@ -562,7 +1407,6 @@ function fineOn(ctx, w, left, y, color) {
 // In a line on top, 14 px high: the mobile network on the left, Wi-Fi on the right. The number of
 // a cell says from how much signal on it is lit, the rest stays dark. Cells are 2 px, as in the small
 // letters; only Wi-Fi is in single pixels, its arcs run together in bigger ones.
-var UNLIT = "#3a3a3a"
 var KINDS = { "LTE": ["1...111.111","1....1..1..","1....1..11.","1....1..1..","111..1..111"], "5G": ["111.111","1...1..","111.1.1","..1.1.1","111.111"],
               "3G": ["111.111","..1.1..",".11.1.1","..1.1.1","111.111"], "2G": ["111.111","..1.1..","111.1.1","1...1.1","111.111"] }
 var FAN = ["......33333333......","...33333333333333...",".333333333333333333.","33333..........33333","333..............333",
@@ -570,14 +1414,14 @@ var FAN = ["......33333333......","...33333333333333...",".333333333333333333.",
            ".........11.........","........1111........","........1111........",".........11........."]
 var PLANE = ["....1....","....1....","..11111..","111111111","....1....","....1....","...111..."]
 function cells(ctx, rows, left, y, size, much) {
-    for (var edge = 1; edge >= 0; edge--)               // the black around all of it first
+    for (var edge = 1; edge >= 0; edge--)               // the background around all of it first
         for (var j = 0; j < rows.length; j++)
             for (var k = 0, n; k < rows[j].length; k += n) {
                 var from = rows[j].charAt(k)
                 n = 1
                 while (rows[j].charAt(k + n) === from) n++          // the same beside it: in one piece
                 if (from === ".") continue
-                ctx.fillStyle = edge ? "#000000" : Number(from) <= much ? WHITE : UNLIT
+                ctx.fillStyle = edge ? BG : Number(from) <= much ? WHITE : UNLIT
                 ctx.fillRect(left + k * size - edge, y + j * size - edge, n * size + 2 * edge, size + 2 * edge)
             }
 }
@@ -585,7 +1429,7 @@ function cells(ctx, rows, left, y, size, much) {
 function bars(ctx, left, bottom, much) {
     for (var edge = 1; edge >= 0; edge--)
         for (var i = 0; i < 5; i++) {
-            ctx.fillStyle = edge ? "#000000" : i < much ? WHITE : UNLIT
+            ctx.fillStyle = edge ? BG : i < much ? WHITE : UNLIT
             ctx.fillRect(left + i * 5 - edge, bottom - 2 - i * 3 - edge, 3 + 2 * edge, 2 + i * 3 + 2 * edge)
         }
 }
@@ -601,7 +1445,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n) {
-    if (callTheme("face", [ctx, helpers(), time, level, colon, n])) return
+    if (richTheme) { TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n); return }
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -610,7 +1454,7 @@ function face(ctx, time, level, colon, n) {
 }
 
 function charge(ctx, time, level, t) {
-    if (callTheme("charge", [ctx, helpers(), time, level, t])) return
+    if (richTheme) { TR.charge(ctx, richTheme, renderHelpers(), time, level, t); return }
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -621,15 +1465,15 @@ function charge(ctx, time, level, t) {
     var head = (t % 1.8) / 1.8 * (on + 8) - 4
     for (var r = 0; r < rows; r++) {
         var up = rows - 1 - r
-        ctx.fillStyle = up < on ? (full ? YELLOW : glow([245, 192, 0], 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
-                      : up === on && t % 1.2 < 0.6 ? YELLOW : "#3a3a3a"
+        ctx.fillStyle = up < on ? (full ? YELLOW : glow(WARN_RGB, 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
+                      : up === on && t % 1.2 < 0.6 ? YELLOW : UNLIT
         for (var c = 0; c < BOLT[r].length; c++)
             if (BOLT[r].charAt(c) === "#") dot(ctx, c + 1, r + 2)
     }
 }
 
 function battery(ctx, time, level) {
-    if (callTheme("battery", [ctx, helpers(), time, level])) return
+    if (richTheme) { TR.battery(ctx, richTheme, renderHelpers(), time, level); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -641,7 +1485,7 @@ function battery(ctx, time, level) {
 }
 
 function callBig(ctx, time, line, letters, blink) {
-    if (callTheme("callBig", [ctx, helpers(), time, line, blink])) return
+    if (richTheme) { TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -656,7 +1500,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
-    if (callTheme("music", [ctx, helpers(), time, lines, from, skip, loud, most, mode, playing])) return
+    if (richTheme) { TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -664,7 +1508,7 @@ function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
         picture(ctx, SPEAKER, 2, 8, WHITE)
         for (i = 0; i < 22; i++) {
             var lit = loud ? Math.max(1, Math.round(loud / most * 22)) : 0
-            ctx.fillStyle = i < lit ? YELLOW : "#3a3a3a"
+            ctx.fillStyle = i < lit ? YELLOW : UNLIT
             for (r = 9; r < 12; r++) dot(ctx, 6 + i, r)
         }
     } else if (mode === "pause") {
@@ -676,7 +1520,7 @@ function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
         picture(ctx, back, 6, 8, skip < 0 ? YELLOW : GREY)
         picture(ctx, fwd, 18, 8, skip > 0 ? YELLOW : GREY)
     }
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 56, 128, 104)
     var show = lines.song.slice(from, from + lines.room), n = show.length + lines.band.length
     var y = 66 + Math.floor((90 - (n * 18 + (lines.band.length ? 4 : 0) - 8)) / 2)
@@ -755,14 +1599,14 @@ var MINUS = ["....","....","....","....","....","####","####"], DEGREE = [".##."
 // Before the name of a town that was found by the phone's location
 var PIN = [".###.","#####","##.##","#####",".###.",".###.","..#.."]
 function weather(ctx, w, step) {
-    if (callTheme("weather", [ctx, helpers(), w, step])) return
+    if (richTheme) { TR.weather(ctx, richTheme, renderHelpers(), w, step); return }
     board(ctx)
     skyPicture(ctx, w.code, w.day, step)
     var v = String(Math.abs(w.now)), wd = wide(BIG, v) + 5 + (w.now < 0 ? 5 : 0), x = Math.floor((30 - wd) / 2) + (w.now < 0 ? 0 : 1)
     if (w.now < 0) { picture(ctx, MINUS, x, 18, WHITE); x += 5 }
     dots(ctx, BIG, v, x, 18, WHITE)
     picture(ctx, DEGREE, x + wide(BIG, v) + 1, 18, WHITE)
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 122, 128, 38)
     var name = latin(w.city), pin = w.here ? 7 : 0, lines = word(name).width <= 64 - pin ? [name] : wrap(name, 62 - pin)
     var city = word(lines[Math.floor(step / 8) % lines.length] || "")       // one too long: its lines in turn
@@ -780,12 +1624,12 @@ function weather(ctx, w, step) {
 
 // ---------- how long the lights being tried out stay on ----------
 function countdown(ctx, left) {
-    if (callTheme("countdown", [ctx, helpers(), left])) return
+    if (richTheme) { TR.countdown(ctx, richTheme, renderHelpers(), left); return }
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
     for (var i = 0; i < Math.min(left, 10); i++) for (var r = 25; r < 27; r++) { dot(ctx, 1 + i * 3, r); dot(ctx, 2 + i * 3, r) }
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 122, 128, 38)
     var w = word("LIGHTS")
     ctx.fillStyle = BLUE
@@ -828,23 +1672,23 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app) {
-    if (callTheme("news", [ctx, helpers(), kind, time, lines, from, many, tint, blink, app])) return
+    if (richTheme) { TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
     var show = lines.group.concat(lines.who.slice(from, from + lines.room)), gap = lines.group.length ? 2 : 0
     // The sign is in the middle with one line below it, and two rows of dots higher with each more
     var top = 8 + 2 * Math.max(0, 4 - show.length)
-    var rows = kind === "message" ? sign(app || "") : null
+    var rows = kind === "message" ? sign(app || "") : null, col = appTint(app, tint)
     if (rows) {
         for (var j = 0; j < rows.length; j++)
             for (var k = 0; k < rows[j].length; k++) {
                 var ch = rows[j].charAt(k)
                 if (ch === ".") continue
-                ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+                ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : col
                 ctx.fillRect(6 + x * 4 + k * 2, top * 4 - 4 + j * 2, 2, 2)
             }
-    } else if (kind === "message") picture(ctx, BUBBLE, x, top, tint)
+    } else if (kind === "message") picture(ctx, BUBBLE, x, top, col)
     else {
         picture(ctx, HANDSET, x, top, kind === "call" ? GREEN : LOW)
         if (kind === "missed") picture(ctx, CROSS, x, top, WHITE)
@@ -1006,18 +1850,18 @@ function ago(when, now) {
     return m < 1 ? tr("NOW") : tr(m < 60 ? "# MIN AGO" : m < 1440 ? "# H AGO" : "# D AGO").replace("#", m < 60 ? m : Math.floor(m / (m < 1440 ? 60 : 1440)))
 }
 function textPage(ctx, time, l, part, age, tint, app) {
-    if (callTheme("textPage", [ctx, helpers(), time, l, part, age, tint, app])) return
+    if (richTheme) { TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app); return }
     board(ctx)
-    var rows = sign(app || ""), size = rows ? 1 : 2
+    var rows = sign(app || ""), size = rows ? 1 : 2, col = appTint(app, tint)
     if (!rows) rows = BUBBLE
     for (var j = 0; j < rows.length; j++)
         for (var k = 0; k < rows[j].length; k++) {
             var ch = rows[j].charAt(k)
             if (ch === "." || ch === " ") continue
-            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : col
             ctx.fillRect(3 + k * size, 5 + j * size, size, size)
         }
-    fineOn(ctx, word(l.head || clock(time)), 17, 14, l.head ? BLUE : "#a8a8a8")
+    fineOn(ctx, word(l.head || clock(time)), 17, 14, l.head ? BLUE : GREY)
     if (l.who) fineOn(ctx, word(l.who), 1, 39, BLUE)
     if (l.big) {
         bigText(ctx, l.big, !l.who)
@@ -1030,8 +1874,8 @@ function textPage(ctx, time, l, part, age, tint, app) {
         fineOn(ctx, word(l.lines[part * l.room + i]), l.first ? 5 : 1, top, WHITE)
     }
     var old = word(age)                                                              // in the middle, or beside 1/2
-    fineOn(ctx, old, l.parts > 1 ? 1 : Math.floor((64 - old.width) / 2), 148, "#a8a8a8")
-    if (l.parts > 1) { var n = word((part + 1) + "/" + l.parts); fineOn(ctx, n, 63 - n.width, 148, "#a8a8a8") }
+    fineOn(ctx, old, l.parts > 1 ? 1 : Math.floor((64 - old.width) / 2), 148, GREY)
+    if (l.parts > 1) { var n = word((part + 1) + "/" + l.parts); fineOn(ctx, n, 63 - n.width, 148, GREY) }
 }
 
 function clearLines(kind, name, app) {
@@ -1046,7 +1890,7 @@ function clearLines(kind, name, app) {
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
 function clear(ctx, lines, done, rest) {
-    if (callTheme("clear", [ctx, helpers(), lines, done, rest])) return
+    if (richTheme) { TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest); return }
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)
@@ -1066,38 +1910,24 @@ function clear(ctx, lines, done, rest) {
     if (rest !== undefined) {
         var lit = Math.ceil(rest * 30)
         for (var d = 0; d < 30; d++) {
-            ctx.fillStyle = d < lit ? "#a8a8a8" : "#1b1b1b"
+            ctx.fillStyle = d < lit ? GREY : GRID
             ctx.fillRect(4 + d * 4, 153, 3, 3)
         }
     }
 }
 
   global.LightsDraw = {
-    THEME_API: THEME_API,
-    WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER,
     setLanguage: setLanguage,
     setTwelve: setTwelve,
-    setThemeErrorHandler: setThemeErrorHandler,
-    clearCustomTheme: clearCustomTheme,
-    loadCustomTheme: loadCustomTheme,
-    helpers: helpers,
-    tr: tr,
-    latin: latin,
-    word: word,
-    face: face,
-    charge: charge,
-    battery: battery,
-    callBig: callBig,
-    news: news,
-    newsLines: newsLines,
-    textLines: textLines,
-    textPage: textPage,
-    clearLines: clearLines,
-    clear: clear,
-    musicLines: musicLines,
-    music: music,
-    weather: weather,
-    alarm: alarm,
-    countdown: countdown
+    clearTheme: clearTheme,
+    loadThemeJson: loadThemeJson,
+    tr: tr, latin: latin, word: word,
+    face: face, charge: charge, battery: battery, callBig: callBig,
+    news: news, newsLines: newsLines,
+    textLines: textLines, textPage: textPage,
+    clearLines: clearLines, clear: clear,
+    musicLines: musicLines, music: music,
+    weather: weather, alarm: alarm, countdown: countdown,
+    get LOW() { return LOW; }
   };
 })(window);

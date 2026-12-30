@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "lcars",
+  "name": "LCARS",
+  "author": "Brian Newman",
+  "description": "Star Trek LCARS computer interface with classic rounded elbow, segmented color rail, and pill bars.",
+  "colors": {
+    "background": "#000000",
+    "surface": "#1a1420",
+    "border": "#ff9966",
+    "grid": "#000000",
+    "unlit": "#2c2434",
+    "text": "#ffddaa",
+    "muted": "#cc99cc",
+    "accent": "#ff9900",
+    "ok": "#99ccff",
+    "warn": "#ffcc66",
+    "alarm": "#ff9966",
+    "low": "#ff4444",
+    "warm": "#ff9966",
+    "moon": "#cc99cc",
+    "rail": [
+      "#ff9966",
+      "#cc99cc",
+      "#9999ff"
+    ]
+  },
+  "frame": {
+    "style": "lcars",
+    "header": "lcars",
+    "cardRadius": 10,
+    "scanlines": 0
+  },
+  "typography": {
+    "clock": "sans",
+    "text": "sans",
+    "uppercase": true
+  },
+  "elements": {
+    "icons": "vector",
+    "bar": "pill",
+    "charge": "bar",
+    "headerTitle": "LCARS 47",
+    "footer": "STARDATE"
+  }
+}

@@ -1,37 +1,93 @@
 {
-  "api": 1,
+  "api": "json-1",
   "themes": [
+    {
+      "id": "phosphor-green",
+      "name": "Phosphor Green",
+      "author": "Brian Newman",
+      "description": "Monochrome P1 green CRT phosphor palette for Dots.",
+      "phase": 1,
+      "file": "phosphor-green.json"
+    },
+    {
+      "id": "amber-crt",
+      "name": "Amber CRT",
+      "author": "Brian Newman",
+      "description": "Warm vintage P3 amber monochrome terminal palette for Dots.",
+      "phase": 1,
+      "file": "amber-crt.json"
+    },
+    {
+      "id": "night-red",
+      "name": "Night Red",
+      "author": "Brian Newman",
+      "description": "Low-glare astronomy / darkroom red palette to preserve night vision.",
+      "phase": 1,
+      "file": "night-red.json"
+    },
+    {
+      "id": "gameboy-olive",
+      "name": "Game Boy Olive",
+      "author": "Brian Newman",
+      "description": "Classic 4-shade DMG-01 olive-green dot-matrix LCD palette.",
+      "phase": 1,
+      "file": "gameboy-olive.json"
+    },
+    {
+      "id": "colodore-blue",
+      "name": "Colodore Blue",
+      "author": "Brian Newman",
+      "description": "Authentic Commodore 64 VIC-II Colodore blue palette on Dots.",
+      "phase": 1,
+      "file": "colodore-blue.json"
+    },
+    {
+      "id": "stealth-mono",
+      "name": "Stealth Mono",
+      "author": "Brian Newman",
+      "description": "Grid-less pure black background with crisp ice-white and silver dots.",
+      "phase": 1,
+      "file": "stealth-mono.json"
+    },
     {
       "id": "clean",
       "name": "Clean",
       "author": "Brian Newman",
-      "version": "1.0",
-      "description": "Crisp modern sans-serif typography, smooth vector icons, subtle dark pills.",
-      "file": "clean.js"
+      "description": "Crisp modern sans-serif typography, smooth vector icons, subtle dark pills, radial charging ring.",
+      "phase": 2,
+      "file": "clean.json"
     },
     {
       "id": "terminal",
       "name": "Terminal",
       "author": "Brian Newman",
-      "version": "1.0",
-      "description": "Retro green-phosphor CRT HUD with scanlines, prompts, and block bars.",
-      "file": "terminal.js"
+      "description": "Green-phosphor CRT HUD with corner ticks, scanlines, monospace prompts, and block bars.",
+      "phase": 2,
+      "file": "terminal.json"
     },
     {
       "id": "digital",
       "name": "Digital",
       "author": "Brian Newman",
-      "version": "1.0",
-      "description": "Classic seven-segment VFD / Casio digital watch aesthetic with ghost segments.",
-      "file": "digital.js"
+      "description": "Classic beveled 7-segment VFD / Casio digital watch aesthetic with dim ghost segments.",
+      "phase": 2,
+      "file": "digital.json"
     },
     {
       "id": "c64",
       "name": "C64",
       "author": "Brian Newman",
-      "version": "1.0",
-      "description": "Commodore 64 BASIC V2 with authentic 16-color Colodore VIC-II palette and PETSCII font.",
-      "file": "c64.js"
+      "description": "Commodore 64 BASIC V2 with 16-color Colodore palette, PETSCII bitmap font, and READY. cursor.",
+      "phase": 2,
+      "file": "c64.json"
+    },
+    {
+      "id": "lcars",
+      "name": "LCARS",
+      "author": "Brian Newman",
+      "description": "Star Trek LCARS computer interface with classic rounded elbow, segmented color rail, and pill bars.",
+      "phase": 2,
+      "file": "lcars.json"
     }
   ]
 }

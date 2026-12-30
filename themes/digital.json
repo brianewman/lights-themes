@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "digital",
+  "name": "Digital",
+  "author": "Brian Newman",
+  "description": "Classic beveled 7-segment VFD / Casio digital watch aesthetic with dim ghost segments.",
+  "colors": {
+    "background": "#000000",
+    "surface": "#0b1214",
+    "border": "#1b2528",
+    "grid": "#090e10",
+    "unlit": "#111b1e",
+    "text": "#e4f2f2",
+    "muted": "#769296",
+    "accent": "#58f0e0",
+    "ok": "#38e070",
+    "warn": "#f5d030",
+    "alarm": "#ffaa22",
+    "low": "#ff4438",
+    "warm": "#ffaa22",
+    "moon": "#d8f0ee"
+  },
+  "frame": {
+    "style": "plain",
+    "header": "minimal",
+    "cardRadius": 3,
+    "scanlines": 0,
+    "dividers": true
+  },
+  "typography": {
+    "clock": "7seg",
+    "text": "mono",
+    "uppercase": true
+  },
+  "elements": {
+    "icons": "vector",
+    "bar": "blocks",
+    "charge": "bar"
+  }
+}

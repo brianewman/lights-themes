@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "clean",
+  "name": "Clean",
+  "author": "Brian Newman",
+  "description": "Crisp modern sans-serif typography, smooth vector icons, subtle dark pills, radial charging ring.",
+  "colors": {
+    "background": "#000000",
+    "surface": "#13181d",
+    "border": "#253038",
+    "grid": "#000000",
+    "unlit": "#36424c",
+    "text": "#f2f6f9",
+    "muted": "#8797a4",
+    "accent": "#64c8dc",
+    "ok": "#34d378",
+    "warn": "#f6c945",
+    "alarm": "#ffaa3c",
+    "low": "#ff5548",
+    "warm": "#ff8c66",
+    "moon": "#ffe4b5"
+  },
+  "frame": {
+    "style": "plain",
+    "header": "minimal",
+    "cardRadius": 8,
+    "scanlines": 0
+  },
+  "typography": {
+    "clock": "sans",
+    "text": "sans",
+    "uppercase": false
+  },
+  "elements": {
+    "icons": "vector",
+    "bar": "pill",
+    "charge": "ring"
+  }
+}

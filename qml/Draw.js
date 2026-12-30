@@ -1,61 +1,76 @@
 .pragma library
+.import "ThemeRender.js" as TR
 
 // Shared drawing for the front screen. Everything sits on whole pixels of the 128 x 160 panel.
-// The built-in theme ("dots") is drawn below; an optional external ES5 theme loaded via Main.qml
-// may override any subset of the 11 draw callbacks and automatically falls back to Dots on omission or error.
+// Built-in palette ("Dots"); an optional external JSON theme may override Phase 1 colors or Phase 2 layout/style.
 
-var THEME_API = 1
-var customTheme = null
-var themeErrorFn = null
+var DEFAULTS = {
+    background: "#000000", grid: "#1b1b1b", unlit: "#3a3a3a",
+    text: "#ffffff", muted: "#a8a8a8", accent: "#5ab9ff",
+    ok: "#18c418", warn: "#f5c000", alarm: "#ff9a3c",
+    low: "#ff5040", warm: "#ff7a5c", moon: "#ffd8a0"
+}
+var BG = DEFAULTS.background, GRID = DEFAULTS.grid, UNLIT = DEFAULTS.unlit
+var WHITE = DEFAULTS.text, GREY = DEFAULTS.muted, LOW = DEFAULTS.low, WARM = DEFAULTS.moon
+var BLUE = DEFAULTS.accent, CORAL = DEFAULTS.warm, YELLOW = DEFAULTS.warn, GREEN = DEFAULTS.ok
+var AMBER = DEFAULTS.alarm, WARN_RGB = [245, 192, 0], APP_TINTS = {}
+var THEME_MAX_BYTES = 65536
+var richTheme = null
 
-function setThemeErrorHandler(fn) { themeErrorFn = fn }
-function clearCustomTheme() { customTheme = null }
-function loadCustomTheme(source) {
-    if (!source) { customTheme = null; return { ok: true, builtin: true } }
-    try {
-        var t = {}
-        var fn = new Function("theme", source)
-        fn(t)
-        if (t.api !== undefined && Number(t.api) > THEME_API) {
-            customTheme = null
-            return { ok: false, error: "requires api " + t.api + " (have " + THEME_API + ")" }
+function hexRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+}
+function pickHex(obj, key, fallback) {
+    var v = obj && typeof obj[key] === "string" ? obj[key].trim() : ""
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : fallback
+}
+function applyPalette(c) {
+    BG = pickHex(c, "background", DEFAULTS.background)
+    GRID = pickHex(c, "grid", DEFAULTS.grid)
+    UNLIT = pickHex(c, "unlit", DEFAULTS.unlit)
+    WHITE = pickHex(c, "text", DEFAULTS.text)
+    GREY = pickHex(c, "muted", DEFAULTS.muted)
+    BLUE = pickHex(c, "accent", DEFAULTS.accent)
+    GREEN = pickHex(c, "ok", DEFAULTS.ok)
+    YELLOW = pickHex(c, "warn", DEFAULTS.warn)
+    AMBER = pickHex(c, "alarm", DEFAULTS.alarm)
+    LOW = pickHex(c, "low", DEFAULTS.low)
+    CORAL = pickHex(c, "warm", DEFAULTS.warm)
+    WARM = pickHex(c, "moon", c && typeof c.warm === "string" ? CORAL : DEFAULTS.moon)
+    WARN_RGB = hexRgb(YELLOW)
+    APP_TINTS = {}
+    if (c && c.apps && typeof c.apps === "object") {
+        for (var k in c.apps) {
+            var v = typeof c.apps[k] === "string" ? c.apps[k].trim() : ""
+            if (/^#[0-9a-fA-F]{6}$/.test(v)) APP_TINTS[String(k).toLowerCase()] = v.toLowerCase()
         }
-        customTheme = t
-        return { ok: true, theme: t }
-    } catch (e) {
-        customTheme = null
-        return { ok: false, error: String(e) }
+    }
+    if (typeof INK !== "undefined") {
+        INK.Y = YELLOW; INK.W = WHITE; INK.G = GREY; INK.B = BLUE; INK.M = WARM; INK.A = AMBER
+    }
+    if (typeof TINTS !== "undefined") {
+        TINTS.w = WHITE; TINTS.k = BG; TINTS.b = BLUE; TINTS.r = LOW; TINTS.g = GREEN
     }
 }
-function callTheme(name, args) {
-    if (!customTheme || typeof customTheme[name] !== "function") return false
-    var ctx = args[0]
-    try {
-        if (ctx && ctx.save) ctx.save()
-        customTheme[name].apply(customTheme, args)
-        if (ctx && ctx.restore) ctx.restore()
-        return true
-    } catch (e) {
-        try { if (ctx && ctx.restore) ctx.restore() } catch (ignored) {}
-        if (themeErrorFn) try { themeErrorFn(name + ": " + e) } catch (ignored2) {}
-        return false
-    }
+function appTint(app, fallback) {
+    var a = String(app || "").toLowerCase()
+    for (var k in APP_TINTS) if (a.indexOf(k) >= 0) return APP_TINTS[k]
+    return fallback || WHITE
 }
-
-// Shared Canvas 2D and text helpers exposed to themes (strictly ES5 / QtQuick 2.6 Canvas compatible)
-function roundRect(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2)
-    ctx.beginPath()
-    ctx.moveTo(x + r, y)
-    ctx.lineTo(x + w - r, y)
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r)
-    ctx.lineTo(x + w, y + h - r)
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
-    ctx.lineTo(x + r, y + h)
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r)
-    ctx.lineTo(x, y + r)
-    ctx.quadraticCurveTo(x, y, x + r, y)
-    ctx.closePath()
+function clearTheme() { applyPalette(null); richTheme = null }
+function loadThemeJson(source) {
+    if (!source) { clearTheme(); return { ok: true, builtin: true } }
+    if (source.length > THEME_MAX_BYTES) { clearTheme(); return { ok: false, error: "file too large" } }
+    var data
+    try { data = JSON.parse(source) } catch (e) { clearTheme(); return { ok: false, error: "invalid json" } }
+    if (!data || typeof data !== "object" || Array.isArray(data)) { clearTheme(); return { ok: false, error: "invalid theme object" } }
+    if (data.version !== undefined && Number(data.version) > 1) { clearTheme(); return { ok: false, error: "unsupported version " + data.version } }
+    applyPalette(data.colors && typeof data.colors === "object" ? data.colors : null)
+    richTheme = typeof TR !== "undefined" ? TR.parseConfig(data, {
+        bg: BG, grid: GRID, unlit: UNLIT, text: WHITE, muted: GREY, accent: BLUE,
+        ok: GREEN, warn: YELLOW, alarm: AMBER, low: LOW, warm: CORAL, moon: WARM
+    }) : null
+    return { ok: true, theme: data, rich: !!richTheme }
 }
 function ellipsis(ctx, text, maxW) {
     var s = String(text || "")
@@ -69,8 +84,7 @@ function wrapText(ctx, text, maxW, maxLines) {
     if (!raw) return []
     var words = raw.split(" "), out = [], line = ""
     for (var i = 0; i < words.length; i++) {
-        var w = words[i]
-        var test = line ? line + " " + w : w
+        var w = words[i], test = line ? line + " " + w : w
         if (ctx.measureText(test).width <= maxW) { line = test; continue }
         if (line) {
             out.push(line)
@@ -81,8 +95,7 @@ function wrapText(ctx, text, maxW, maxLines) {
         while (w.length > 0) {
             var n = 1
             while (n < w.length && ctx.measureText(w.slice(0, n + 1)).width <= maxW) n++
-            var chunk = w.slice(0, n)
-            w = w.slice(n)
+            var chunk = w.slice(0, n); w = w.slice(n)
             if (w.length > 0) {
                 out.push(chunk)
                 if (maxLines && out.length >= maxLines) { out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1] + w, maxW); return out }
@@ -90,16 +103,8 @@ function wrapText(ctx, text, maxW, maxLines) {
         }
     }
     if (line) out.push(line)
-    if (maxLines && out.length > maxLines) {
-        out = out.slice(0, maxLines)
-        out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1], maxW)
-    }
+    if (maxLines && out.length > maxLines) { out = out.slice(0, maxLines); out[maxLines - 1] = ellipsis(ctx, out[maxLines - 1], maxW) }
     return out
-}
-function appKey(app) {
-    var a = String(app || "").toLowerCase()
-    for (var k in SIGNS) if (a.indexOf(k) >= 0) return k
-    return ""
 }
 function drawSign(ctx, app, x, y, scale, tint) {
     var rows = sign(app || "")
@@ -108,7 +113,7 @@ function drawSign(ctx, app, x, y, scale, tint) {
         for (var k = 0; k < rows[j].length; k++) {
             var ch = rows[j].charAt(k)
             if (ch === ".") continue
-            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : tint
             ctx.fillRect(x + k * scale, y + j * scale, scale, scale)
         }
     return true
@@ -121,44 +126,20 @@ function cleanWho(kind, name, app) {
     if (app && !group && (kind !== "message" ? true : !sign(app) && who.toLowerCase().indexOf(String(app).toLowerCase()) < 0)) group = String(app)
     return { group: group, who: who }
 }
-function cleanBand(artist) {
-    return String(artist || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim()
-}
+function cleanBand(artist) { return String(artist || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim() }
 function cleanSong(song, artist) {
     var s = String(song || "").trim(), b = cleanBand(artist)
     var t = s.replace(/\([^)]*(official|lyric|video|audio|visuali|\bhd\b|\bhq\b|\b4k\b)[^)]*\)/ig, "").replace(/\s+/g, " ").trim()
     if (b && t.toLowerCase().indexOf(b.toLowerCase() + " - ") === 0) t = t.slice(b.length + 3)
     return t || s
 }
-function wrapMessages(ctx, list, maxW, perPage, maxPages) {
-    var most = perPage * (maxPages || 3), rows = [], sum = 0, i
-    for (i = list.length - 1; i >= 0 && sum < most; i--) {
-        var l = wrapText(ctx, list[i], maxW, most)
-        if (!l.length) continue
-        rows.unshift(l)
-        sum += l.length
-    }
-    var out = []
-    for (i = 0; i < rows.length; i++) {
-        for (var j = 0; j < rows[i].length; j++) out.push({ text: rows[i][j], first: j === 0 })
-    }
-    if (out.length > most) out = out.slice(out.length - most)
-    return { lines: out, pages: Math.max(1, Math.ceil(out.length / perPage)) }
-}
-function helpers() {
+function renderHelpers() {
     return {
-        api: THEME_API,
-        WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER,
-        tr: tr, day: day, two: two, plain: plain, twoLines: twoLines, hour: hour, clock: clock, glow: glow, twelve: twelve,
-        latin: latin, readable: readable, bandName: bandName, songName: songName, cleanBand: cleanBand, cleanSong: cleanSong, cleanWho: cleanWho,
-        board: board, word: word, fine: fine, fineOn: fineOn, dot: dot, dots: dots, dotsMid: dotsMid, picture: picture,
-        BIG: BIG, SMALL: SMALL, BOLT: BOLT, SIGNS: SIGNS, sign: sign, appKey: appKey, drawSign: drawSign,
-        EMOJI: EMOJI, TINTS: TINTS, emoji: emoji, said: said, sky: sky, ago: ago,
-        roundRect: roundRect, ellipsis: ellipsis, wrapText: wrapText, wrapMessages: wrapMessages
+        tr: tr, day: day, two: two, hour: hour, clock: clock, latin: latin, sky: sky,
+        sign: sign, drawSign: drawSign, appTint: appTint, ellipsis: ellipsis, wrapText: wrapText,
+        cleanBand: cleanBand, cleanSong: cleanSong
     }
 }
-
-var WHITE = "#ffffff", GREY = "#a8a8a8", LOW = "#ff5040", WARM = "#ffd8a0", BLUE = "#5ab9ff", CORAL = "#ff7a5c", YELLOW = "#f5c000", GREEN = "#18c418"
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 // The page's own words in other languages, and the days from Sunday on. A new language: one more block
@@ -265,9 +246,10 @@ var BOLT = [
 function dot(ctx, c, r) { ctx.fillRect(4 + c * 4, 1 + r * 4, 3, 3) }
 
 function board(ctx) {
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 0, 128, 160)
-    ctx.fillStyle = "#1b1b1b"
+    if (GRID === BG) return
+    ctx.fillStyle = GRID
     for (var r = 1; r < 39; r++)
         for (var c = 0; c < 30; c++)
             dot(ctx, c, r)
@@ -416,7 +398,6 @@ var CELL = ["##################..","##################..","##..............##.."
             "##..............####","##..............####","##..............##..","##################..","##################.."]
 
 // ---------- alarm ----------
-var AMBER = "#ff9a3c"
 var ALARM = [".##.......##.","###..###..###","##.##...##.##","..#...#...#..",".#....#....#.",".#....#....#.",".#....###..#.",".#.........#.","..#.......#..","...##...##...","..#..###..#.."]
 var RINGS = ["..#...............#..",".#.................#.","#...................#","#...................#","#...................#",".#.................#.","..#...............#.."]
 // In big dots, or in small ones where the word is too long for that
@@ -427,7 +408,7 @@ function heading(ctx, s, r) {
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
 function alarm(ctx, h, m, below, rings) {
-    if (callTheme("alarm", [ctx, helpers(), h, m, below, rings])) return
+    if (richTheme) { TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings); return }
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -547,7 +528,7 @@ function fine(ctx, w, left, y) {
 // not touch it
 var EDGE = 1
 function fineOn(ctx, w, left, y, color) {
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     if (EDGE) for (var c = 0; c < w.cells.length; c++) ctx.fillRect((left + w.cells[c][0]) * 2 - EDGE, y + w.cells[c][1] * 2 - EDGE, 2 + 2 * EDGE, 2 + 2 * EDGE)
     ctx.fillStyle = color
     fine(ctx, w, left, y)
@@ -557,7 +538,6 @@ function fineOn(ctx, w, left, y, color) {
 // In a line on top, 14 px high: the mobile network on the left, Wi-Fi on the right. The number of
 // a cell says from how much signal on it is lit, the rest stays dark. Cells are 2 px, as in the small
 // letters; only Wi-Fi is in single pixels, its arcs run together in bigger ones.
-var UNLIT = "#3a3a3a"
 var KINDS = { "LTE": ["1...111.111","1....1..1..","1....1..11.","1....1..1..","111..1..111"], "5G": ["111.111","1...1..","111.1.1","..1.1.1","111.111"],
               "3G": ["111.111","..1.1..",".11.1.1","..1.1.1","111.111"], "2G": ["111.111","..1.1..","111.1.1","1...1.1","111.111"] }
 var FAN = ["......33333333......","...33333333333333...",".333333333333333333.","33333..........33333","333..............333",
@@ -565,14 +545,14 @@ var FAN = ["......33333333......","...33333333333333...",".333333333333333333.",
            ".........11.........","........1111........","........1111........",".........11........."]
 var PLANE = ["....1....","....1....","..11111..","111111111","....1....","....1....","...111..."]
 function cells(ctx, rows, left, y, size, much) {
-    for (var edge = 1; edge >= 0; edge--)               // the black around all of it first
+    for (var edge = 1; edge >= 0; edge--)               // the background around all of it first
         for (var j = 0; j < rows.length; j++)
             for (var k = 0, n; k < rows[j].length; k += n) {
                 var from = rows[j].charAt(k)
                 n = 1
                 while (rows[j].charAt(k + n) === from) n++          // the same beside it: in one piece
                 if (from === ".") continue
-                ctx.fillStyle = edge ? "#000000" : Number(from) <= much ? WHITE : UNLIT
+                ctx.fillStyle = edge ? BG : Number(from) <= much ? WHITE : UNLIT
                 ctx.fillRect(left + k * size - edge, y + j * size - edge, n * size + 2 * edge, size + 2 * edge)
             }
 }
@@ -580,7 +560,7 @@ function cells(ctx, rows, left, y, size, much) {
 function bars(ctx, left, bottom, much) {
     for (var edge = 1; edge >= 0; edge--)
         for (var i = 0; i < 5; i++) {
-            ctx.fillStyle = edge ? "#000000" : i < much ? WHITE : UNLIT
+            ctx.fillStyle = edge ? BG : i < much ? WHITE : UNLIT
             ctx.fillRect(left + i * 5 - edge, bottom - 2 - i * 3 - edge, 3 + 2 * edge, 2 + i * 3 + 2 * edge)
         }
 }
@@ -596,7 +576,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n) {
-    if (callTheme("face", [ctx, helpers(), time, level, colon, n])) return
+    if (richTheme) { TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n); return }
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -605,7 +585,7 @@ function face(ctx, time, level, colon, n) {
 }
 
 function charge(ctx, time, level, t) {
-    if (callTheme("charge", [ctx, helpers(), time, level, t])) return
+    if (richTheme) { TR.charge(ctx, richTheme, renderHelpers(), time, level, t); return }
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -616,15 +596,15 @@ function charge(ctx, time, level, t) {
     var head = (t % 1.8) / 1.8 * (on + 8) - 4
     for (var r = 0; r < rows; r++) {
         var up = rows - 1 - r
-        ctx.fillStyle = up < on ? (full ? YELLOW : glow([245, 192, 0], 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
-                      : up === on && t % 1.2 < 0.6 ? YELLOW : "#3a3a3a"
+        ctx.fillStyle = up < on ? (full ? YELLOW : glow(WARN_RGB, 0.85 * Math.exp(-(up - head) * (up - head) / 5)))
+                      : up === on && t % 1.2 < 0.6 ? YELLOW : UNLIT
         for (var c = 0; c < BOLT[r].length; c++)
             if (BOLT[r].charAt(c) === "#") dot(ctx, c + 1, r + 2)
     }
 }
 
 function battery(ctx, time, level) {
-    if (callTheme("battery", [ctx, helpers(), time, level])) return
+    if (richTheme) { TR.battery(ctx, richTheme, renderHelpers(), time, level); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -636,7 +616,7 @@ function battery(ctx, time, level) {
 }
 
 function callBig(ctx, time, line, letters, blink) {
-    if (callTheme("callBig", [ctx, helpers(), time, line, blink])) return
+    if (richTheme) { TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -651,7 +631,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
-    if (callTheme("music", [ctx, helpers(), time, lines, from, skip, loud, most, mode, playing])) return
+    if (richTheme) { TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -659,7 +639,7 @@ function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
         picture(ctx, SPEAKER, 2, 8, WHITE)
         for (i = 0; i < 22; i++) {
             var lit = loud ? Math.max(1, Math.round(loud / most * 22)) : 0
-            ctx.fillStyle = i < lit ? YELLOW : "#3a3a3a"
+            ctx.fillStyle = i < lit ? YELLOW : UNLIT
             for (r = 9; r < 12; r++) dot(ctx, 6 + i, r)
         }
     } else if (mode === "pause") {
@@ -671,7 +651,7 @@ function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
         picture(ctx, back, 6, 8, skip < 0 ? YELLOW : GREY)
         picture(ctx, fwd, 18, 8, skip > 0 ? YELLOW : GREY)
     }
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 56, 128, 104)
     var show = lines.song.slice(from, from + lines.room), n = show.length + lines.band.length
     var y = 66 + Math.floor((90 - (n * 18 + (lines.band.length ? 4 : 0) - 8)) / 2)
@@ -750,14 +730,14 @@ var MINUS = ["....","....","....","....","....","####","####"], DEGREE = [".##."
 // Before the name of a town that was found by the phone's location
 var PIN = [".###.","#####","##.##","#####",".###.",".###.","..#.."]
 function weather(ctx, w, step) {
-    if (callTheme("weather", [ctx, helpers(), w, step])) return
+    if (richTheme) { TR.weather(ctx, richTheme, renderHelpers(), w, step); return }
     board(ctx)
     skyPicture(ctx, w.code, w.day, step)
     var v = String(Math.abs(w.now)), wd = wide(BIG, v) + 5 + (w.now < 0 ? 5 : 0), x = Math.floor((30 - wd) / 2) + (w.now < 0 ? 0 : 1)
     if (w.now < 0) { picture(ctx, MINUS, x, 18, WHITE); x += 5 }
     dots(ctx, BIG, v, x, 18, WHITE)
     picture(ctx, DEGREE, x + wide(BIG, v) + 1, 18, WHITE)
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 122, 128, 38)
     var name = latin(w.city), pin = w.here ? 7 : 0, lines = word(name).width <= 64 - pin ? [name] : wrap(name, 62 - pin)
     var city = word(lines[Math.floor(step / 8) % lines.length] || "")       // one too long: its lines in turn
@@ -775,12 +755,12 @@ function weather(ctx, w, step) {
 
 // ---------- how long the lights being tried out stay on ----------
 function countdown(ctx, left) {
-    if (callTheme("countdown", [ctx, helpers(), left])) return
+    if (richTheme) { TR.countdown(ctx, richTheme, renderHelpers(), left); return }
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
     for (var i = 0; i < Math.min(left, 10); i++) for (var r = 25; r < 27; r++) { dot(ctx, 1 + i * 3, r); dot(ctx, 2 + i * 3, r) }
-    ctx.fillStyle = "#000000"
+    ctx.fillStyle = BG
     ctx.fillRect(0, 122, 128, 38)
     var w = word("LIGHTS")
     ctx.fillStyle = BLUE
@@ -823,23 +803,23 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app) {
-    if (callTheme("news", [ctx, helpers(), kind, time, lines, from, many, tint, blink, app])) return
+    if (richTheme) { TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app); return }
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
     var show = lines.group.concat(lines.who.slice(from, from + lines.room)), gap = lines.group.length ? 2 : 0
     // The sign is in the middle with one line below it, and two rows of dots higher with each more
     var top = 8 + 2 * Math.max(0, 4 - show.length)
-    var rows = kind === "message" ? sign(app || "") : null
+    var rows = kind === "message" ? sign(app || "") : null, col = appTint(app, tint)
     if (rows) {
         for (var j = 0; j < rows.length; j++)
             for (var k = 0; k < rows[j].length; k++) {
                 var ch = rows[j].charAt(k)
                 if (ch === ".") continue
-                ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+                ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : col
                 ctx.fillRect(6 + x * 4 + k * 2, top * 4 - 4 + j * 2, 2, 2)
             }
-    } else if (kind === "message") picture(ctx, BUBBLE, x, top, tint)
+    } else if (kind === "message") picture(ctx, BUBBLE, x, top, col)
     else {
         picture(ctx, HANDSET, x, top, kind === "call" ? GREEN : LOW)
         if (kind === "missed") picture(ctx, CROSS, x, top, WHITE)
@@ -1001,18 +981,18 @@ function ago(when, now) {
     return m < 1 ? tr("NOW") : tr(m < 60 ? "# MIN AGO" : m < 1440 ? "# H AGO" : "# D AGO").replace("#", m < 60 ? m : Math.floor(m / (m < 1440 ? 60 : 1440)))
 }
 function textPage(ctx, time, l, part, age, tint, app) {
-    if (callTheme("textPage", [ctx, helpers(), time, l, part, age, tint, app])) return
+    if (richTheme) { TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app); return }
     board(ctx)
-    var rows = sign(app || ""), size = rows ? 1 : 2
+    var rows = sign(app || ""), size = rows ? 1 : 2, col = appTint(app, tint)
     if (!rows) rows = BUBBLE
     for (var j = 0; j < rows.length; j++)
         for (var k = 0; k < rows[j].length; k++) {
             var ch = rows[j].charAt(k)
             if (ch === "." || ch === " ") continue
-            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? "#000000" : tint
+            ctx.fillStyle = ch === "w" ? WHITE : ch === "k" ? BG : col
             ctx.fillRect(3 + k * size, 5 + j * size, size, size)
         }
-    fineOn(ctx, word(l.head || clock(time)), 17, 14, l.head ? BLUE : "#a8a8a8")
+    fineOn(ctx, word(l.head || clock(time)), 17, 14, l.head ? BLUE : GREY)
     if (l.who) fineOn(ctx, word(l.who), 1, 39, BLUE)
     if (l.big) {
         bigText(ctx, l.big, !l.who)
@@ -1025,8 +1005,8 @@ function textPage(ctx, time, l, part, age, tint, app) {
         fineOn(ctx, word(l.lines[part * l.room + i]), l.first ? 5 : 1, top, WHITE)
     }
     var old = word(age)                                                              // in the middle, or beside 1/2
-    fineOn(ctx, old, l.parts > 1 ? 1 : Math.floor((64 - old.width) / 2), 148, "#a8a8a8")
-    if (l.parts > 1) { var n = word((part + 1) + "/" + l.parts); fineOn(ctx, n, 63 - n.width, 148, "#a8a8a8") }
+    fineOn(ctx, old, l.parts > 1 ? 1 : Math.floor((64 - old.width) / 2), 148, GREY)
+    if (l.parts > 1) { var n = word((part + 1) + "/" + l.parts); fineOn(ctx, n, 63 - n.width, 148, GREY) }
 }
 
 function clearLines(kind, name, app) {
@@ -1041,7 +1021,7 @@ function clearLines(kind, name, app) {
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
 function clear(ctx, lines, done, rest) {
-    if (callTheme("clear", [ctx, helpers(), lines, done, rest])) return
+    if (richTheme) { TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest); return }
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)
@@ -1061,7 +1041,7 @@ function clear(ctx, lines, done, rest) {
     if (rest !== undefined) {
         var lit = Math.ceil(rest * 30)
         for (var d = 0; d < 30; d++) {
-            ctx.fillStyle = d < lit ? "#a8a8a8" : "#1b1b1b"
+            ctx.fillStyle = d < lit ? GREY : GRID
             ctx.fillRect(4 + d * 4, 153, 3, 3)
         }
     }

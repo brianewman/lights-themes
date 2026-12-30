@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "phosphor-green",
+  "name": "Phosphor Green",
+  "author": "Brian Newman",
+  "description": "Monochrome P1 green CRT phosphor palette for Dots.",
+  "colors": {
+    "background": "#030a05",
+    "grid": "#0b2212",
+    "unlit": "#184a26",
+    "text": "#c8ffd4",
+    "muted": "#39a85a",
+    "accent": "#39ff6a",
+    "ok": "#39ff6a",
+    "warn": "#ffb833",
+    "alarm": "#ffb833",
+    "low": "#ff5048",
+    "warm": "#88ffaa",
+    "moon": "#c8ffd4",
+    "apps": {
+      "whatsapp": "#39ff6a",
+      "telegram": "#52e5a8",
+      "signal": "#39ff6a",
+      "viber": "#78e08f",
+      "mail": "#ffb833"
+    }
+  }
+}

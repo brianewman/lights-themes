@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "colodore-blue",
+  "name": "Colodore Blue",
+  "author": "Brian Newman",
+  "description": "Authentic Commodore 64 VIC-II Colodore blue palette on Dots.",
+  "colors": {
+    "background": "#2e2c9b",
+    "grid": "#3c3aad",
+    "unlit": "#4a4a4a",
+    "text": "#ffffff",
+    "muted": "#b2b2b2",
+    "accent": "#706deb",
+    "ok": "#a9ff9f",
+    "warn": "#edf171",
+    "alarm": "#c46c71",
+    "low": "#c46c71",
+    "warm": "#75cec8",
+    "moon": "#edf171",
+    "apps": {
+      "whatsapp": "#56ac4d",
+      "telegram": "#75cec8",
+      "signal": "#706deb",
+      "viber": "#8e3c97",
+      "mail": "#edf171"
+    }
+  }
+}

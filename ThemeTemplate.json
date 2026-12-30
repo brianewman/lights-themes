@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "starter",
+  "name": "Starter JSON Theme",
+  "author": "Your Name",
+  "description": "Minimal data-only JSON theme template. Remove frame/typography/elements for a Phase 1 colors-only Dots palette.",
+  "colors": {
+    "background": "#080c12",
+    "surface": "#121a24",
+    "border": "#2a4458",
+    "grid": "#0f1722",
+    "unlit": "#223244",
+    "text": "#f0f6fa",
+    "muted": "#7b8fa0",
+    "accent": "#58d5f5",
+    "ok": "#3cd070",
+    "warn": "#ffaa33",
+    "alarm": "#ffaa33",
+    "low": "#ff5048",
+    "warm": "#ff8866",
+    "moon": "#ffe4b5"
+  },
+  "frame": {
+    "style": "plain",
+    "header": "minimal",
+    "cardRadius": 8,
+    "scanlines": 0
+  },
+  "typography": {
+    "clock": "sans",
+    "text": "sans",
+    "uppercase": false
+  },
+  "elements": {
+    "icons": "vector",
+    "bar": "pill",
+    "charge": "ring"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "gameboy-olive",
+  "name": "Game Boy Olive",
+  "author": "Brian Newman",
+  "description": "Classic 4-shade DMG-01 olive-green dot-matrix LCD palette.",
+  "colors": {
+    "background": "#0f380f",
+    "grid": "#1a4a1a",
+    "unlit": "#306230",
+    "text": "#9bbc0f",
+    "muted": "#8bac0f",
+    "accent": "#9bbc0f",
+    "ok": "#9bbc0f",
+    "warn": "#9bbc0f",
+    "alarm": "#8bac0f",
+    "low": "#9bbc0f",
+    "warm": "#8bac0f",
+    "moon": "#9bbc0f",
+    "apps": {
+      "whatsapp": "#9bbc0f",
+      "telegram": "#8bac0f",
+      "signal": "#9bbc0f",
+      "viber": "#8bac0f",
+      "mail": "#9bbc0f"
+    }
+  }
+}

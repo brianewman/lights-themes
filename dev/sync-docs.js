@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Syncs qml/Draw.js and themes/*.js + ThemeTemplate.js into docs/draw.js and docs/presets.js
-// so docs/index.html works identically both on GitHub Pages and when opened directly via file://.
+// Syncs qml/Draw.js + qml/ThemeRender.js and themes/*.json + ThemeTemplate.json
+// into docs/draw.js and docs/presets.js so docs/index.html works on GitHub Pages and file://.
 const fs = require("fs");
 const path = require("path");
 
@@ -8,56 +8,56 @@ const root = path.join(__dirname, "..");
 const docsDir = path.join(root, "docs");
 fs.mkdirSync(docsDir, { recursive: true });
 
-// 1. Build browser-ready docs/draw.js from qml/Draw.js
-const rawDraw = fs.readFileSync(path.join(root, "qml/Draw.js"), "utf8").replace(/^\.pragma library\s*/, "");
+// 1. Build browser-ready docs/draw.js combining ThemeRender.js + Draw.js
+const rawTR = fs.readFileSync(path.join(root, "qml/ThemeRender.js"), "utf8").replace(/^\.pragma library\s*/, "");
+const rawDraw = fs.readFileSync(path.join(root, "qml/Draw.js"), "utf8")
+  .replace(/^\.pragma library\s*/, "")
+  .replace(/^\.import "ThemeRender\.js" as TR\s*/m, "");
+
 const browserDraw =
-`// Auto-generated from qml/Draw.js by dev/sync-docs.js — do not edit directly.
+`// Auto-generated from qml/ThemeRender.js + qml/Draw.js by dev/sync-docs.js — do not edit directly.
 (function(global) {
   var Qt = {
     rgba: function(r, g, b, a) {
       return "rgba(" + Math.round(r * 255) + "," + Math.round(g * 255) + "," + Math.round(b * 255) + "," + a + ")";
     }
   };
+  var TR = (function() {
+${rawTR}
+    return {
+      parseConfig: parseConfig,
+      face: face, charge: charge, battery: battery, callBig: callBig,
+      news: news, textPage: textPage, clear: clear, music: music,
+      weather: weather, alarm: alarm, countdown: countdown
+    };
+  })();
 ${rawDraw}
   global.LightsDraw = {
-    THEME_API: THEME_API,
-    WHITE: WHITE, GREY: GREY, LOW: LOW, WARM: WARM, BLUE: BLUE, CORAL: CORAL, YELLOW: YELLOW, GREEN: GREEN, AMBER: AMBER,
     setLanguage: setLanguage,
     setTwelve: setTwelve,
-    setThemeErrorHandler: setThemeErrorHandler,
-    clearCustomTheme: clearCustomTheme,
-    loadCustomTheme: loadCustomTheme,
-    helpers: helpers,
-    tr: tr,
-    latin: latin,
-    word: word,
-    face: face,
-    charge: charge,
-    battery: battery,
-    callBig: callBig,
-    news: news,
-    newsLines: newsLines,
-    textLines: textLines,
-    textPage: textPage,
-    clearLines: clearLines,
-    clear: clear,
-    musicLines: musicLines,
-    music: music,
-    weather: weather,
-    alarm: alarm,
-    countdown: countdown
+    clearTheme: clearTheme,
+    loadThemeJson: loadThemeJson,
+    tr: tr, latin: latin, word: word,
+    face: face, charge: charge, battery: battery, callBig: callBig,
+    news: news, newsLines: newsLines,
+    textLines: textLines, textPage: textPage,
+    clearLines: clearLines, clear: clear,
+    musicLines: musicLines, music: music,
+    weather: weather, alarm: alarm, countdown: countdown,
+    get LOW() { return LOW; }
   };
 })(window);
 `;
 fs.writeFileSync(path.join(docsDir, "draw.js"), browserDraw, "utf8");
 
-// 2. Bundle presets into docs/presets.js
+// 2. Bundle JSON presets into docs/presets.js
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "themes/manifest.json"), "utf8"));
 const presets = {};
 for (const t of manifest.themes) {
   presets[t.id] = {
     id: t.id,
     name: t.name,
+    phase: t.phase || 1,
     description: t.description,
     source: fs.readFileSync(path.join(root, "themes", t.file), "utf8")
   };
@@ -65,8 +65,9 @@ for (const t of manifest.themes) {
 presets.starter = {
   id: "starter",
   name: "Starter Template",
-  description: "Minimal annotated starter theme (ThemeTemplate.js).",
-  source: fs.readFileSync(path.join(root, "ThemeTemplate.js"), "utf8")
+  phase: 2,
+  description: "Minimal JSON theme template (ThemeTemplate.json).",
+  source: fs.readFileSync(path.join(root, "ThemeTemplate.json"), "utf8")
 };
 fs.writeFileSync(
   path.join(docsDir, "presets.js"),

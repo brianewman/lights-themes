@@ -1,28 +1,38 @@
 # Lights Themes for Callback 8020
 
-Standalone Sailfish OS theme picker app, theme pack, and browser theme previewer for **[Callback Lights](https://github.com/hozemigel/callback-lights)** (using the External Theme Hook API v1).
+Standalone Sailfish OS theme picker app, **data-only JSON** theme pack, and browser theme previewer for **[Callback Lights](https://github.com/hozemigel/callback-lights)**.
 
-Add, modify, preview, and switch front-screen themes on your own release schedule — completely outside of the Lights update cycle.
+Themes are **100% pure JSON data** (zero executable code), safe to share and drop into `android_storage`, and update completely outside of the Lights release cycle.
 
 ## Included Themes
 
-- **Dots** (built-in Lights default)
-- **Clean** (`themes/clean.js`) — crisp modern sans-serif typography, smooth vector icons, subtle dark pills
-- **Terminal** (`themes/terminal.js`) — retro green-phosphor CRT HUD with scanlines and block bars
-- **Digital** (`themes/digital.js`) — classic seven-segment VFD / Casio digital watch aesthetic
-- **C64** (`themes/c64.js`) — Commodore 64 BASIC V2 with authentic 16-color Colodore VIC-II palette and PETSCII bitmap font
+### Phase 1 — Color-Palette Themes (Dots)
+Work on both **Phase 1** (colors-only PR) and **Phase 2** Lights:
+- **Dots** (built-in default)
+- **Phosphor Green** (`themes/phosphor-green.json`) — P1 green CRT phosphor palette
+- **Amber CRT** (`themes/amber-crt.json`) — warm P3 amber monochrome terminal palette
+- **Night Red** (`themes/night-red.json`) — low-glare darkroom red palette
+- **Game Boy Olive** (`themes/gameboy-olive.json`) — authentic 4-shade DMG-01 olive LCD palette
+- **Colodore Blue** (`themes/colodore-blue.json`) — Commodore 64 VIC-II blue palette on Dots
+- **Stealth Mono** (`themes/stealth-mono.json`) — grid-less pure black with ice-white dots
+
+### Phase 2 — Rich Declarative JSON Themes
+Add custom `frame`, `typography`, and `elements` (and gracefully apply their `colors` if running Phase 1 Lights):
+- **Clean** (`themes/clean.json`) — crisp sans-serif, smooth vector icons, rounded pills, radial charging ring
+- **Terminal** (`themes/terminal.json`) — green-phosphor CRT HUD with corner ticks, scanlines, ASCII status, and block bars
+- **Digital** (`themes/digital.json`) — beveled 7-segment VFD / Casio digital watch with ghost segments
+- **C64** (`themes/c64.json`) — Commodore 64 BASIC V2 with 16-color Colodore palette, full 6×7 PETSCII JSON bitmap font, pixel weather icons, and blinking `READY.` cursor
+- **LCARS** (`themes/lcars.json`) — Star Trek LCARS interface with rounded top/bottom elbows, segmented color rail, and pill bars
 
 ## Installation (Callback 8020)
 
-1. Install a version of **Lights** (`lights-helper.rpm`) that includes the **External Theme Hook (API v1)**, and turn on **Front screen** in Lights.
-2. Build or download `lights-themes.rpm` and open it on the phone to install.
-3. Open **Lights Themes** from the app launcher to preview all 13 screens live and apply any theme in one tap (or with the keypad: Up/Down selects theme, Left/Right cycles screens, OK applies).
+1. Install a **Lights** helper RPM with the JSON theme hook (`Phase 1` for color palettes, or `Phase 2` for full rich themes) and turn on **Front screen** in Lights.
+2. Install `out/lights-themes.rpm` on the phone.
+3. Open **Lights Themes** to preview all 13 screens live and apply any theme.
 
-## Adding Your Own (or AI-Created) Themes
+## Adding Custom or AI-Created `.json` Themes
 
-Every theme is a single ES5 Canvas 2D JavaScript file (`128 × 160` px). See **[THEME_GUIDE.md](THEME_GUIDE.md)** and **[ThemeTemplate.js](ThemeTemplate.js)** for the full specification and AI prompting tips.
-
-Drop custom `.js` themes into either folder on the phone:
+See **[THEME_GUIDE.md](THEME_GUIDE.md)** and **[ThemeTemplate.json](ThemeTemplate.json)**. Drop any `.json` theme into:
 - `/home/defaultuser/.local/share/callback-lights/themes/`
 - `/home/defaultuser/android_storage/LightsThemes/`
 
@@ -30,10 +40,7 @@ Then open **Lights Themes** and pull down to **Reload Themes**.
 
 ## Browser Theme Previewer
 
-Open [`docs/index.html`](docs/index.html) locally (or via GitHub Pages) to:
-- Preview bundled themes or drop/paste any custom `.js` theme across all **13 front-screen views** side-by-side.
-- Toggle 12h/24h time, live animations, music volume-key modes, and English/Czech localization.
-- Automatically check your theme for QtQuick 2.6 ES5 compatibility issues before copying it to the phone.
+Open [`docs/index.html`](docs/index.html) locally or on GitHub Pages to preview all 13 screens live, toggle **Phase 1 (Colors Only)** vs **Phase 2 (Full)** rendering, edit or drop `.json` files, validate against the schema, and copy a ready-to-use AI prompt.
 
 ## Building the RPM
 

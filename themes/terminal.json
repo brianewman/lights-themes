@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "terminal",
+  "name": "Terminal",
+  "author": "Brian Newman",
+  "description": "Green-phosphor CRT HUD with corner ticks, scanlines, monospace prompts, and block bars.",
+  "colors": {
+    "background": "#030905",
+    "surface": "#0a1f10",
+    "border": "#1b4d2a",
+    "grid": "#0d2614",
+    "unlit": "#184625",
+    "text": "#c8ffd4",
+    "muted": "#36a658",
+    "accent": "#39ff6a",
+    "ok": "#39ff6a",
+    "warn": "#ffb833",
+    "alarm": "#ffb833",
+    "low": "#ff4c4c",
+    "warm": "#48e5f0",
+    "moon": "#c8ffd4"
+  },
+  "frame": {
+    "style": "crt",
+    "header": "bar",
+    "cardRadius": 0,
+    "scanlines": 0.28
+  },
+  "typography": {
+    "clock": "mono",
+    "text": "mono",
+    "uppercase": true
+  },
+  "elements": {
+    "icons": "ascii",
+    "bar": "blocks",
+    "charge": "bar",
+    "headerTitle": "SYS READY",
+    "prompt": "> "
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "amber-crt",
+  "name": "Amber CRT",
+  "author": "Brian Newman",
+  "description": "Warm vintage P3 amber monochrome terminal palette for Dots.",
+  "colors": {
+    "background": "#0c0702",
+    "grid": "#241606",
+    "unlit": "#4a2e0c",
+    "text": "#ffe0a0",
+    "muted": "#b87a24",
+    "accent": "#ffb000",
+    "ok": "#ffd050",
+    "warn": "#ff8c00",
+    "alarm": "#ffb000",
+    "low": "#ff4828",
+    "warm": "#ff9933",
+    "moon": "#ffe0a0",
+    "apps": {
+      "whatsapp": "#ffb000",
+      "telegram": "#ffcc55",
+      "signal": "#ff9922",
+      "viber": "#e09030",
+      "mail": "#ffd066"
+    }
+  }
+}

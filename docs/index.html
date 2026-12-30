@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Callback Lights — Front Screen Theme Previewer</title>
+<title>Callback Lights — JSON Theme Previewer &amp; Validator</title>
 <style>
   :root {
     --bg: #0c1014;
@@ -18,201 +18,93 @@
     --err: #ff5a52;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 20px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-  }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 18px; }
   header p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: var(--panel2);
-    border-bottom: 1px solid var(--border);
-  }
-  select, button, label.btn {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 11px;
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-  }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+  select, button, label.btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; }
   button:hover, select:hover, label.btn:hover { border-color: var(--accent); }
   button.primary { background: #16485a; border-color: var(--accent); color: #fff; font-weight: 600; }
   .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
   .chk { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); cursor: pointer; }
   .chk input { accent-color: var(--accent); }
-  main {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 16px 20px 32px;
-  }
+  main { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 16px 20px 32px; }
   main.with-editor { grid-template-columns: minmax(320px, 430px) 1fr; align-items: start; }
   @media (max-width: 980px) { main.with-editor { grid-template-columns: 1fr; } }
-  .status-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    margin-bottom: 14px;
-    font-size: 13px;
-  }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-    font-size: 12px;
-  }
+  .status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); margin-bottom: 14px; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
   .badge.ok { background: rgba(64,216,128,.16); color: var(--ok); }
   .badge.warn { background: rgba(255,184,56,.16); color: var(--warn); }
   .badge.err { background: rgba(255,90,82,.16); color: var(--err); }
-  .warnings {
-    margin: 0 0 14px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: rgba(255,184,56,.10);
-    border: 1px solid rgba(255,184,56,.4);
-    color: #ffd58a;
-    font-size: 12px;
-    display: none;
-  }
+  .warnings { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: rgba(255,184,56,.10); border: 1px solid rgba(255,184,56,.4); color: #ffd58a; font-size: 12px; display: none; }
   .warnings ul { margin: 6px 0 0 18px; padding: 0; }
-  .editor-pane {
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-  }
+  .editor-pane { display: none; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
   main.with-editor .editor-pane { display: flex; }
   .editor-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  textarea#code {
-    width: 100%;
-    min-height: 540px;
-    resize: vertical;
-    background: #090d11;
-    color: #d8e6f3;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px;
-    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    tab-size: 4;
-  }
-  .drop-hint {
-    font-size: 12px;
-    color: var(--muted);
-    text-align: center;
-    padding: 8px;
-    border: 1px dashed var(--border);
-    border-radius: 6px;
-  }
+  textarea#code { width: 100%; min-height: 540px; resize: vertical; background: #090d11; color: #d8e6f3; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+  .drop-hint { font-size: 12px; color: var(--muted); text-align: center; padding: 8px; border: 1px dashed var(--border); border-radius: 6px; }
   body.dragging .drop-hint { border-color: var(--accent); color: var(--accent); background: rgba(88,213,245,.08); }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-    gap: 14px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
   .grid.zoom2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .card-title {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .card-title { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
   .card-title strong { color: var(--text); font-weight: 600; }
-  .bezel {
-    background: #000;
-    padding: 4px;
-    border-radius: 6px;
-    border: 1px solid #2b3540;
-    box-shadow: 0 4px 16px rgba(0,0,0,.5);
-  }
-  canvas.screen {
-    display: block;
-    width: 128px;
-    height: 160px;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    background: #000;
-  }
+  .bezel { background: #000; padding: 4px; border-radius: 6px; border: 1px solid #2b3540; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+  canvas.screen { display: block; width: 128px; height: 160px; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
   .grid.zoom2 canvas.screen { width: 256px; height: 320px; }
-  .cb-tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #1e2833; color: var(--muted); }
-  .cb-tag.custom { background: rgba(88,213,245,.15); color: var(--accent); }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 20px 24px; }
-  footer a { color: var(--accent); text-decoration: none; }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>Callback Lights — Theme Previewer &amp; Validator</h1>
-    <p>Live 128 &times; 160 front-screen emulator for Lights External Theme Hook (API v1) &bull; Drop any <code>.js</code> theme onto this page</p>
+    <h1>Callback Lights — JSON Theme Previewer &amp; Validator</h1>
+    <p>Live 128 &times; 160 front-screen emulator for data-only JSON themes (Phase 1 Colors &amp; Phase 2 Full) &bull; Drop any <code>.json</code> theme onto this page</p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button id="btnEditor" class="primary">Toggle Code Editor</button>
+    <button id="btnEditor" class="primary">Toggle JSON Editor</button>
     <button id="btnPrompt">Copy AI Prompt</button>
-    <button id="btnDownload">Download .js</button>
+    <button id="btnDownload">Download .json</button>
   </div>
 </header>
 
 <div class="toolbar">
   <select id="presetSelect" title="Choose a preset theme">
     <option value="dots">Dots (Built-in)</option>
-    <option value="clean">Clean</option>
-    <option value="terminal">Terminal</option>
-    <option value="digital">Digital</option>
-    <option value="c64" selected>C64 (Colodore)</option>
-    <option value="starter">Starter Template</option>
-    <option value="custom">Custom / Dropped File</option>
+    <optgroup label="Phase 1 — Color Palettes (Dots)">
+      <option value="phosphor-green">Phosphor Green</option>
+      <option value="amber-crt">Amber CRT</option>
+      <option value="night-red">Night Red</option>
+      <option value="gameboy-olive">Game Boy Olive</option>
+      <option value="colodore-blue">Colodore Blue</option>
+      <option value="stealth-mono">Stealth Mono</option>
+    </optgroup>
+    <optgroup label="Phase 2 — Rich JSON Themes">
+      <option value="clean">Clean</option>
+      <option value="terminal">Terminal</option>
+      <option value="digital">Digital</option>
+      <option value="c64">C64 (Colodore)</option>
+      <option value="lcars" selected>LCARS</option>
+    </optgroup>
+    <optgroup label="Custom">
+      <option value="starter">Starter Template</option>
+      <option value="custom">Custom / Dropped File</option>
+    </optgroup>
   </select>
-  <label class="btn">Load .js file <input id="fileInput" type="file" accept=".js" hidden></label>
+  <label class="btn">Load .json <input id="fileInput" type="file" accept=".json" hidden></label>
   <div class="sep"></div>
+  <select id="phaseMode" title="Simulate Phase 1 vs Phase 2 Lights hook">
+    <option value="2" selected>Renderer: Phase 2 (Full)</option>
+    <option value="1">Renderer: Phase 1 (Colors Only)</option>
+  </select>
   <label class="chk"><input id="chkAnim" type="checkbox" checked> Animate</label>
-  <label class="chk"><input id="chk12h" type="checkbox"> 12h clock</label>
-  <label class="chk"><input id="chkZoom" type="checkbox"> 2&times; zoom</label>
+  <label class="chk"><input id="chk12h" type="checkbox"> 12h</label>
+  <label class="chk"><input id="chkZoom" type="checkbox"> 2&times;</label>
   <div class="sep"></div>
   <select id="langSelect" title="Language">
-    <option value="en">English (en)</option>
-    <option value="cs">Czech (cs)</option>
+    <option value="en">EN</option>
+    <option value="cs">CS</option>
   </select>
   <select id="musicMode" title="Music volume-key mode">
     <option value="track">Music: Track</option>
@@ -234,11 +126,11 @@
 <main id="main" class="with-editor">
   <section class="editor-pane">
     <div class="editor-head">
-      <strong>Theme Source (ES5 JavaScript)</strong>
+      <strong>Theme JSON (Zero Code, Max 64 KB)</strong>
       <button id="btnRun" class="primary">Apply (Ctrl+Enter)</button>
     </div>
-    <textarea id="code" spellcheck="false" placeholder="// Paste or drop a Lights API v1 theme .js file here..."></textarea>
-    <div class="drop-hint">Drag &amp; drop any <code>.js</code> theme file anywhere on this page to preview &amp; validate it.</div>
+    <textarea id="code" spellcheck="false" placeholder='{ "version": 1, "name": "My Theme", "colors": { ... } }'></textarea>
+    <div class="drop-hint">Drag &amp; drop any <code>.json</code> theme file anywhere on this page to preview &amp; validate it.</div>
   </section>
 
   <section>
@@ -247,7 +139,7 @@
         <span id="statusBadge" class="badge ok">Ready</span>
         <span id="metaLine" style="margin-left:8px;color:var(--muted)"></span>
       </div>
-      <div id="coverageLine" style="color:var(--muted);font-size:12px"></div>
+      <div id="sizeLine" style="color:var(--muted);font-size:12px"></div>
     </div>
     <div id="warningsBox" class="warnings"></div>
     <div id="grid" class="grid"></div>
@@ -255,8 +147,8 @@
 </main>
 
 <footer>
-  See <code>THEME_GUIDE.md</code> &amp; <code>ThemeTemplate.js</code> for the complete API v1 spec.
-  Drop finished <code>.js</code> themes into <code>~/.local/share/callback-lights/themes/</code> or <code>android_storage/LightsThemes/</code> on your Callback 8020.
+  See <code>THEME_GUIDE.md</code> &amp; <code>ThemeTemplate.json</code> for the full schema.
+  Drop finished <code>.json</code> themes into <code>~/.local/share/callback-lights/themes/</code> or <code>android_storage/LightsThemes/</code> on your Callback 8020.
 </footer>
 
 <script src="draw.js"></script>
@@ -265,156 +157,103 @@
 (function() {
   var D = window.LightsDraw;
   var PRESETS = window.LIGHTS_PRESETS || {};
-
   var SCREENS = [
-    { id: "clock",    label: "Clock",          cb: "face" },
-    { id: "plain",    label: "Plain Clock",    cb: "face" },
-    { id: "message",  label: "Message",        cb: "news" },
-    { id: "text",     label: "Message Text",   cb: "textPage" },
-    { id: "call",     label: "Incoming Call",  cb: "callBig" },
-    { id: "missed",   label: "Missed Call",    cb: "news" },
-    { id: "music",    label: "Music",          cb: "music" },
-    { id: "weather",  label: "Weather",        cb: "weather" },
-    { id: "charge",   label: "Charging",       cb: "charge" },
-    { id: "battery",  label: "Low Battery",    cb: "battery" },
-    { id: "alarm",    label: "Alarm",          cb: "alarm" },
-    { id: "clear",    label: "Clear Prompt",   cb: "clear" },
-    { id: "try",      label: "Trying Lights",  cb: "countdown" }
+    { id: "clock", label: "Clock" },
+    { id: "plain", label: "Plain Clock" },
+    { id: "message", label: "Message" },
+    { id: "text", label: "Message Text" },
+    { id: "call", label: "Incoming Call" },
+    { id: "missed", label: "Missed Call" },
+    { id: "music", label: "Music" },
+    { id: "weather", label: "Weather" },
+    { id: "charge", label: "Charging" },
+    { id: "battery", label: "Low Battery" },
+    { id: "alarm", label: "Alarm" },
+    { id: "clear", label: "Clear Prompt" },
+    { id: "try", label: "Trying Lights" }
   ];
-
-  var ALL_CBS = ["face","charge","battery","callBig","news","textPage","clear","music","weather","alarm","countdown"];
 
   var grid = document.getElementById("grid");
   var codeEl = document.getElementById("code");
   var presetSel = document.getElementById("presetSelect");
   var statusBadge = document.getElementById("statusBadge");
   var metaLine = document.getElementById("metaLine");
-  var coverageLine = document.getElementById("coverageLine");
+  var sizeLine = document.getElementById("sizeLine");
   var warningsBox = document.getElementById("warningsBox");
   var mainEl = document.getElementById("main");
-
   var canvases = {};
-  var cbTags = {};
+
   SCREENS.forEach(function(s) {
     var card = document.createElement("div");
     card.className = "card";
     card.innerHTML =
-      '<div class="card-title"><strong>' + s.label + '</strong><span class="cb-tag" id="tag-' + s.id + '">' + s.cb + '</span></div>' +
+      '<div class="card-title"><strong>' + s.label + '</strong></div>' +
       '<div class="bezel"><canvas class="screen" width="128" height="160" id="cv-' + s.id + '"></canvas></div>';
     grid.appendChild(card);
     canvases[s.id] = document.getElementById("cv-" + s.id);
-    cbTags[s.id] = document.getElementById("tag-" + s.id);
   });
 
-  var currentThemeObj = null;
-  var runtimeErrors = [];
-  var currentFileName = "c64.js";
+  var currentFileName = "lcars.json";
   var startTime = Date.now();
 
-  D.setThemeErrorHandler(function(err) {
-    if (runtimeErrors.indexOf(err) < 0) {
-      runtimeErrors.push(err);
-      updateStatus();
-    }
-  });
-
-  // Heuristic ES5 / QtQuick 2.6 compatibility scanner
-  function checkQtQuickCompat(src) {
+  function validateJson(src) {
     var warns = [];
-    // Strip block & line comments for cleaner scanning
-    var clean = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
-    if (/\bconst\s+[A-Za-z_$]/.test(clean)) warns.push("Uses ES6 `const` — replace with `var` for QtQuick 2.6.");
-    if (/\blet\s+[A-Za-z_$]/.test(clean)) warns.push("Uses ES6 `let` — replace with `var` for QtQuick 2.6.");
-    if (/=>/.test(clean)) warns.push("Uses ES6 arrow function `=>` — replace with `function(...) {}`.");
-    if (/`[^`]*`/.test(clean)) warns.push("Uses template literal backticks — replace with `\"...\" + val`.");
-    if (/\bclass\s+[A-Za-z_$]/.test(clean)) warns.push("Uses ES6 `class` — not supported in QtQuick 2.6.");
-    if (/\.roundRect\s*\(/.test(clean) && !/D\.roundRect\s*\(/.test(clean)) {
-      warns.push("Calls `ctx.roundRect()` — QtQuick 2.6 lacks it; use `D.roundRect(ctx, x, y, w, h, r)`.");
+    var data = JSON.parse(src);
+    if (data.colors && typeof data.colors === "object") {
+      for (var k in data.colors) {
+        if (k === "apps" || k === "rail") continue;
+        if (typeof data.colors[k] !== "string" || !/^#[0-9a-fA-F]{6}$/.test(data.colors[k].trim())) {
+          warns.push("colors." + k + " should be a 6-digit hex string like #58d5f5.");
+        }
+      }
     }
-    if (/\.(includes|startsWith|endsWith|padStart|padEnd)\s*\(/.test(clean)) {
-      warns.push("Uses ES6+ string/array method (`.includes`/`.startsWith`/`.padStart`) — use `.indexOf(...) >= 0` / `.slice(...)` instead.");
-    }
-    if (/^\s*\.pragma\s+library/m.test(src)) {
-      warns.push("Contains `.pragma library` — remove it for API v1 external themes.");
-    }
-    if (/\bmodule\.exports\b|\bexport\s+default\b/.test(clean)) {
-      warns.push("Contains module export boilerplate — assign callbacks directly to `theme.<name> = ...`.");
-    }
-    return warns;
-  }
-
-  var loadState = { ok: true, builtin: true, error: "", warnings: [] };
-
-  function updateStatus() {
-    var hasRuntime = runtimeErrors.length > 0;
-    if (!loadState.ok) {
-      statusBadge.className = "badge err";
-      statusBadge.textContent = "Load Error";
-      metaLine.textContent = loadState.error;
-    } else if (hasRuntime) {
-      statusBadge.className = "badge err";
-      statusBadge.textContent = "Runtime Error";
-      metaLine.textContent = runtimeErrors[0];
-    } else if (loadState.warnings.length > 0) {
-      statusBadge.className = "badge warn";
-      statusBadge.textContent = "Loaded (" + loadState.warnings.length + " ES5 warning" + (loadState.warnings.length > 1 ? "s" : "") + ")";
-      metaLine.textContent = formatMeta(currentThemeObj);
-    } else {
-      statusBadge.className = "badge ok";
-      statusBadge.textContent = loadState.builtin ? "Built-in Dots" : "Valid API v1 Theme";
-      metaLine.textContent = loadState.builtin ? "Default Lights theme" : formatMeta(currentThemeObj);
-    }
-
-    var customCount = 0;
-    ALL_CBS.forEach(function(k) {
-      if (currentThemeObj && typeof currentThemeObj[k] === "function") customCount++;
-    });
-    SCREENS.forEach(function(s) {
-      var isCustom = currentThemeObj && typeof currentThemeObj[s.cb] === "function";
-      cbTags[s.id].className = "cb-tag" + (isCustom ? " custom" : "");
-      cbTags[s.id].textContent = isCustom ? s.cb : (s.cb + " (Dots)");
-    });
-    coverageLine.textContent = loadState.builtin ? "11/11 built-in" : (customCount + "/11 custom screens");
-
-    var allWarns = loadState.warnings.concat(runtimeErrors.map(function(e) { return "Runtime: " + e; }));
-    if (allWarns.length) {
-      warningsBox.style.display = "block";
-      warningsBox.innerHTML = "<strong>Compatibility &amp; Runtime Checks:</strong><ul>" +
-        allWarns.map(function(w) { return "<li>" + w.replace(/</g, "&lt;") + "</li>"; }).join("") + "</ul>";
-    } else {
-      warningsBox.style.display = "none";
-    }
-  }
-
-  function formatMeta(t) {
-    if (!t) return "";
-    var parts = [];
-    if (t.name) parts.push(t.name);
-    if (t.version) parts.push("v" + t.version);
-    if (t.author) parts.push("by " + t.author);
-    return parts.join(" \u2022 ");
+    if (src.length > 65536) warns.push("File exceeds 64 KB limit (" + src.length + " bytes).");
+    return { data: data, warns: warns };
   }
 
   function applySource(src) {
-    runtimeErrors = [];
     if (!src || !src.trim()) {
-      D.clearCustomTheme();
-      currentThemeObj = null;
-      loadState = { ok: true, builtin: true, error: "", warnings: [] };
-      updateStatus();
+      D.clearTheme();
+      statusBadge.className = "badge ok";
+      statusBadge.textContent = "Built-in Dots";
+      metaLine.textContent = "Default Lights theme";
+      sizeLine.textContent = "0 B";
+      warningsBox.style.display = "none";
       renderAll(0);
       return;
     }
-    var warns = checkQtQuickCompat(src);
-    var res = D.loadCustomTheme(src);
-    if (res.ok) {
-      currentThemeObj = res.theme;
-      loadState = { ok: true, builtin: false, error: "", warnings: warns };
-    } else {
-      currentThemeObj = null;
-      loadState = { ok: false, builtin: false, error: res.error, warnings: warns };
+    sizeLine.textContent = (src.length < 1024 ? src.length + " B" : (src.length / 1024).toFixed(1) + " KB") + " / 64 KB";
+    try {
+      var check = validateJson(src);
+      var phaseMode = document.getElementById("phaseMode").value;
+      var effective = src;
+      if (phaseMode === "1") {
+        effective = JSON.stringify({ version: check.data.version || 1, name: check.data.name || "", colors: check.data.colors || {} });
+      }
+      var res = D.loadThemeJson(effective);
+      if (!res.ok) {
+        statusBadge.className = "badge err";
+        statusBadge.textContent = "Invalid Theme";
+        metaLine.textContent = res.error;
+      } else {
+        var isP2 = !!(check.data.frame || check.data.typography || check.data.elements);
+        statusBadge.className = check.warns.length ? "badge warn" : "badge ok";
+        statusBadge.textContent = isP2 ? (phaseMode === "1" ? "Phase 2 (Previewing Phase 1 Colors)" : "Valid Phase 2 JSON") : "Valid Phase 1 Palette";
+        metaLine.textContent = [check.data.name, check.data.author ? "by " + check.data.author : ""].filter(Boolean).join(" \u2022 ");
+      }
+      if (check.warns.length) {
+        warningsBox.style.display = "block";
+        warningsBox.innerHTML = "<strong>Validation Warnings:</strong><ul>" + check.warns.map(function(w) { return "<li>" + w.replace(/</g, "&lt;") + "</li>"; }).join("") + "</ul>";
+      } else {
+        warningsBox.style.display = "none";
+      }
+    } catch (e) {
+      D.clearTheme();
+      statusBadge.className = "badge err";
+      statusBadge.textContent = "JSON Syntax Error";
+      metaLine.textContent = String(e.message || e);
+      warningsBox.style.display = "none";
     }
-    updateStatus();
     renderAll(0);
   }
 
@@ -432,106 +271,56 @@
       ctx.clearRect(0, 0, 128, 160);
       fn(ctx);
     }
-
     draw("clock", function(ctx) { D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }); });
     draw("plain", function(ctx) { D.face(ctx, now, 78, colon, null); });
-    draw("message", function(ctx) {
-      var nl = D.newsLines("message", "Family: Alex", "WhatsApp");
-      D.news(ctx, "message", now, nl, 0, "2", "#25d366", colon, "WhatsApp");
-    });
-    draw("text", function(ctx) {
-      var tl = D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp");
-      D.textPage(ctx, now, tl, 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp");
-    });
+    draw("message", function(ctx) { D.news(ctx, "message", now, D.newsLines("message", "Family: Alex", "WhatsApp"), 0, "2", "#25d366", colon, "WhatsApp"); });
+    draw("text", function(ctx) { D.textPage(ctx, now, D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp"), 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp"); });
     draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
-    draw("missed", function(ctx) {
-      var ml = D.newsLines("missed", "Alex Mercer", "");
-      D.news(ctx, "missed", now, ml, 0, "2", D.LOW, colon, "");
-    });
-    draw("music", function(ctx) {
-      var mus = D.musicLines("Bohemian Rhapsody", "Queen");
-      var loud = mode === "volume" ? 10 : -1;
-      D.music(ctx, now, mus, 0, 0, loud, 15, mode, true);
-    });
-    draw("weather", function(ctx) {
-      D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: true, high: 65, low: 52 }, step);
-    });
+    draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
+    draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true); });
+    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: true, high: 65, low: 52 }, step); });
     draw("charge", function(ctx) { D.charge(ctx, now, 68, t); });
     draw("battery", function(ctx) { D.battery(ctx, now, 12); });
     draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon); });
-    draw("clear", function(ctx) {
-      var cl = D.clearLines("message", "Alex", "WhatsApp");
-      D.clear(ctx, cl, false, 1 - ((t % 4) / 4));
-    });
+    draw("clear", function(ctx) { D.clear(ctx, D.clearLines("message", "Alex", "WhatsApp"), false, 1 - ((t % 4) / 4)); });
     draw("try", function(ctx) { D.countdown(ctx, 10 - (Math.floor(t) % 10)); });
   }
 
   function loadPreset(id) {
-    if (id === "dots") {
-      currentFileName = "dots.js";
-      codeEl.value = "";
-      applySource("");
-      return;
-    }
+    if (id === "dots") { currentFileName = "dots.json"; codeEl.value = ""; applySource(""); return; }
     var p = PRESETS[id];
     if (!p) return;
-    currentFileName = id + ".js";
+    currentFileName = id + ".json";
     codeEl.value = p.source;
     applySource(p.source);
   }
 
-  presetSel.addEventListener("change", function() {
-    if (presetSel.value !== "custom") loadPreset(presetSel.value);
-  });
-  document.getElementById("btnRun").addEventListener("click", function() {
-    presetSel.value = "custom";
-    applySource(codeEl.value);
-  });
-  codeEl.addEventListener("keydown", function(e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      presetSel.value = "custom";
-      applySource(codeEl.value);
-    }
-  });
-  document.getElementById("btnEditor").addEventListener("click", function() {
-    mainEl.classList.toggle("with-editor");
-  });
-  document.getElementById("chkZoom").addEventListener("change", function(e) {
-    grid.classList.toggle("zoom2", e.target.checked);
-  });
+  presetSel.addEventListener("change", function() { if (presetSel.value !== "custom") loadPreset(presetSel.value); });
+  document.getElementById("btnRun").addEventListener("click", function() { presetSel.value = "custom"; applySource(codeEl.value); });
+  codeEl.addEventListener("keydown", function(e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { presetSel.value = "custom"; applySource(codeEl.value); } });
+  document.getElementById("btnEditor").addEventListener("click", function() { mainEl.classList.toggle("with-editor"); });
+  document.getElementById("chkZoom").addEventListener("change", function(e) { grid.classList.toggle("zoom2", e.target.checked); });
+  document.getElementById("phaseMode").addEventListener("change", function() { applySource(codeEl.value); });
   ["chk12h", "langSelect", "musicMode", "weatherCode"].forEach(function(id) {
-    document.getElementById(id).addEventListener("change", function() {
-      renderAll((Date.now() - startTime) / 1000);
-    });
+    document.getElementById(id).addEventListener("change", function() { renderAll((Date.now() - startTime) / 1000); });
   });
 
   function readFileObj(file) {
     if (!file) return;
-    currentFileName = file.name || "custom-theme.js";
+    currentFileName = file.name || "custom-theme.json";
     var r = new FileReader();
-    r.onload = function() {
-      presetSel.value = "custom";
-      codeEl.value = String(r.result || "");
-      applySource(codeEl.value);
-    };
+    r.onload = function() { presetSel.value = "custom"; codeEl.value = String(r.result || ""); applySource(codeEl.value); };
     r.readAsText(file);
   }
-  document.getElementById("fileInput").addEventListener("change", function(e) {
-    readFileObj(e.target.files[0]);
-    e.target.value = "";
-  });
+  document.getElementById("fileInput").addEventListener("change", function(e) { readFileObj(e.target.files[0]); e.target.value = ""; });
   document.addEventListener("dragover", function(e) { e.preventDefault(); document.body.classList.add("dragging"); });
   document.addEventListener("dragleave", function(e) { if (e.target === document.documentElement) document.body.classList.remove("dragging"); });
-  document.addEventListener("drop", function(e) {
-    e.preventDefault();
-    document.body.classList.remove("dragging");
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) readFileObj(e.dataTransfer.files[0]);
-  });
+  document.addEventListener("drop", function(e) { e.preventDefault(); document.body.classList.remove("dragging"); if (e.dataTransfer && e.dataTransfer.files[0]) readFileObj(e.dataTransfer.files[0]); });
 
   document.getElementById("btnDownload").addEventListener("click", function() {
     var src = codeEl.value;
-    if (!src.trim()) return alert("Built-in Dots has no external .js file. Select or write a theme first.");
-    var blob = new Blob([src], { type: "application/javascript" });
+    if (!src.trim()) return alert("Built-in Dots has no external .json file. Select or edit a theme first.");
+    var blob = new Blob([src], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = currentFileName.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -541,13 +330,14 @@
 
   document.getElementById("btnPrompt").addEventListener("click", function() {
     var promptText =
-      "Create a complete Callback Lights External Theme (API v1) as a single strict ES5 JavaScript file for a 128x160 Canvas 2D display.\n\n" +
-      "Rules:\n" +
-      "- Strict ES5 only for QtQuick 2.6: use `var` and `function` (no `let`, `const`, arrow functions `=>`, template literals, `class`, `.includes`, or `ctx.roundRect`).\n" +
-      "- No `.pragma library` or `module.exports`. Assign metadata (`theme.api = 1`, `theme.id`, `theme.name`, `theme.author`, `theme.version`, `theme.description`) and draw callbacks directly onto the injected `theme` object.\n" +
-      "- Implement all 11 callbacks: `theme.face(ctx,D,time,level,colon,signs)`, `theme.charge(ctx,D,time,level,t)`, `theme.battery(ctx,D,time,level)`, `theme.callBig(ctx,D,time,line,blink)`, `theme.news(ctx,D,kind,time,lines,from,many,tint,blink,app)`, `theme.textPage(ctx,D,time,letter,part,age,tint,app)`, `theme.clear(ctx,D,lines,done,rest)`, `theme.music(ctx,D,time,lines,from,skip,loud,most,mode,playing)`, `theme.weather(ctx,D,w,step)`, `theme.alarm(ctx,D,h,m,below,ringing)`, `theme.countdown(ctx,D,left)`.\n" +
-      "- Available helpers on `D`: `D.roundRect`, `D.ellipsis`, `D.wrapText`, `D.wrapMessages`, `D.clock`, `D.hour`, `D.two`, `D.day`, `D.tr`, `D.sky`, `D.cleanSong`, `D.cleanBand`, `D.drawSign`.\n\n" +
-      "Theme concept: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 LCD / Star Trek LCARS / Pip-Boy amber CRT / Nixie tube clock]";
+      "Create a data-only JSON theme (version: 1, max 64 KB, no code) for Callback Lights (128x160 front screen).\n\n" +
+      "Schema:\n" +
+      "- Metadata: version (1), id, name, author, description\n" +
+      "- colors: 6-digit hex strings (#rrggbb) for background, surface, border, grid, unlit, text, muted, accent, ok, warn, alarm, low, warm, moon, optional apps map (whatsapp, telegram, signal, viber, mail), optional rail array of 3 hex colors (for lcars)\n" +
+      "- frame (optional Phase 2): style (dots|plain|crt|border|lcars), borderWidth (0..10), header (none|minimal|bar|lcars), cardRadius (0..16), scanlines (0..0.6), dividers (bool)\n" +
+      "- typography (optional Phase 2): clock (dots|sans|mono|7seg|bitmap), text (dots|sans|mono|bitmap), uppercase (bool), optional bitmapFont ({width: 3..12, height: 4..12, glyphs: {...}})\n" +
+      "- elements (optional Phase 2): icons (dots|vector|ascii|pixel), bar (dots|pill|blocks), charge (bolt|ring|bar), headerTitle, footer, cursor (bool), prompt, optional pictures map\n\n" +
+      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Pip-Boy amber vault terminal / Nintendo Game Boy DMG / Synthwave neon]";
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptText).then(function() {
         var b = document.getElementById("btnPrompt");
@@ -559,12 +349,8 @@
     }
   });
 
-  setInterval(function() {
-    if (!document.getElementById("chkAnim").checked) return;
-    renderAll((Date.now() - startTime) / 1000);
-  }, 125);
-
-  loadPreset("c64");
+  setInterval(function() { if (document.getElementById("chkAnim").checked) renderAll((Date.now() - startTime) / 1000); }, 125);
+  loadPreset("lcars");
 })();
 </script>
 </body>

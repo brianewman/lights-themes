@@ -17,7 +17,7 @@ Page {
     readonly property bool isApplied: selectedPath === app.activePath
 
     function formatHookStatus(s) {
-        if (!s || s === "builtin") return "Built-in Dots"
+        if (!s || s === "builtin") return "Dots"
         if (s.indexOf("ok") === 0) return "Applied"
         if (s.indexOf("error") === 0) return s.replace(/^error\s+\S+:\s*/, "Error: ")
         return s
@@ -45,7 +45,6 @@ Page {
     Connections {
         target: app.themes
         onCountChanged: {
-            // Highlight currently active theme once catalog finishes loading
             for (var i = 0; i < app.themes.count; i++) {
                 if (app.themes.get(i).path === app.activePath) {
                     selectedIndex = i
@@ -89,11 +88,10 @@ Page {
             PageHeader {
                 title: "Lights Themes"
                 description: app.hookReady
-                    ? ("Hook API v" + app.hookApi + " \u2022 " + page.formatHookStatus(app.hookStatus))
-                    : "Lights theme hook not detected"
+                    ? ((app.hasPhase2 ? "JSON Full" : "JSON Colors") + " \u2022 " + page.formatHookStatus(app.hookStatus))
+                    : "Lights JSON theme hook not detected"
             }
 
-            // Warning banner if Lights theme hook is not active
             Rectangle {
                 visible: !app.hookReady
                 width: parent.width - Theme.horizontalPageMargin * 2
@@ -111,11 +109,11 @@ Page {
                     wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: "#ffd080"
-                    text: "Enable Front screen in Lights (with theme hook) so chosen themes appear on the cover."
+                    text: "Install Lights with the JSON theme hook and enable Front screen to apply themes on the cover."
                 }
             }
 
-            // Live 128x160 front-screen preview panel (auto-sized so multi-line descriptions never overlap)
+            // Live 128x160 front-screen preview panel
             Column {
                 width: parent.width
                 spacing: Theme.paddingSmall
@@ -171,7 +169,7 @@ Page {
                         Label {
                             width: parent.width
                             text: page.selectedItem
-                                ? (page.selectedItem.origin + (page.selectedItem.version ? " \u2022 v" + page.selectedItem.version : ""))
+                                ? (page.selectedItem.origin + (page.selectedItem.phase === 2 && app.hookReady && !app.hasPhase2 ? " (colors only)" : ""))
                                 : ""
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
@@ -291,7 +289,7 @@ Page {
 
                             Label {
                                 width: parent.width
-                                text: model.origin + (model.author ? " \u2022 " + model.author : "") + (model.callbacks < 11 ? " \u2022 " + model.callbacks + "/11" : "")
+                                text: model.origin + (model.author ? " \u2022 " + model.author : "")
                                 font.pixelSize: Theme.fontSizeExtraSmall
                                 color: model.valid ? Theme.secondaryColor : "#ff6666"
                                 truncationMode: TruncationMode.Fade
@@ -317,7 +315,7 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
                 topPadding: Theme.paddingMedium
-                text: "Add custom .js themes to ~/.local/share/callback-lights/themes/ or android_storage/LightsThemes/, then pull down to Reload."
+                text: "Drop custom .json themes into ~/.local/share/callback-lights/themes/ or android_storage/LightsThemes/, then pull down to Reload."
             }
         }
     }
