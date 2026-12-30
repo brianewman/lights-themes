@@ -2,7 +2,7 @@
 # Builds out/lights-themes.rpm (noarch pure Sailfish QML app + theme pack). Needs Docker.
 set -e
 cd "$(dirname "$0")"
-V=${VERSION:-1.0.1}
+V=${VERSION:-1.0.2}
 mkdir -p out
 IMAGE=${IMAGE:-callback-builder}
 docker image inspect "$IMAGE" >/dev/null 2>&1 || IMAGE=fedora:41

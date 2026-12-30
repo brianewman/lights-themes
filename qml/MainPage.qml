@@ -66,15 +66,6 @@ Page {
         }
     }
 
-    // Physical keypad support for Callback 8020
-    focus: true
-    Keys.onUpPressed: selectIndex(selectedIndex - 1)
-    Keys.onDownPressed: selectIndex(selectedIndex + 1)
-    Keys.onLeftPressed: cycleScreen(-1)
-    Keys.onRightPressed: cycleScreen(1)
-    Keys.onReturnPressed: if (selectedItem && selectedItem.valid) app.applyTheme(selectedPath)
-    Keys.onEnterPressed: if (selectedItem && selectedItem.valid) app.applyTheme(selectedPath)
-
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: mainCol.height + Theme.paddingLarge
@@ -259,7 +250,6 @@ Page {
                 delegate: BackgroundItem {
                     width: page.width
                     height: Math.max(Theme.itemSizeSmall, rowCol.implicitHeight + Theme.paddingMedium)
-                    highlighted: down || index === page.selectedIndex
 
                     onClicked: {
                         if (page.selectedIndex === index && model.valid) {
@@ -267,6 +257,16 @@ Page {
                         } else {
                             page.selectIndex(index)
                         }
+                    }
+
+                    Rectangle {
+                        visible: index === page.selectedIndex
+                        width: 4
+                        height: parent.height - Theme.paddingSmall * 2
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Theme.highlightColor
+                        radius: 2
                     }
 
                     Row {
