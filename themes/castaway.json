@@ -1,0 +1,1690 @@
+{
+  "version": 1,
+  "id": "castaway",
+  "name": "Johnny Castaway",
+  "author": "Brian Newman",
+  "description": "90s desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky.",
+  "fps": 6,
+  "clock": "wake",
+  "skits": 4,
+  "skitBy": "wake",
+  "palette": {
+    "s": "#f2c97d",
+    "d": "#cfa052",
+    "t": "#8c5220",
+    "k": "#593110",
+    "g": "#2eb840",
+    "e": "#197828",
+    "f": "#ffd0a6",
+    "r": "#d93636",
+    "w": "#ffffff",
+    "b": "#4ea8ff",
+    "m": "#7a8c9e",
+    "y": "#ffe44d",
+    "p": "#d4b483"
+  },
+  "colors": {
+    "background": "#0c203a",
+    "surface": "#153252",
+    "border": "#d4b483",
+    "grid": "#102845",
+    "unlit": "#24486e",
+    "text": "#ffffff",
+    "muted": "#b8d6f0",
+    "accent": "#ffe44d",
+    "ok": "#3be378",
+    "warn": "#ffe44d",
+    "alarm": "#ff9a3c",
+    "low": "#ff4f4f",
+    "warm": "#f2c97d",
+    "moon": "#ffe44d",
+    "apps": {
+      "whatsapp": "#3be378",
+      "telegram": "#4ea8ff",
+      "signal": "#6ba8ff",
+      "viber": "#d296ff",
+      "mail": "#ffe44d"
+    }
+  },
+  "pictures": {
+    "island": [
+      "..............ssssssssssssssssss..............",
+      ".........ssssssssssssssssssssssssssss.........",
+      "......ssssssssssssssssssssssssssssssssss......",
+      "....ssssssssssssssssssssssssssssssssssssss....",
+      "..ssssssssssssssssssssssssssssssssssssssssss..",
+      ".sssssddddssssssssssssssssssssssssddddsssssss.",
+      "dddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "palm_1": [
+      "........ggggg...........",
+      ".....ggggggggggg........",
+      "...ggggeeegggggggg......",
+      "..gg...gg..eggg..gg.....",
+      ".......gg...tt.gg.......",
+      ".......g....tt..........",
+      "...........ttt..........",
+      "...........tt...........",
+      "..........ttt...........",
+      "..........tt............",
+      ".........ttt............",
+      ".........tt.............",
+      "........ttt.............",
+      "........tt..............",
+      "........tt..............",
+      ".......ttt.............."
+    ],
+    "palm_2": [
+      ".........ggggg..........",
+      "......ggggggggggg.......",
+      "....ggggeeegggggggg.....",
+      "...gg..gg..eggg...gg....",
+      ".......gg...tt..gg......",
+      "............tt..........",
+      "...........ttt..........",
+      "...........tt...........",
+      "..........ttt...........",
+      "..........tt............",
+      ".........ttt............",
+      ".........tt.............",
+      "........ttt.............",
+      "........tt..............",
+      "........tt..............",
+      ".......ttt.............."
+    ],
+    "j_stand": [
+      "...fff....",
+      "..ffkff...",
+      "...kkk....",
+      "..fffff...",
+      ".f.fff.f..",
+      "...fff....",
+      "..rrrrr...",
+      "..rr.rr...",
+      "..ff.ff...",
+      "..ff.ff..."
+    ],
+    "j_walk1": [
+      "...fff....",
+      "..ffkff...",
+      "...kkk....",
+      "..fffff...",
+      ".f.fff.f..",
+      "...fff....",
+      "..rrrrr...",
+      ".rr...rr..",
+      ".ff....ff.",
+      ".........."
+    ],
+    "j_walk2": [
+      "...fff....",
+      "..ffkff...",
+      "...kkk....",
+      "..fffff...",
+      "...fff....",
+      "...fff....",
+      "..rrrrr...",
+      "...r.r....",
+      "...f.f....",
+      "..ff.ff..."
+    ],
+    "j_wave1": [
+      "f..fff..f.",
+      ".f.fkf.f..",
+      "..fkkkf...",
+      "...fff....",
+      "...fff....",
+      "..rrrrr...",
+      "..rr.rr...",
+      "..ff.ff...",
+      "..ff.ff...",
+      ".........."
+    ],
+    "j_wave2": [
+      "...fff....",
+      "f..fkf..f.",
+      ".ffkkkff..",
+      "...fff....",
+      "...fff....",
+      "..rrrrr...",
+      ".rr...rr..",
+      ".ff...ff..",
+      "..........",
+      ".........."
+    ],
+    "j_fish1": [
+      ".............p..",
+      "............p.w.",
+      "...fff.....p..w.",
+      "..ffkff...p...w.",
+      "...kkk...p....w.",
+      "..ffffffp.....w.",
+      "..fff..p......w.",
+      "..rrrrr.......w.",
+      "..rr..ff......w.",
+      "..............b."
+    ],
+    "j_fish2": [
+      "..............p.",
+      ".............p.w",
+      "...fff......p..w",
+      "..ffkff....p...w",
+      "...kkk....p....w",
+      "..ffffff.p.....w",
+      "..fff...p......w",
+      "..rrrrr........w",
+      "..rr..ff......bb",
+      ".............bwb"
+    ],
+    "j_nap1": [
+      "............",
+      "............",
+      "............",
+      "..ff........",
+      ".ffkfff.rr..",
+      "ffffffffffrr"
+    ],
+    "j_nap2": [
+      "............",
+      "............",
+      "............",
+      "..ff........",
+      ".ffkfff.rr..",
+      "ffffffffffrr"
+    ],
+    "shark_fin": [
+      ".....mm...",
+      "....mmm...",
+      "...mmmm...",
+      "..mmmmm...",
+      ".mmmmmmm..",
+      "wmmmmmmmw."
+    ],
+    "coconut": [
+      ".ttt.",
+      "ttktt",
+      "ttttt",
+      ".ttt."
+    ],
+    "fish_jump": [
+      "..bbbb..",
+      "b.bbbwbb",
+      "b.bbbbbb",
+      "..bbbb.."
+    ],
+    "ship": [
+      "........w.......",
+      ".......www......",
+      "......wwwww.....",
+      ".....wwwwwww....",
+      "....wwwwwwwww...",
+      "........t.......",
+      ".tttttttttttttt.",
+      "..tttttttttttt..",
+      "...bbbbbbbbbb..."
+    ],
+    "cloud": [
+      "....wwwwww......",
+      "..wwwwwwwwww....",
+      ".wwwwwwwwwwww...",
+      "wwwwwwwwwwwwww..",
+      ".wwwwwwwwwwww..."
+    ],
+    "wave": [
+      ".ww....ww....ww.",
+      "wbbw..wbbw..wbbw"
+    ],
+    "sun_s": [
+      "....y....",
+      ".y.yyy.y.",
+      "..yyyyy..",
+      "yyyyyyyyy",
+      "..yyyyy..",
+      ".y.yyy.y.",
+      "....y...."
+    ],
+    "moon_s": [
+      "...yyyy.",
+      ".yyyy...",
+      "yyyy....",
+      "yyy.....",
+      "yyyy....",
+      ".yyyy...",
+      "...yyyy."
+    ]
+  },
+  "screens": {
+    "face": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 112,
+        "fill": "#2476c8",
+        "when": "day"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 78,
+        "w": 128,
+        "h": 34,
+        "fill": "#469ce0",
+        "when": "day"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 112,
+        "fill": "#08142b",
+        "when": "night"
+      },
+      {
+        "type": "particles",
+        "x": 4,
+        "y": 6,
+        "w": 120,
+        "h": 88,
+        "count": 12,
+        "vx": 0,
+        "vy": 0,
+        "size": 1.5,
+        "shape": "square",
+        "color": "#ffe44d",
+        "alpha": 0.7,
+        "seed": 3,
+        "when": "night"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "sun_s",
+        "cx": 108,
+        "cy": 26,
+        "scale": 1,
+        "when": "day"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "moon_s",
+        "cx": 108,
+        "cy": 26,
+        "scale": 1,
+        "when": "night"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cloud",
+        "cx": 30,
+        "cy": 76,
+        "scale": 1,
+        "when": "day",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": -16,
+            "to": 144,
+            "period": 26
+          }
+        }
+      },
+      {
+        "type": "signal",
+        "x": 8,
+        "y": 9,
+        "w": 112,
+        "style": "vector",
+        "color": "#ffffff",
+        "offColor": "#1d4b80",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 36,
+        "text": "{hour}{sep}{minute}",
+        "font": "sans",
+        "size": 32,
+        "color": "#ffffff",
+        "glowColor": "#061529"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 58,
+        "text": "{day}",
+        "font": "sans",
+        "size": 10,
+        "align": "left",
+        "color": "#ffe44d"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 58,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 10,
+        "align": "right",
+        "color": "$bat",
+        "when": "level"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "ship",
+        "cx": -10,
+        "cy": 106,
+        "scale": 1,
+        "skit": 3,
+        "anim": {
+          "cycle": 9,
+          "path": [
+            [
+              0,
+              -12,
+              106
+            ],
+            [
+              9,
+              140,
+              106
+            ]
+          ]
+        }
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 112,
+        "w": 128,
+        "h": 48,
+        "fill": "#13529e",
+        "when": "day"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 112,
+        "w": 128,
+        "h": 48,
+        "fill": "#0a254d",
+        "when": "night"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 24,
+        "cy": 120,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 20,
+            "to": 28,
+            "period": 3
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 104,
+        "cy": 122,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 100,
+            "to": 108,
+            "period": 3.4,
+            "phase": 0.5
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 64,
+        "cy": 148,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 56,
+            "to": 72,
+            "period": 4
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "island",
+        "cx": 64,
+        "cy": 127,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 52,
+        "y": 108,
+        "frames": [
+          "palm_1",
+          "palm_2"
+        ],
+        "fps": 2,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 119,
+        "frames": [
+          "j_walk1",
+          "j_walk2"
+        ],
+        "frameSets": {
+          "walk": [
+            "j_walk1",
+            "j_walk2"
+          ],
+          "fish": [
+            "j_fish1",
+            "j_fish2"
+          ],
+          "cheer": [
+            "j_wave1",
+            "j_wave2"
+          ]
+        },
+        "fps": 4,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 9,
+          "path": [
+            [
+              0,
+              62,
+              119,
+              false,
+              "walk"
+            ],
+            [
+              2,
+              82,
+              119,
+              false,
+              "fish"
+            ],
+            [
+              6.5,
+              82,
+              119,
+              false,
+              "fish"
+            ],
+            [
+              6.6,
+              78,
+              119,
+              false,
+              "cheer"
+            ],
+            [
+              9,
+              78,
+              119,
+              false,
+              "cheer"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "fish_jump",
+        "cx": 102,
+        "cy": 128,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            5.8,
+            7.6
+          ],
+          "path": [
+            [
+              5.8,
+              102,
+              134
+            ],
+            [
+              6.6,
+              98,
+              114
+            ],
+            [
+              7.6,
+              94,
+              134
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 82,
+        "y": 102,
+        "text": "!",
+        "font": "sans",
+        "size": 12,
+        "color": "#ffe44d",
+        "skit": 0,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            6,
+            8.6
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 54,
+        "y": 119,
+        "frames": [
+          "j_walk1",
+          "j_walk2"
+        ],
+        "frameSets": {
+          "walk": [
+            "j_walk1",
+            "j_walk2"
+          ],
+          "stand": [
+            "j_stand"
+          ],
+          "panic": [
+            "j_wave1",
+            "j_wave2"
+          ]
+        },
+        "fps": 5,
+        "scale": 1,
+        "skit": 1,
+        "anim": {
+          "cycle": 9,
+          "path": [
+            [
+              0,
+              64,
+              119,
+              true,
+              "walk"
+            ],
+            [
+              1.8,
+              46,
+              119,
+              true,
+              "stand"
+            ],
+            [
+              3.2,
+              46,
+              119,
+              false,
+              "panic"
+            ],
+            [
+              5,
+              68,
+              119,
+              false,
+              "panic"
+            ],
+            [
+              9,
+              68,
+              119,
+              false,
+              "panic"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "shark_fin",
+        "cx": -10,
+        "cy": 138,
+        "scale": 1,
+        "skit": 1,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            1.5,
+            8.2
+          ],
+          "path": [
+            [
+              1.5,
+              -10,
+              138
+            ],
+            [
+              8.2,
+              138,
+              138
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 68,
+        "y": 102,
+        "text": "SHARK!",
+        "font": "sans",
+        "size": 9.5,
+        "color": "#ff5555",
+        "skit": 1,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            3.2,
+            7.5
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 60,
+        "y": 121,
+        "frames": [
+          "j_nap1",
+          "j_nap2"
+        ],
+        "frameSets": {
+          "nap": [
+            "j_nap1",
+            "j_nap2"
+          ],
+          "bonk": [
+            "j_wave1",
+            "j_wave2"
+          ]
+        },
+        "fps": 5,
+        "scale": 1,
+        "skit": 2,
+        "anim": {
+          "cycle": 9,
+          "path": [
+            [
+              0,
+              60,
+              121,
+              false,
+              "nap"
+            ],
+            [
+              4.8,
+              60,
+              121,
+              false,
+              "nap"
+            ],
+            [
+              4.9,
+              60,
+              119,
+              false,
+              "bonk"
+            ],
+            [
+              9,
+              60,
+              119,
+              false,
+              "bonk"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 70,
+        "y": 106,
+        "text": "Zzz",
+        "font": "sans",
+        "size": 9,
+        "color": "#ffe44d",
+        "skit": 2,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            0.3,
+            4.4
+          ],
+          "y": {
+            "mode": "loop",
+            "from": 112,
+            "to": 98,
+            "period": 2
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "coconut",
+        "cx": 58,
+        "cy": 104,
+        "scale": 1,
+        "skit": 2,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            3.8,
+            5.2
+          ],
+          "path": [
+            [
+              3.8,
+              58,
+              102
+            ],
+            [
+              4.8,
+              58,
+              119
+            ],
+            [
+              5.2,
+              66,
+              123
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 98,
+        "text": "BONK!",
+        "font": "sans",
+        "size": 10,
+        "color": "#ffe44d",
+        "skit": 2,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            4.8,
+            7.8
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 119,
+        "frames": [
+          "j_walk1",
+          "j_walk2"
+        ],
+        "frameSets": {
+          "walk": [
+            "j_walk1",
+            "j_walk2"
+          ],
+          "wave": [
+            "j_wave1",
+            "j_wave2"
+          ]
+        },
+        "fps": 6,
+        "scale": 1,
+        "skit": 3,
+        "anim": {
+          "cycle": 9,
+          "path": [
+            [
+              0,
+              60,
+              119,
+              false,
+              "walk"
+            ],
+            [
+              1.6,
+              78,
+              119,
+              false,
+              "wave"
+            ],
+            [
+              9,
+              78,
+              119,
+              false,
+              "wave"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 78,
+        "y": 98,
+        "text": "SOS!",
+        "font": "sans",
+        "size": 10.5,
+        "color": "#ff4f4f",
+        "skit": 3,
+        "anim": {
+          "cycle": 9,
+          "show": [
+            2,
+            8.6
+          ],
+          "alpha": {
+            "mode": "blink",
+            "from": 0.2,
+            "to": 1,
+            "period": 0.5
+          }
+        }
+      }
+    ],
+    "charge": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 16,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 32,
+        "text": "{chargeLabel}",
+        "font": "sans",
+        "size": 10,
+        "uppercase": false,
+        "color": "$charge"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "island",
+        "cx": 64,
+        "cy": 96,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 52,
+        "y": 79,
+        "frames": [
+          "palm_1",
+          "palm_2"
+        ],
+        "fps": 2,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 76,
+        "y": 88,
+        "frames": [
+          "j_nap1",
+          "j_nap2"
+        ],
+        "fps": 1,
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "x": 86,
+        "y": 76,
+        "text": "Zzz",
+        "font": "sans",
+        "size": 9,
+        "color": "#ffe44d",
+        "anim": {
+          "y": {
+            "mode": "loop",
+            "from": 79,
+            "to": 68,
+            "period": 2.2
+          }
+        }
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 114,
+        "w": 100,
+        "h": 14,
+        "value": "level",
+        "style": "blocks",
+        "cells": 10,
+        "pulse": true,
+        "color": "$charge",
+        "offColor": "$unlit",
+        "borderColor": "$border"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 142,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 16,
+        "color": "$text"
+      }
+    ],
+    "battery": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted"
+      },
+      {
+        "type": "bar",
+        "x": 24,
+        "y": 52,
+        "w": 74,
+        "h": 32,
+        "value": "level",
+        "style": "battery",
+        "cells": 6,
+        "color": "$low",
+        "offColor": "$unlit",
+        "borderColor": "$low"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 22,
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 136,
+        "text": "LOW BATTERY",
+        "font": "sans",
+        "size": 10,
+        "uppercase": true,
+        "color": "$warn"
+      }
+    ],
+    "call": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "circle",
+        "cx": 64,
+        "cy": 56,
+        "r": 22,
+        "fill": "$surface",
+        "stroke": "$ok",
+        "strokeWidth": 2
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 56,
+        "scale": 1.05,
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 94,
+        "text": "{kindLabel}",
+        "font": "sans",
+        "size": 9.5,
+        "uppercase": false,
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{who}",
+        "font": "sans",
+        "size": 15,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 18,
+        "color": "$text"
+      }
+    ],
+    "news": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 17,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "circle",
+        "cx": 64,
+        "cy": 52,
+        "r": 20,
+        "fill": "$surface",
+        "stroke": "$news",
+        "strokeWidth": 1.8
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 51,
+        "y": 39,
+        "scale": 1,
+        "color": "$app",
+        "when": "appSign"
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 52,
+        "scale": 0.9,
+        "color": "$news",
+        "when": "!appSign,missed"
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 52,
+        "scale": 0.9,
+        "color": "$ok",
+        "when": "!appSign,call"
+      },
+      {
+        "type": "circle",
+        "cx": 81,
+        "cy": 38,
+        "r": 8,
+        "fill": "$news",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 81,
+        "y": 38,
+        "text": "{many}",
+        "font": "sans",
+        "size": 9.5,
+        "color": "$bg",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 86,
+        "text": "{group}",
+        "font": "sans",
+        "size": 10,
+        "maxW": 110,
+        "uppercase": false,
+        "color": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13.5,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "color": "$text",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 98,
+        "text": "{who}",
+        "font": "sans",
+        "size": 14.5,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 17,
+        "color": "$text",
+        "when": "!group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 144,
+        "text": "{kindLabel}",
+        "font": "sans",
+        "size": 9.5,
+        "uppercase": false,
+        "color": "$muted"
+      }
+    ],
+    "textPage": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 15,
+        "text": "{sender}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "left",
+        "maxW": 74,
+        "uppercase": false,
+        "color": "$app"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 15,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "right",
+        "color": "$muted"
+      },
+      {
+        "type": "rect",
+        "x": 8,
+        "y": 24,
+        "w": 112,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 33,
+        "text": "{group}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "left",
+        "maxW": 108,
+        "uppercase": false,
+        "color": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 10,
+        "y": 47,
+        "w": 108,
+        "h": 86,
+        "font": "sans",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": false,
+        "color": "$text",
+        "markerColor": "$app",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 10,
+        "y": 36,
+        "w": 108,
+        "h": 98,
+        "font": "sans",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": false,
+        "color": "$text",
+        "markerColor": "$app",
+        "when": "!group"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 146,
+        "text": "{age}",
+        "font": "sans",
+        "size": 9,
+        "align": "left",
+        "uppercase": false,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 146,
+        "text": "{pageFrac}",
+        "font": "sans",
+        "size": 9,
+        "align": "right",
+        "color": "$accent",
+        "when": "pages"
+      }
+    ],
+    "clear": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 28,
+        "text": "{clearLabel}",
+        "font": "sans",
+        "size": 14,
+        "uppercase": true,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{clearedLabel}",
+        "font": "sans",
+        "size": 15,
+        "uppercase": true,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 58,
+        "text": "{group}",
+        "font": "sans",
+        "size": 10,
+        "maxW": 108,
+        "color": "$accent",
+        "when": "!done,group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 80,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13,
+        "maxW": 108,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 14,
+        "y": 126,
+        "text": "- {yesLabel}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "left",
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 114,
+        "y": 126,
+        "text": "+ {noLabel}",
+        "font": "sans",
+        "size": 10.5,
+        "align": "right",
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 142,
+        "w": 100,
+        "h": 6,
+        "value": "rest",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$muted",
+        "offColor": "$unlit",
+        "when": "!done,rest"
+      }
+    ],
+    "music": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 16,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "rect",
+        "x": 14,
+        "y": 28,
+        "w": 100,
+        "h": 20,
+        "r": 4,
+        "fill": "$surface",
+        "stroke": "$musicAccent",
+        "strokeWidth": 1.2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 38,
+        "text": "{musicBadge}",
+        "font": "sans",
+        "size": 9.5,
+        "uppercase": true,
+        "color": "$musicAccent"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 54,
+        "w": 100,
+        "h": 7,
+        "value": "volume",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$warn",
+        "offColor": "$unlit",
+        "when": "volume"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 86,
+        "text": "{song}",
+        "font": "sans",
+        "size": 12,
+        "maxW": 108,
+        "maxLines": 2,
+        "lineHeight": 15,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{artist}",
+        "font": "sans",
+        "size": 10,
+        "maxW": 108,
+        "color": "$accent",
+        "when": "artist"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 142,
+        "frames": [
+          "j_wave1",
+          "j_wave2"
+        ],
+        "fps": 4,
+        "scale": 1
+      }
+    ],
+    "weather": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "sky",
+        "cx": 64,
+        "cy": 38,
+        "style": "vector"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 82,
+        "text": "{temp}°",
+        "font": "sans",
+        "size": 30,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{sky}",
+        "font": "sans",
+        "size": 10,
+        "uppercase": true,
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 124,
+        "text": "H:{high}°  L:{low}°",
+        "font": "sans",
+        "size": 10,
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 143,
+        "text": "{cityDot}{city}",
+        "font": "sans",
+        "size": 9.5,
+        "maxW": 108,
+        "color": "$muted",
+        "when": "city"
+      }
+    ],
+    "alarm": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 26,
+        "text": "{alarmLabel}",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{alarmTime}",
+        "font": "sans",
+        "size": 30,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{alarmBelow}",
+        "font": "sans",
+        "size": 11,
+        "maxW": 108,
+        "uppercase": true,
+        "color": "$text"
+      }
+    ],
+    "countdown": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 56,
+        "text": "{seconds}",
+        "font": "sans",
+        "size": 40,
+        "color": "$accent"
+      },
+      {
+        "type": "bar",
+        "x": 16,
+        "y": 100,
+        "w": 96,
+        "h": 10,
+        "value": "countdown",
+        "style": "blocks",
+        "cells": 10,
+        "color": "$warn",
+        "offColor": "$unlit"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 132,
+        "text": "LIGHTS",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "color": "$muted"
+      }
+    ]
+  }
+}

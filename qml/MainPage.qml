@@ -27,12 +27,13 @@ Page {
         if (!app.hookReady) return "No hook"
         var s = app.hookStatus || ""
         if (s.indexOf("error") === 0) return s.replace(/^error\s+\S+:\s*/, "Error: ")
-        return app.hasPhase2 ? "Full themes" : "Palette mode"
+        return app.hasPhase3 ? "Animated" : app.hasPhase2 ? "Full themes" : "Palette mode"
     }
 
     function matchesFilter(item) {
         if (filterKind === "palette" && item.phase !== 1) return false
         if (filterKind === "rich" && item.phase !== 2) return false
+        if (filterKind === "anim" && item.phase !== 3) return false
         if (filterKind === "custom" && item.origin !== "User" && item.origin !== "Storage") return false
         var q = searchQuery.trim().toLowerCase()
         if (q) {
@@ -115,6 +116,7 @@ Page {
         running: page.status === PageStatus.Active && Qt.application.active
         onTriggered: {
             page.animT = (Date.now() - page.animStart) / 1000
+            if (D.themeSkits && D.themeSkits() > 1) D.setWake(Math.floor(page.animT / 9))
             previewCanvas.requestPaint()
         }
     }
@@ -359,9 +361,10 @@ Page {
             Repeater {
                 model: [
                     { key: "all",     label: "All" },
-                    { key: "palette", label: "Palettes" },
+                    { key: "palette", label: "Colors" },
                     { key: "rich",    label: "Rich" },
-                    { key: "custom",  label: "Custom" }
+                    { key: "anim",    label: "Anim" },
+                    { key: "custom",  label: "User" }
                 ]
                 delegate: BackgroundItem {
                     width: chipLbl.implicitWidth + 18

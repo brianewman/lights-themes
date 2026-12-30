@@ -36,6 +36,10 @@ ${rawDraw}
   global.LightsDraw = {
     setLanguage: setLanguage,
     setTwelve: setTwelve,
+    setWake: setWake,
+    setWallTime: setWallTime,
+    themeFps: themeFps,
+    themeSkits: themeSkits,
     clearTheme: clearTheme,
     loadThemeJson: loadThemeJson,
     tr: tr, latin: latin, word: word,

@@ -27,6 +27,7 @@ ApplicationWindow {
     readonly property string hookStatus: String(themeStatus.value || "")
     readonly property bool hookReady: hookApi === "json-1"
     readonly property bool hasPhase2: hookCaps.indexOf("scenes") >= 0
+    readonly property bool hasPhase3: hookCaps.indexOf("anim") >= 0
 
     property int previewRev: 0
     property int catalogRev: 0
@@ -96,7 +97,7 @@ ApplicationWindow {
             error: ""
         }
         if (!source) { info.error = "File not found or empty"; return info }
-        if (source.length > 65536) { info.error = "File exceeds 64 KB limit"; return info }
+        if (source.length > 131072) { info.error = "File exceeds 128 KB limit"; return info }
         try {
             var data = JSON.parse(source)
             if (!data || typeof data !== "object" || Array.isArray(data)) { info.error = "Invalid JSON object"; return info }
@@ -104,7 +105,7 @@ ApplicationWindow {
             if (data.name) info.name = String(data.name)
             if (data.author) info.author = String(data.author)
             if (data.description) info.description = String(data.description)
-            info.phase = (data.screens && typeof data.screens === "object") ? 2 : 1
+            info.phase = (data.fps && Number(data.fps) > 0) ? 3 : (data.screens && typeof data.screens === "object") ? 2 : 1
             info.ok = true
         } catch (e) {
             info.error = "Invalid JSON"
@@ -161,7 +162,7 @@ ApplicationWindow {
                 var list = man && man.themes ? man.themes : []
                 for (var i = 0; i < list.length; i++) {
                     var m = list[i]
-                    if (m && m.file) addThemeFromFile(bundledDir + "/" + m.file, m.phase === 2 ? "Phase 2" : "Palette", m)
+                    if (m && m.file) addThemeFromFile(bundledDir + "/" + m.file, m.phase === 3 ? "Animated" : m.phase === 2 ? "Phase 2" : "Palette", m)
                 }
             } catch (e) {}
         })

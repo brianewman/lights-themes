@@ -152,6 +152,30 @@
       "description": "Star Trek LCARS computer interface with classic rounded elbow, segmented color rail, and pill bars.",
       "phase": 2,
       "file": "lcars.json"
+    },
+    {
+      "id": "pacman",
+      "name": "Pac-Man",
+      "author": "Brian Newman",
+      "description": "Animated 1980 arcade maze with chomping Pac-Man, disappearing pellets, ghosts, and power-pellet chase skit.",
+      "phase": 3,
+      "file": "pacman.json"
+    },
+    {
+      "id": "aquarium",
+      "name": "Aquarium",
+      "author": "Brian Newman",
+      "description": "Live reef aquarium with swimming tropical fish, swaying kelp, rising bubbles, and day/night lighting.",
+      "phase": 3,
+      "file": "aquarium.json"
+    },
+    {
+      "id": "castaway",
+      "name": "Johnny Castaway",
+      "author": "Brian Newman",
+      "description": "90s desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky.",
+      "phase": 3,
+      "file": "castaway.json"
     }
   ]
 }

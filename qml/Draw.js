@@ -14,7 +14,13 @@ var BG = DEFAULTS.background, GRID = DEFAULTS.grid, UNLIT = DEFAULTS.unlit
 var WHITE = DEFAULTS.text, GREY = DEFAULTS.muted, LOW = DEFAULTS.low, WARM = DEFAULTS.moon
 var BLUE = DEFAULTS.accent, CORAL = DEFAULTS.warm, YELLOW = DEFAULTS.warn, GREEN = DEFAULTS.ok
 var AMBER = DEFAULTS.alarm, WARN_RGB = [245, 192, 0], APP_TINTS = {}
-var THEME_MAX_BYTES = 65536
+var THEME_MAX_BYTES = 131072
+var WAKE_COUNT = 0
+var WALL_T = undefined
+function setWake(n) { WAKE_COUNT = Math.max(0, Math.floor(Number(n) || 0)) }
+function setWallTime(sec) { WALL_T = (sec === undefined || sec === null) ? undefined : Number(sec) }
+function themeFps() { return richTheme && richTheme.fps ? richTheme.fps : 0 }
+function themeSkits() { return richTheme && richTheme.skits ? richTheme.skits : 0 }
 var richTheme = null
 
 function hexRgb(hex) {
@@ -577,8 +583,8 @@ function signal(ctx, n) {
     if (n.wifi > 0) cells(ctx, FAN, 104, 5, 1, n.wifi)
 }
 // Without n: no signs, and the rest in the middle
-function face(ctx, time, level, colon, n) {
-    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n)) return
+function face(ctx, time, level, colon, n, t) {
+    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T)) return
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -587,7 +593,7 @@ function face(ctx, time, level, colon, n) {
 }
 
 function charge(ctx, time, level, t) {
-    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t)) return
+    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T)) return
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -632,8 +638,8 @@ function callBig(ctx, time, line, letters, blink) {
 // from: the first line shown of a song too long even so
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
-function music(ctx, time, lines, from, skip, loud, most, mode, playing) {
-    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing)) return
+function music(ctx, time, lines, from, skip, loud, most, mode, playing, t) {
+    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -731,8 +737,8 @@ function skyPicture(ctx, code, day, step) {
 var MINUS = ["....","....","....","....","....","####","####"], DEGREE = [".##.","#..#","#..#",".##."]
 // Before the name of a town that was found by the phone's location
 var PIN = [".###.","#####","##.##","#####",".###.",".###.","..#.."]
-function weather(ctx, w, step) {
-    if (richTheme && TR.weather(ctx, richTheme, renderHelpers(), w, step)) return
+function weather(ctx, w, step, t) {
+    if (richTheme && TR.weather(ctx, richTheme, renderHelpers(), w, step, t, WAKE_COUNT, WALL_T)) return
     board(ctx)
     skyPicture(ctx, w.code, w.day, step)
     var v = String(Math.abs(w.now)), wd = wide(BIG, v) + 5 + (w.now < 0 ? 5 : 0), x = Math.floor((30 - wd) / 2) + (w.now < 0 ? 0 : 1)

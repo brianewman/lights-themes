@@ -101,6 +101,7 @@
     <option value="95">Weather: Storm</option>
   </select>
   <label class="chk"><input id="chkNight" type="checkbox"> Night</label>
+  <button id="btnSkit" style="display:none" title="Cycle animated skit">Skit 1/2 &#x21bb;</button>
 </div>
 
 <main id="main" class="with-editor">
@@ -186,6 +187,8 @@
     p1Group.label = PHASE1_ONLY ? "Color Palettes (Dots)" : "Phase 1 — Color Palettes (Dots)";
     var p2Group = document.createElement("optgroup");
     p2Group.label = "Phase 2 — Rich JSON Themes";
+    var p3Group = document.createElement("optgroup");
+    p3Group.label = "Phase 3 — Animated JSON Themes";
 
     Object.keys(PRESETS).forEach(function(id) {
       var p = PRESETS[id];
@@ -194,10 +197,12 @@
       opt.value = id;
       opt.textContent = p.name || id;
       if ((p.phase || 1) === 1) p1Group.appendChild(opt);
-      else if (!PHASE1_ONLY) p2Group.appendChild(opt);
+      else if (!PHASE1_ONLY && p.phase === 2) p2Group.appendChild(opt);
+      else if (!PHASE1_ONLY && p.phase === 3) p3Group.appendChild(opt);
     });
     if (p1Group.children.length) presetSel.appendChild(p1Group);
     if (!PHASE1_ONLY && p2Group.children.length) presetSel.appendChild(p2Group);
+    if (!PHASE1_ONLY && p3Group.children.length) presetSel.appendChild(p3Group);
 
     var customGroup = document.createElement("optgroup");
     customGroup.label = "Custom";
@@ -223,8 +228,28 @@
     canvases[s.id] = document.getElementById("cv-" + s.id);
   });
 
-  var currentFileName = "lcars.json";
+  var currentFileName = "pacman.json";
   var startTime = Date.now();
+  var currentSkit = 0;
+  var btnSkit = document.getElementById("btnSkit");
+
+  function updateSkitBtn() {
+    var n = D.themeSkits ? D.themeSkits() : 0;
+    if (!PHASE1_ONLY && n > 1) {
+      btnSkit.style.display = "inline-block";
+      btnSkit.textContent = "Skit " + ((currentSkit % n) + 1) + "/" + n + " \u21bb";
+    } else {
+      btnSkit.style.display = "none";
+    }
+  }
+  btnSkit.addEventListener("click", function() {
+    var n = D.themeSkits ? D.themeSkits() : 1;
+    currentSkit = (currentSkit + 1) % Math.max(1, n);
+    if (D.setWake) D.setWake(currentSkit);
+    startTime = Date.now();
+    updateSkitBtn();
+    renderAll(0);
+  });
 
   function validateJson(src) {
     var warns = [];
@@ -237,7 +262,8 @@
         }
       }
     }
-    if (src.length > 65536) warns.push("File exceeds 64 KB limit (" + src.length + " bytes).");
+    var maxBytes = PHASE1_ONLY ? 65536 : 131072;
+    if (src.length > maxBytes) warns.push("File exceeds " + (maxBytes / 1024) + " KB limit (" + src.length + " bytes).");
     return { data: data, warns: warns };
   }
 
@@ -249,10 +275,12 @@
       metaLine.textContent = "Default Lights theme";
       sizeLine.textContent = "0 B";
       warningsBox.style.display = "none";
+      updateSkitBtn();
       renderAll(0);
       return;
     }
-    sizeLine.textContent = (src.length < 1024 ? src.length + " B" : (src.length / 1024).toFixed(1) + " KB") + " / 64 KB";
+    var maxKB = PHASE1_ONLY ? 64 : 128;
+    sizeLine.textContent = (src.length < 1024 ? src.length + " B" : (src.length / 1024).toFixed(1) + " KB") + " / " + maxKB + " KB";
     try {
       var check = validateJson(src);
       var phaseMode = PHASE1_ONLY ? "1" : phaseModeEl.value;
@@ -266,10 +294,13 @@
         statusBadge.textContent = "Invalid Theme";
         metaLine.textContent = res.error;
       } else {
+        var isP3 = !!(check.data.fps && Number(check.data.fps) > 0);
         var isP2 = !!(check.data.screens && typeof check.data.screens === "object");
         statusBadge.className = check.warns.length ? "badge warn" : "badge ok";
         if (PHASE1_ONLY) {
           statusBadge.textContent = isP2 ? "Valid Color Palette (extra keys ignored)" : "Valid Color Palette";
+        } else if (isP3) {
+          statusBadge.textContent = phaseMode === "1" ? "Phase 3 (Previewing Phase 1 Colors)" : "Valid Phase 3 Animated (" + check.data.fps + " fps)";
         } else {
           statusBadge.textContent = isP2 ? (phaseMode === "1" ? "Phase 2 (Previewing Phase 1 Colors)" : "Valid Phase 2 JSON") : "Valid Phase 1 Palette";
         }
@@ -288,15 +319,21 @@
       metaLine.textContent = String(e.message || e);
       warningsBox.style.display = "none";
     }
+    currentSkit = 0;
+    if (D.setWake) D.setWake(0);
+    startTime = Date.now();
+    updateSkitBtn();
     renderAll(0);
   }
 
   function renderAll(t) {
     D.setTwelve(document.getElementById("chk12h").checked);
     D.setLanguage(document.getElementById("langSelect").value);
+    if (D.setWallTime) D.setWallTime(t);
     var mode = document.getElementById("musicMode").value;
     var wCode = Number(document.getElementById("weatherCode").value);
-    var now = new Date(); now.setHours(14, 35, 0, 0);
+    var isNight = document.getElementById("chkNight").checked;
+    var now = new Date(); now.setHours(isNight ? 22 : 14, 35, 0, 0);
     var colon = Math.floor(t) % 2 === 0;
     var step = Math.floor(t * 4);
 
@@ -305,14 +342,14 @@
       ctx.clearRect(0, 0, 128, 160);
       fn(ctx);
     }
-    draw("clock", function(ctx) { D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }); });
-    draw("plain", function(ctx) { D.face(ctx, now, 78, colon, null); });
+    draw("clock", function(ctx) { D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }, t); });
+    draw("plain", function(ctx) { D.face(ctx, now, 78, colon, null, t); });
     draw("message", function(ctx) { D.news(ctx, "message", now, D.newsLines("message", "Family: Alex", "WhatsApp"), 0, "2", "#25d366", colon, "WhatsApp"); });
     draw("text", function(ctx) { D.textPage(ctx, now, D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp"), 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp"); });
     draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
     draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
-    draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true); });
-    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: !document.getElementById("chkNight").checked, high: 65, low: 52 }, step); });
+    draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true, t); });
+    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: !isNight, high: 65, low: 52 }, step, t); });
     draw("charge", function(ctx) { D.charge(ctx, now, 68, t); });
     draw("battery", function(ctx) { D.battery(ctx, now, 12); });
     draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon); });
@@ -405,7 +442,7 @@
   });
 
   setInterval(function() { if (document.getElementById("chkAnim").checked) renderAll((Date.now() - startTime) / 1000); }, 125);
-  var defaultId = PHASE1_ONLY ? "aquamarine" : "lcars";
+  var defaultId = PHASE1_ONLY ? "aquamarine" : "pacman";
   presetSel.value = defaultId;
   loadPreset(defaultId);
 })();

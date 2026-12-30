@@ -1,0 +1,1710 @@
+{
+  "version": 1,
+  "id": "pacman",
+  "name": "Pac-Man",
+  "author": "Brian Newman",
+  "description": "Animated 1980 arcade maze with chomping Pac-Man, disappearing pellets, ghosts, and power-pellet chase skit.",
+  "fps": 8,
+  "clock": "wake",
+  "skits": 2,
+  "skitBy": "wake",
+  "palette": {
+    "y": "#ffea00",
+    "r": "#ff1e1e",
+    "p": "#ffb8ff",
+    "c": "#00e8ff",
+    "o": "#ffb852",
+    "b": "#2121de",
+    "e": "#2140ff",
+    "w": "#ffffff",
+    "d": "#ffb897",
+    "g": "#38d840",
+    "k": "#991111"
+  },
+  "colors": {
+    "background": "#000000",
+    "surface": "#090a24",
+    "border": "#2121de",
+    "grid": "#0d0f36",
+    "unlit": "#1a1f52",
+    "text": "#ffffff",
+    "muted": "#8088d8",
+    "accent": "#ffea00",
+    "ok": "#38d840",
+    "warn": "#ffea00",
+    "alarm": "#ffb852",
+    "low": "#ff1e1e",
+    "warm": "#ffb897",
+    "moon": "#ffea00",
+    "apps": {
+      "whatsapp": "#38d840",
+      "telegram": "#00e8ff",
+      "signal": "#5c7cff",
+      "viber": "#ffb8ff",
+      "mail": "#ffea00"
+    }
+  },
+  "pictures": {
+    "pac_open": [
+      "...yyyyyy...",
+      ".yyyyyyyyyy.",
+      ".yyyyyyyy...",
+      "yyyyyyy.....",
+      "yyyyy.......",
+      "yyyy........",
+      "yyyy........",
+      "yyyyy.......",
+      "yyyyyyy.....",
+      ".yyyyyyyy...",
+      ".yyyyyyyyyy.",
+      "...yyyyyy..."
+    ],
+    "pac_mid": [
+      "...yyyyyy...",
+      ".yyyyyyyyyy.",
+      ".yyyyyyyyyy.",
+      "yyyyyyyyyy..",
+      "yyyyyyyy....",
+      "yyyyyy......",
+      "yyyyyy......",
+      "yyyyyyyy....",
+      "yyyyyyyyyy..",
+      ".yyyyyyyyyy.",
+      ".yyyyyyyyyy.",
+      "...yyyyyy..."
+    ],
+    "pac_shut": [
+      "...yyyyyy...",
+      ".yyyyyyyyyy.",
+      ".yyyyyyyyyy.",
+      "yyyyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      ".yyyyyyyyyy.",
+      ".yyyyyyyyyy.",
+      "...yyyyyy..."
+    ],
+    "ghost_1": [
+      "...rrrrrr...",
+      ".rrrrrrrrrr.",
+      ".rrrrrrrrrr.",
+      "rrwwrrrrwwrr",
+      "rwwwerrwwwer",
+      "rwwwerrwwwer",
+      "rrwwrrrrwwrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rr.rrr.rr.rr",
+      "r...rr..r..r"
+    ],
+    "ghost_2": [
+      "...rrrrrr...",
+      ".rrrrrrrrrr.",
+      ".rrrrrrrrrr.",
+      "rrwwrrrrwwrr",
+      "rwwwerrwwwer",
+      "rwwwerrwwwer",
+      "rrwwrrrrwwrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrr.rr.rrr..",
+      ".rr..r..rr.."
+    ],
+    "scared_1": [
+      "...bbbbbb...",
+      ".bbbbbbbbbb.",
+      ".bbbbbbbbbb.",
+      "bbbbbbbbbbbb",
+      "bbbddbbddbbb",
+      "bbbddbbddbbb",
+      "bbbbbbbbbbbb",
+      "bbdbbddbbdbb",
+      "bdbbbdbbbdbb",
+      "bbbbbbbbbbbb",
+      "bb.bbb.bb.bb",
+      "b...bb..b..b"
+    ],
+    "scared_2": [
+      "...wwwwww...",
+      ".wwwwwwwwww.",
+      ".wwwwwwwwww.",
+      "wwwwwwwwwwww",
+      "wwwrrwwrrwww",
+      "wwwrrwwrrwww",
+      "wwwwwwwwwwww",
+      "wwrwwrrwwrww",
+      "wrwwwrwwwrww",
+      "wwwwwwwwwwww",
+      "www.ww.www..",
+      ".ww..w..ww.."
+    ],
+    "cherry": [
+      ".....ggg..",
+      "....g..g..",
+      "...g...g..",
+      "..g....g..",
+      ".rrr..rrr.",
+      "rrwrrrwrrr",
+      "rrrrrkrrrr",
+      "rrrrkrrrrk",
+      ".rrr..rrr.",
+      ".........."
+    ],
+    "pac_life": [
+      "..yyyy..",
+      ".yyyyyy.",
+      "yyyyy...",
+      "yyy.....",
+      "yyy.....",
+      "yyyyy...",
+      ".yyyyyy.",
+      "..yyyy.."
+    ]
+  },
+  "screens": {
+    "face": [
+      {
+        "type": "signal",
+        "x": 8,
+        "y": 9,
+        "w": 112,
+        "style": "bars",
+        "color": "#00e8ff",
+        "offColor": "#1a1f52",
+        "wifiColor": "#ffb8ff",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 22,
+        "text": "1UP",
+        "font": "mono",
+        "size": 9,
+        "align": "left",
+        "color": "#ff1e1e",
+        "anim": {
+          "alpha": {
+            "mode": "blink",
+            "from": 0.25,
+            "to": 1,
+            "period": 0.8
+          }
+        }
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 22,
+        "text": "{day}",
+        "font": "mono",
+        "size": 9,
+        "align": "right",
+        "uppercase": true,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 45,
+        "text": "{hour}{sep}{minute}",
+        "font": "mono",
+        "size": 32,
+        "color": "#ffea00"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 68,
+        "w": 116,
+        "h": 70,
+        "r": 4,
+        "fill": "#000000",
+        "stroke": "#2121de",
+        "strokeWidth": 2
+      },
+      {
+        "type": "rect",
+        "x": 28,
+        "y": 92,
+        "w": 72,
+        "h": 22,
+        "r": 3,
+        "fill": "#000000",
+        "stroke": "#2121de",
+        "strokeWidth": 2
+      },
+      {
+        "type": "rect",
+        "x": 52,
+        "y": 91,
+        "w": 24,
+        "h": 3,
+        "fill": "#ffb8ff"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cherry",
+        "cx": 64,
+        "cy": 103,
+        "scale": 1,
+        "skit": 0
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 103,
+        "text": "READY!",
+        "font": "mono",
+        "size": 9,
+        "color": "#ffea00",
+        "skit": 1,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            2.2
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 103,
+        "text": "200!",
+        "font": "mono",
+        "size": 10,
+        "color": "#00e8ff",
+        "skit": 1,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            2.2,
+            4.5
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 103,
+        "text": "400!",
+        "font": "mono",
+        "size": 10,
+        "color": "#00e8ff",
+        "skit": 1,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            4.5,
+            8
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 28,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            0.33
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 42,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            0.78
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 56,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            1.24
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 70,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            1.7
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 84,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            2.15
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 98,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            2.61
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 110,
+        "cy": 82,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 98,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            4.59
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 84,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            5.05
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 70,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            5.5
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 56,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            5.96
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 42,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            6.42
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 28,
+        "cy": 124,
+        "r": 2,
+        "fill": "#ffb897",
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            6.87
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 18,
+        "y": 82,
+        "frames": [
+          "pac_open",
+          "pac_mid",
+          "pac_shut",
+          "pac_mid"
+        ],
+        "fps": 8,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "autoFlipX": true,
+          "path": [
+            [
+              0,
+              18,
+              82,
+              false
+            ],
+            [
+              3,
+              110,
+              82,
+              false
+            ],
+            [
+              4.2,
+              110,
+              124,
+              true
+            ],
+            [
+              7.2,
+              18,
+              124,
+              true
+            ],
+            [
+              8,
+              18,
+              82,
+              false
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 18,
+        "y": 124,
+        "frames": [
+          "ghost_1",
+          "ghost_2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 8,
+          "path": [
+            [
+              0,
+              38,
+              124
+            ],
+            [
+              0.7,
+              18,
+              124
+            ],
+            [
+              1.5,
+              18,
+              82
+            ],
+            [
+              4.5,
+              110,
+              82
+            ],
+            [
+              5.7,
+              110,
+              124
+            ],
+            [
+              8,
+              38,
+              124
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 18,
+        "y": 124,
+        "frames": [
+          "ghost_1",
+          "ghost_2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "skit": 0,
+        "remap": {
+          "r": "#ffb8ff"
+        },
+        "anim": {
+          "cycle": 8,
+          "path": [
+            [
+              0,
+              62,
+              124
+            ],
+            [
+              1.5,
+              18,
+              124
+            ],
+            [
+              2.3,
+              18,
+              82
+            ],
+            [
+              5.3,
+              110,
+              82
+            ],
+            [
+              6.5,
+              110,
+              124
+            ],
+            [
+              8,
+              62,
+              124
+            ]
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 20,
+        "cy": 82,
+        "r": 4,
+        "fill": "#ffb897",
+        "skit": 1,
+        "anim": {
+          "cycle": 8,
+          "show": [
+            0,
+            2.2
+          ],
+          "alpha": {
+            "mode": "blink",
+            "from": 0.2,
+            "to": 1,
+            "period": 0.35
+          }
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 82,
+        "frames": [
+          "pac_open",
+          "pac_mid",
+          "pac_shut",
+          "pac_mid"
+        ],
+        "fps": 8,
+        "scale": 1,
+        "skit": 1,
+        "anim": {
+          "cycle": 8,
+          "path": [
+            [
+              0,
+              66,
+              82,
+              true
+            ],
+            [
+              2.2,
+              20,
+              82,
+              true
+            ],
+            [
+              5.2,
+              110,
+              82,
+              false
+            ],
+            [
+              6.4,
+              110,
+              124,
+              true
+            ],
+            [
+              8,
+              66,
+              124,
+              true
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 96,
+        "y": 82,
+        "frames": [
+          "ghost_1",
+          "ghost_2"
+        ],
+        "frameSets": {
+          "chase": [
+            "ghost_1",
+            "ghost_2"
+          ],
+          "scared": [
+            "scared_1",
+            "scared_2"
+          ]
+        },
+        "fps": 5,
+        "scale": 1,
+        "skit": 1,
+        "remap": {
+          "r": "#00e8ff"
+        },
+        "anim": {
+          "cycle": 8,
+          "path": [
+            [
+              0,
+              96,
+              82,
+              true,
+              "chase"
+            ],
+            [
+              2.2,
+              54,
+              82,
+              false,
+              "scared"
+            ],
+            [
+              4.6,
+              110,
+              82,
+              false,
+              "scared"
+            ],
+            [
+              5.8,
+              110,
+              124,
+              true,
+              "scared"
+            ],
+            [
+              8,
+              40,
+              124,
+              true,
+              "scared"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 110,
+        "y": 82,
+        "frames": [
+          "ghost_1",
+          "ghost_2"
+        ],
+        "frameSets": {
+          "chase": [
+            "ghost_1",
+            "ghost_2"
+          ],
+          "scared": [
+            "scared_1",
+            "scared_2"
+          ]
+        },
+        "fps": 5,
+        "scale": 1,
+        "skit": 1,
+        "remap": {
+          "r": "#ffb852"
+        },
+        "anim": {
+          "cycle": 8,
+          "path": [
+            [
+              0,
+              110,
+              82,
+              true,
+              "chase"
+            ],
+            [
+              2.2,
+              74,
+              82,
+              false,
+              "scared"
+            ],
+            [
+              4,
+              110,
+              82,
+              false,
+              "scared"
+            ],
+            [
+              5.2,
+              110,
+              124,
+              true,
+              "scared"
+            ],
+            [
+              8,
+              22,
+              124,
+              true,
+              "scared"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "pac_life",
+        "cx": 14,
+        "cy": 149,
+        "scale": 1
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "pac_life",
+        "cx": 26,
+        "cy": 149,
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "x": 120,
+        "y": 149,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 10.5,
+        "align": "right",
+        "color": "$bat",
+        "when": "level"
+      }
+    ],
+    "charge": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 16,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 11,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 32,
+        "text": "{chargeLabel}",
+        "font": "mono",
+        "size": 10,
+        "uppercase": true,
+        "color": "$charge"
+      },
+      {
+        "type": "rect",
+        "x": 12,
+        "y": 54,
+        "w": 104,
+        "h": 42,
+        "r": 4,
+        "fill": "#000000",
+        "stroke": "#2121de",
+        "strokeWidth": 2
+      },
+      {
+        "type": "circle",
+        "cx": 34,
+        "cy": 75,
+        "r": 2,
+        "fill": "#ffb897",
+        "anim": {
+          "cycle": 4,
+          "show": [
+            0,
+            0.8
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 52,
+        "cy": 75,
+        "r": 2,
+        "fill": "#ffb897",
+        "anim": {
+          "cycle": 4,
+          "show": [
+            0,
+            1.5
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 70,
+        "cy": 75,
+        "r": 2,
+        "fill": "#ffb897",
+        "anim": {
+          "cycle": 4,
+          "show": [
+            0,
+            2.2
+          ]
+        }
+      },
+      {
+        "type": "circle",
+        "cx": 88,
+        "cy": 75,
+        "r": 2,
+        "fill": "#ffb897",
+        "anim": {
+          "cycle": 4,
+          "show": [
+            0,
+            2.9
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 24,
+        "y": 75,
+        "frames": [
+          "pac_open",
+          "pac_mid",
+          "pac_shut",
+          "pac_mid"
+        ],
+        "fps": 8,
+        "scale": 1,
+        "anim": {
+          "cycle": 4,
+          "x": {
+            "mode": "loop",
+            "from": 20,
+            "to": 108,
+            "period": 4
+          }
+        }
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 114,
+        "w": 100,
+        "h": 14,
+        "value": "level",
+        "style": "blocks",
+        "cells": 10,
+        "pulse": true,
+        "color": "$charge",
+        "offColor": "$unlit",
+        "borderColor": "$border"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 142,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 16,
+        "color": "$text"
+      }
+    ],
+    "battery": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 11,
+        "color": "$muted"
+      },
+      {
+        "type": "bar",
+        "x": 24,
+        "y": 52,
+        "w": 74,
+        "h": 32,
+        "value": "level",
+        "style": "battery",
+        "cells": 6,
+        "color": "$low",
+        "offColor": "$unlit",
+        "borderColor": "$low"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{pct}",
+        "font": "mono",
+        "size": 22,
+        "color": "$low"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 136,
+        "text": "LOW BATTERY",
+        "font": "mono",
+        "size": 10,
+        "uppercase": true,
+        "color": "$warn"
+      }
+    ],
+    "call": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "circle",
+        "cx": 64,
+        "cy": 56,
+        "r": 22,
+        "fill": "$surface",
+        "stroke": "$ok",
+        "strokeWidth": 2
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 56,
+        "scale": 1.05,
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 94,
+        "text": "{kindLabel}",
+        "font": "mono",
+        "size": 9.5,
+        "uppercase": true,
+        "color": "$ok"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{who}",
+        "font": "mono",
+        "size": 15,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 18,
+        "color": "$text"
+      }
+    ],
+    "news": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 17,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "circle",
+        "cx": 64,
+        "cy": 52,
+        "r": 20,
+        "fill": "$surface",
+        "stroke": "$news",
+        "strokeWidth": 1.8
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 51,
+        "y": 39,
+        "scale": 1,
+        "color": "$app",
+        "when": "appSign"
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 52,
+        "scale": 0.9,
+        "color": "$news",
+        "when": "!appSign,missed"
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 52,
+        "scale": 0.9,
+        "color": "$ok",
+        "when": "!appSign,call"
+      },
+      {
+        "type": "circle",
+        "cx": 81,
+        "cy": 38,
+        "r": 8,
+        "fill": "$news",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 81,
+        "y": 38,
+        "text": "{many}",
+        "font": "mono",
+        "size": 9.5,
+        "color": "$bg",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 86,
+        "text": "{group}",
+        "font": "mono",
+        "size": 10,
+        "maxW": 110,
+        "uppercase": true,
+        "color": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{who}",
+        "font": "mono",
+        "size": 13.5,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "color": "$text",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 98,
+        "text": "{who}",
+        "font": "mono",
+        "size": 14.5,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 17,
+        "color": "$text",
+        "when": "!group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 144,
+        "text": "{kindLabel}",
+        "font": "mono",
+        "size": 9.5,
+        "uppercase": true,
+        "color": "$muted"
+      }
+    ],
+    "textPage": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 15,
+        "text": "{sender}",
+        "font": "mono",
+        "size": 10.5,
+        "align": "left",
+        "maxW": 74,
+        "uppercase": true,
+        "color": "$app"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 15,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 9.5,
+        "align": "right",
+        "color": "$muted"
+      },
+      {
+        "type": "rect",
+        "x": 8,
+        "y": 24,
+        "w": 112,
+        "h": 1,
+        "fill": "$border"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 33,
+        "text": "{group}",
+        "font": "mono",
+        "size": 9.5,
+        "align": "left",
+        "maxW": 108,
+        "uppercase": true,
+        "color": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 10,
+        "y": 47,
+        "w": 108,
+        "h": 86,
+        "font": "mono",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": true,
+        "color": "$text",
+        "markerColor": "$app",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 10,
+        "y": 36,
+        "w": 108,
+        "h": 98,
+        "font": "mono",
+        "size": 10.5,
+        "lineHeight": 14,
+        "uppercase": true,
+        "color": "$text",
+        "markerColor": "$app",
+        "when": "!group"
+      },
+      {
+        "type": "text",
+        "x": 10,
+        "y": 146,
+        "text": "{age}",
+        "font": "mono",
+        "size": 9,
+        "align": "left",
+        "uppercase": true,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 118,
+        "y": 146,
+        "text": "{pageFrac}",
+        "font": "mono",
+        "size": 9,
+        "align": "right",
+        "color": "$accent",
+        "when": "pages"
+      }
+    ],
+    "clear": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 28,
+        "text": "{clearLabel}",
+        "font": "mono",
+        "size": 14,
+        "uppercase": true,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{clearedLabel}",
+        "font": "mono",
+        "size": 15,
+        "uppercase": true,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 58,
+        "text": "{group}",
+        "font": "mono",
+        "size": 10,
+        "maxW": 108,
+        "color": "$accent",
+        "when": "!done,group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 80,
+        "text": "{who}",
+        "font": "mono",
+        "size": 13,
+        "maxW": 108,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 14,
+        "y": 126,
+        "text": "- {yesLabel}",
+        "font": "mono",
+        "size": 10.5,
+        "align": "left",
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 114,
+        "y": 126,
+        "text": "+ {noLabel}",
+        "font": "mono",
+        "size": 10.5,
+        "align": "right",
+        "color": "$text",
+        "when": "!done"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 142,
+        "w": 100,
+        "h": 6,
+        "value": "rest",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$muted",
+        "offColor": "$unlit",
+        "when": "!done,rest"
+      }
+    ],
+    "music": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 16,
+        "text": "{clock}",
+        "font": "mono",
+        "size": 10,
+        "color": "$muted"
+      },
+      {
+        "type": "rect",
+        "x": 14,
+        "y": 28,
+        "w": 100,
+        "h": 20,
+        "r": 4,
+        "fill": "$surface",
+        "stroke": "$musicAccent",
+        "strokeWidth": 1.2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 38,
+        "text": "{musicBadge}",
+        "font": "mono",
+        "size": 9.5,
+        "uppercase": true,
+        "color": "$musicAccent"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 54,
+        "w": 100,
+        "h": 7,
+        "value": "volume",
+        "style": "blocks",
+        "cells": 12,
+        "color": "$warn",
+        "offColor": "$unlit",
+        "when": "volume"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 86,
+        "text": "{song}",
+        "font": "mono",
+        "size": 12,
+        "maxW": 108,
+        "maxLines": 2,
+        "lineHeight": 15,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{artist}",
+        "font": "mono",
+        "size": 10,
+        "maxW": 108,
+        "color": "$accent",
+        "when": "artist"
+      },
+      {
+        "type": "sprite",
+        "x": 34,
+        "y": 142,
+        "frames": [
+          "pac_open",
+          "pac_mid",
+          "pac_shut",
+          "pac_mid"
+        ],
+        "fps": 8,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 20,
+            "to": 108,
+            "period": 6,
+            "autoFlipX": true
+          }
+        }
+      }
+    ],
+    "weather": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "sky",
+        "cx": 64,
+        "cy": 38,
+        "style": "blocky"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 82,
+        "text": "{temp}°",
+        "font": "mono",
+        "size": 30,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 106,
+        "text": "{sky}",
+        "font": "mono",
+        "size": 10,
+        "uppercase": true,
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 124,
+        "text": "H:{high}°  L:{low}°",
+        "font": "mono",
+        "size": 10,
+        "color": "$warm"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 143,
+        "text": "{cityDot}{city}",
+        "font": "mono",
+        "size": 9.5,
+        "maxW": 108,
+        "color": "$muted",
+        "when": "city"
+      }
+    ],
+    "alarm": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 26,
+        "text": "{alarmLabel}",
+        "font": "mono",
+        "size": 11,
+        "uppercase": true,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{alarmTime}",
+        "font": "mono",
+        "size": 30,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 118,
+        "text": "{alarmBelow}",
+        "font": "mono",
+        "size": 11,
+        "maxW": 108,
+        "uppercase": true,
+        "color": "$text"
+      }
+    ],
+    "countdown": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 4,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 56,
+        "text": "{seconds}",
+        "font": "mono",
+        "size": 40,
+        "color": "$accent"
+      },
+      {
+        "type": "bar",
+        "x": 16,
+        "y": 100,
+        "w": 96,
+        "h": 10,
+        "value": "countdown",
+        "style": "blocks",
+        "cells": 10,
+        "color": "$warn",
+        "offColor": "$unlit"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 132,
+        "text": "LIGHTS",
+        "font": "mono",
+        "size": 11,
+        "uppercase": true,
+        "color": "$muted"
+      }
+    ]
+  }
+}

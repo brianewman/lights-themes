@@ -31,9 +31,9 @@ function paint(ctx, D, screenId, t) {
     var step = Math.floor(t * 4)
 
     if (screenId === "clock") {
-        D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 })
+        D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }, t)
     } else if (screenId === "plain") {
-        D.face(ctx, now, 78, colon, null)
+        D.face(ctx, now, 78, colon, null, t)
     } else if (screenId === "message") {
         var nl = D.newsLines("message", "Family: Alex", "WhatsApp")
         D.news(ctx, "message", now, nl, 0, "2", "#25d366", colon, "WhatsApp")
@@ -51,9 +51,9 @@ function paint(ctx, D, screenId, t) {
         var mIdx = Math.floor(t / 3) % modes.length
         var mode = modes[mIdx]
         var loud = mode === "volume" ? 10 : -1
-        D.music(ctx, now, mus, 0, 0, loud, 15, mode, true)
+        D.music(ctx, now, mus, 0, 0, loud, 15, mode, true, t)
     } else if (screenId === "weather") {
-        D.weather(ctx, { city: "Seattle", here: true, now: 61, code: 61, day: true, high: 65, low: 52 }, step)
+        D.weather(ctx, { city: "Seattle", here: true, now: 61, code: 61, day: true, high: 65, low: 52 }, step, t)
     } else if (screenId === "charge") {
         D.charge(ctx, now, 68, t)
     } else if (screenId === "battery") {
@@ -68,6 +68,6 @@ function paint(ctx, D, screenId, t) {
         var sec = 10 - (Math.floor(t) % 10)
         D.countdown(ctx, sec)
     } else {
-        D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 })
+        D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }, t)
     }
 }

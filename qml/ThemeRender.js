@@ -5,12 +5,15 @@
 // bitmap fonts / pixel pictures, and bounded per-screen lists of declarative primitives.
 // Strictly ES5 / QtQuick 2.6 Canvas 2D compatible (128 x 160).
 
-var MAX_ELEMENTS = 48
+var MAX_ELEMENTS = 64
 var MAX_FONTS = 4
 var MAX_GLYPHS = 128
 var MAX_GLYPH_DIM = 12
-var MAX_PICTURES = 24
-var MAX_PIC_DIM = 24
+var MAX_PICTURES = 64
+var MAX_PIC_DIM = 64
+var MAX_PARTICLES = 16
+var MAX_FPS = 10
+var MAX_PALETTE = 64
 
 function pickHex(obj, key, fallback) {
     var v = obj && typeof obj[key] === "string" ? obj[key].trim() : ""
@@ -63,6 +66,21 @@ function parsePictures(raw) {
         count++
     }
     return pics
+}
+
+function parsePalette(raw) {
+    var out = {}, count = 0
+    if (!raw || typeof raw !== "object") return out
+    for (var k in raw) {
+        if (count >= MAX_PALETTE) break
+        if (k.length !== 1 || k === "." || k === " ") continue
+        var v = typeof raw[k] === "string" ? raw[k].trim() : ""
+        if (/^#[0-9a-fA-F]{6}$/.test(v) || v.charAt(0) === "$") {
+            out[k] = v.charAt(0) === "#" ? v.toLowerCase() : v
+            count++
+        }
+    }
+    return out
 }
 
 function parseElements(arr) {
@@ -119,6 +137,11 @@ function parseConfig(data, pal) {
         },
         fonts: parseFonts(data.fonts),
         pictures: parsePictures(data.pictures),
+        palette: parsePalette(data.palette),
+        fps: Math.floor(clamp(data.fps, 0, MAX_FPS, 0)),
+        clock: data.clock === "wall" ? "wall" : "wake",
+        skits: Math.floor(clamp(data.skits, 0, 16, 0)),
+        skitBy: data.skitBy === "minute" ? "minute" : "wake",
         scanlines: clamp(data.scanlines, 0, 0.6, 0),
         common: parseElements(data.common) || [],
         screens: screens
@@ -301,19 +324,193 @@ function drawHandset(ctx, cx, cy, s, color) {
     ctx.restore()
 }
 
-function drawPicture(ctx, T, rows, cx, cy, scale) {
+function drawPicture(ctx, T, rows, cx, cy, scale, opts) {
     if (!rows || !rows.length) return
     scale = Math.max(1, Math.min(4, Math.round(scale || 2)))
     var h = rows.length, w = rows[0].length
-    var ox = Math.round(cx - (w * scale) / 2), oy = Math.round(cy - (h * scale) / 2)
-    var pal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "c": T.c.warm, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
+    var centered = !opts || opts.centered !== false
+    var flipX = !!(opts && opts.flipX), flipY = !!(opts && opts.flipY)
+    var remap = opts && opts.remap && typeof opts.remap === "object" ? opts.remap : null
+    var st = opts && opts.st ? opts.st : { colors: {} }
+    var ox = centered ? Math.round(cx - (w * scale) / 2) : Math.round(cx)
+    var oy = centered ? Math.round(cy - (h * scale) / 2) : Math.round(cy)
+    var basePal = { "#": T.c.text, "w": T.c.text, "a": T.c.accent, "c": T.c.warm, "y": T.c.warn, "g": T.c.ok, "r": T.c.low, "m": T.c.muted, "o": T.c.alarm, "b": T.c.bg }
     for (var j = 0; j < h; j++) {
-        var row = rows[j]
-        for (var k = 0; k < row.length; k++) {
-            var ch = row.charAt(k)
+        var row = rows[flipY ? h - 1 - j : j]
+        var rw = row.length
+        for (var k = 0; k < rw; k++) {
+            var ch = row.charAt(flipX ? rw - 1 - k : k)
             if (ch === "." || ch === " ") continue
-            ctx.fillStyle = pal[ch] || T.c.text
+            var spec = (remap && remap[ch]) || (T.palette && T.palette[ch]) || basePal[ch]
+            ctx.fillStyle = spec ? (spec.charAt(0) === "$" ? resolveColor(T, spec, st, T.c.text) : spec) : T.c.text
             ctx.fillRect(ox + k * scale, oy + j * scale, scale, scale)
+        }
+    }
+}
+
+// ---------- Declarative Animation Evaluators (Pure, Stateless, Bounded) ----------
+
+function animTime(T, st) {
+    if (T.clock === "wall") {
+        if (st.wallT !== undefined && st.wallT !== null) return st.wallT
+        return (Date.now() / 1000) % 86400
+    }
+    return st.t || 0
+}
+
+function evalSkit(e, st) {
+    if (e.skit === undefined || e.skit === null) return true
+    if (typeof e.skit === "number") return st.skit === e.skit
+    if (Array.isArray(e.skit)) return e.skit.indexOf(st.skit) >= 0
+    return true
+}
+
+function evalShow(show, ct) {
+    if (!Array.isArray(show) || !show.length) return true
+    if (typeof show[0] === "number") return ct >= show[0] && ct < (show[1] !== undefined ? show[1] : 1e9)
+    for (var i = 0; i < show.length; i++) {
+        var seg = show[i]
+        if (Array.isArray(seg) && ct >= seg[0] && ct < (seg[1] !== undefined ? seg[1] : 1e9)) return true
+    }
+    return false
+}
+
+function evalTrack(tr, t) {
+    var from = Number(tr.from) || 0, to = tr.to !== undefined ? Number(tr.to) : from
+    var period = Math.max(0.1, Number(tr.period) || 4)
+    var phase = Number(tr.phase) || 0
+    var mode = tr.mode || "loop"
+    var u = ((t / period + phase) % 1 + 1) % 1
+    if (mode === "pingpong") {
+        var p = u < 0.5 ? u * 2 : (1 - u) * 2
+        return { v: from + (to - from) * p, dir: u < 0.5 ? 1 : -1 }
+    }
+    if (mode === "sin") {
+        var s = 0.5 + 0.5 * Math.sin((t / period + phase) * Math.PI * 2)
+        return { v: from + (to - from) * s, dir: 0 }
+    }
+    if (mode === "blink") {
+        return { v: u < 0.5 ? to : from, dir: 0 }
+    }
+    return { v: from + (to - from) * u, dir: to >= from ? 1 : -1 }
+}
+
+function evalPath(path, ct) {
+    if (!Array.isArray(path) || !path.length) return null
+    if (path.length === 1 || ct <= path[0][0]) {
+        var k = path[0]
+        return { x: Number(k[1]) || 0, y: Number(k[2]) || 0, flipX: typeof k[3] === "boolean" ? k[3] : null, frameSet: typeof k[4] === "string" ? k[4] : null, dir: 0 }
+    }
+    var last = path[path.length - 1]
+    if (ct >= last[0]) {
+        return { x: Number(last[1]) || 0, y: Number(last[2]) || 0, flipX: typeof last[3] === "boolean" ? last[3] : null, frameSet: typeof last[4] === "string" ? last[4] : null, dir: 0 }
+    }
+    for (var i = 0; i < path.length - 1; i++) {
+        var a = path[i], b = path[i + 1]
+        if (ct >= a[0] && ct <= b[0]) {
+            var span = Math.max(0.0001, b[0] - a[0])
+            var f = (ct - a[0]) / span
+            var ax = Number(a[1]) || 0, ay = Number(a[2]) || 0
+            var bx = Number(b[1]) || 0, by = Number(b[2]) || 0
+            var dx = bx - ax
+            return {
+                x: ax + dx * f,
+                y: ay + (by - ay) * f,
+                flipX: typeof a[3] === "boolean" ? a[3] : null,
+                frameSet: typeof a[4] === "string" ? a[4] : null,
+                dir: dx < -0.01 ? -1 : dx > 0.01 ? 1 : 0
+            }
+        }
+    }
+    return null
+}
+
+function evalAnim(e, T, st) {
+    var out = {
+        visible: true,
+        x: Number(e.x) || 0,
+        y: Number(e.y) || 0,
+        cx: Number(e.cx) || 0,
+        cy: Number(e.cy) || 0,
+        flipX: !!e.flipX,
+        flipY: !!e.flipY,
+        frameSet: null,
+        alpha: e.alpha !== undefined ? clamp(e.alpha, 0, 1, 1) : 1
+    }
+    var a = e.anim
+    if (!a || typeof a !== "object") return out
+    var t = animTime(T, st)
+    var cycle = Math.max(0.1, Number(a.cycle) || 10)
+    var ct = ((t % cycle) + cycle) % cycle
+    if (a.show && !evalShow(a.show, ct)) { out.visible = false; return out }
+    if (a.path) {
+        var pt = evalPath(a.path, ct)
+        if (pt) {
+            out.x = pt.x; out.y = pt.y; out.cx = pt.x; out.cy = pt.y
+            if (pt.flipX !== null) out.flipX = pt.flipX
+            else if (a.autoFlipX && pt.dir !== 0) out.flipX = pt.dir < 0
+            if (pt.frameSet) out.frameSet = pt.frameSet
+        }
+    }
+    if (a.x && typeof a.x === "object") {
+        var tx = evalTrack(a.x, t)
+        if (a.x.relative) { out.x += tx.v; out.cx += tx.v } else { out.x = tx.v; out.cx = tx.v }
+        if ((a.x.autoFlipX || a.autoFlipX) && tx.dir !== 0) {
+            var goingLeft = (Number(a.x.to) >= Number(a.x.from)) ? (tx.dir < 0) : (tx.dir > 0)
+            out.flipX = a.x.invertFlip ? !goingLeft : goingLeft
+        }
+    }
+    if (a.y && typeof a.y === "object") {
+        var ty = evalTrack(a.y, t)
+        if (a.y.relative) { out.y += ty.v; out.cy += ty.v } else { out.y = ty.v; out.cy = ty.v }
+    }
+    if (a.alpha && typeof a.alpha === "object") {
+        out.alpha = clamp(evalTrack(a.alpha, t).v, 0, 1, out.alpha)
+    }
+    return out
+}
+
+function drawSpriteEl(ctx, T, e, st, tr) {
+    var list = (tr.frameSet && e.frameSets && Array.isArray(e.frameSets[tr.frameSet]) && e.frameSets[tr.frameSet].length)
+             ? e.frameSets[tr.frameSet] : e.frames
+    if (!Array.isArray(list) || !list.length) return
+    var t = animTime(T, st)
+    var fps = Math.max(0.25, Number(e.fps) || 4)
+    var idx = Math.floor(Math.max(0, t * fps + (Number(e.phase) || 0))) % list.length
+    var key = String(list[idx] || "").toLowerCase()
+    var rows = T.pictures[key]
+    if (!rows) return
+    drawPicture(ctx, T, rows, tr.x, tr.y, Number(e.scale) || 1, {
+        centered: e.centered !== false,
+        flipX: tr.flipX,
+        flipY: tr.flipY,
+        remap: e.remap,
+        st: st
+    })
+}
+
+function drawParticlesEl(ctx, T, e, st) {
+    var x = Number(e.x) || 0, y = Number(e.y) || 0, w = Math.max(4, Number(e.w) || 128), h = Math.max(4, Number(e.h) || 100)
+    var count = Math.max(1, Math.min(MAX_PARTICLES, Math.floor(Number(e.count) || 8)))
+    var vx = Number(e.vx) || 0, vy = e.vy !== undefined ? Number(e.vy) : -16
+    var sway = Number(e.sway) || 0, size = Math.max(1, Math.min(6, Number(e.size) || 2))
+    var seed = Number(e.seed) || 1, shape = e.shape || "circle"
+    var col = resolveColor(T, e.color, st, T.c.accent)
+    var t = animTime(T, st)
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1
+    for (var i = 0; i < count; i++) {
+        var r1 = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453; r1 -= Math.floor(r1)
+        var r2 = Math.sin((i + 1) * 39.3468 + seed * 11.135) * 43758.5453; r2 -= Math.floor(r2)
+        var r3 = 0.7 + 0.6 * ((i * 37 + seed * 13) % 10) / 10
+        var px = x + (((r1 * w + vx * r3 * t) % w) + w) % w + (sway ? Math.sin(t * 2.4 + i * 1.9) * sway : 0)
+        var py = y + (((r2 * h + vy * r3 * t) % h) + h) % h
+        var sz = size * (0.75 + 0.5 * ((i + seed) % 2))
+        if (shape === "ring") {
+            ctx.beginPath(); ctx.arc(px, py, sz, 0, Math.PI * 2); ctx.stroke()
+        } else if (shape === "square") {
+            ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), Math.round(sz), Math.round(sz))
+        } else {
+            ctx.beginPath(); ctx.arc(px, py, sz / 2, 0, Math.PI * 2); ctx.fill()
         }
     }
 }
@@ -798,19 +995,25 @@ function drawMessagesEl(ctx, T, D, e, st) {
 }
 
 function drawElement(ctx, T, D, e, st) {
-    if (!evalWhen(e.when, st)) return
+    if (!evalWhen(e.when, st) || !evalSkit(e, st)) return
+    var tr = evalAnim(e, T, st)
+    if (!tr.visible) return
     var type = e.type
-    if (e.alpha !== undefined) ctx.globalAlpha = clamp(e.alpha, 0, 1, 1)
+    ctx.globalAlpha = tr.alpha
 
     if (type === "rect") {
-        var rx = Number(e.x) || 0, ry = Number(e.y) || 0, rw = Number(e.w) || 0, rh = Number(e.h) || 0
+        var rx = tr.x, ry = tr.y, rw = Number(e.w) || 0, rh = Number(e.h) || 0
         roundRect(ctx, rx, ry, rw, rh, Number(e.r) || 0)
         if (e.fill) { ctx.fillStyle = resolveColor(T, e.fill, st, T.c.surface); ctx.fill() }
         if (e.stroke) { ctx.strokeStyle = resolveColor(T, e.stroke, st, T.c.border); ctx.lineWidth = Number(e.strokeWidth) || 1; ctx.stroke() }
     } else if (type === "circle") {
-        ctx.beginPath(); ctx.arc(Number(e.cx) || 0, Number(e.cy) || 0, Number(e.r) || 2, 0, Math.PI * 2)
+        ctx.beginPath(); ctx.arc(tr.cx, tr.cy, Number(e.r) || 2, 0, Math.PI * 2)
         if (e.fill) { ctx.fillStyle = resolveColor(T, e.fill, st, T.c.accent); ctx.fill() }
         if (e.stroke) { ctx.strokeStyle = resolveColor(T, e.stroke, st, T.c.border); ctx.lineWidth = Number(e.strokeWidth) || 1; ctx.stroke() }
+    } else if (type === "sprite") {
+        drawSpriteEl(ctx, T, e, st, tr)
+    } else if (type === "particles") {
+        drawParticlesEl(ctx, T, e, st)
     } else if (type === "text") {
         var s = formatText(e.text, st, D)
         if (e.uppercase || e.font === "bitmap") s = D.latin(s)
@@ -820,7 +1023,7 @@ function drawElement(ctx, T, D, e, st) {
         if (e.suffix) s = s + String(e.suffix)
         var col = resolveColor(T, e.color, st, T.c.text)
         var align = e.align || "center", base = e.baseline || "middle"
-        var tx = Number(e.x) || 0, ty = Number(e.y) || 0
+        var tx = tr.x, ty = tr.y
         if (e.font === "bitmap" && e.fontName && T.fonts[e.fontName]) {
             var bm = T.fonts[e.fontName], sx = Number(e.scaleX) || Number(e.scale) || 1, sy = Number(e.scaleY) || sx
             if (e.maxLines && Number(e.maxLines) > 1) {
@@ -884,7 +1087,9 @@ function drawElement(ctx, T, D, e, st) {
         } else if (ik === "handset") {
             drawHandset(ctx, Number(e.cx) || 64, Number(e.cy) || 46, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.ok))
         } else if (ik === "picture" && e.name && T.pictures[String(e.name).toLowerCase()]) {
-            drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], Number(e.cx) || 64, Number(e.cy) || 48, Number(e.scale) || 2)
+            drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], tr.cx || 64, tr.cy || 48, Number(e.scale) || 2, {
+                centered: e.centered !== false, flipX: tr.flipX, flipY: tr.flipY, remap: e.remap, st: st
+            })
         }
     } else if (type === "messages") {
         drawMessagesEl(ctx, T, D, e, st)
@@ -912,14 +1117,18 @@ function renderScene(ctx, T, D, screenName, st) {
 
 // ---------- State Builders for the 11 Lights Screens ----------
 
-function baseState(T, D, time, level) {
+function baseState(T, D, time, level, t, wake, wallT) {
     var lvl = level !== undefined && level !== null ? level : -1
     var low = lvl >= 0 && lvl <= 15, full = lvl >= 100
-    var h = time ? D.hour(time.getHours()) : "", m = time ? D.two(time.getMinutes()) : ""
+    var hr = time ? time.getHours() : 12
+    var isNight = hr < 6 || hr >= 20
+    var h = time ? D.hour(hr) : "", m = time ? D.two(time.getMinutes()) : ""
+    var wk = wake || 0
+    var skit = T.skits > 0 ? ((T.skitBy === "minute" && time ? time.getMinutes() : wk) % T.skits) : 0
     return {
-        t: 0, step: 0, signal: null, weather: null, letter: null, part: 0, app: "",
+        t: t || 0, wallT: wallT, wake: wk, skit: skit, step: 0, signal: null, weather: null, letter: null, part: 0, app: "",
         metrics: { level: lvl >= 0 ? lvl / 100 : 0, rest: 1, volume: 0, countdown: 0 },
-        flags: { level: lvl >= 0, low: low, full: full, shortHour: h.length === 1, alert: false, colon: true, blink: true },
+        flags: { level: lvl >= 0, low: low, full: full, shortHour: h.length === 1, alert: false, colon: true, blink: true, night: isNight, day: !isNight },
         vars: {
             clock: time ? D.clock(time) : "",
             hour: h,
@@ -956,8 +1165,8 @@ function setAlertColors(T, st, on, col) {
     }
 }
 
-function face(ctx, T, D, time, level, colon, n) {
-    var st = baseState(T, D, time, level)
+function face(ctx, T, D, time, level, colon, n, t, wake, wallT) {
+    var st = baseState(T, D, time, level, t, wake, wallT)
     st.signal = n
     st.flags.signal = !!n
     st.flags.colon = !!colon
@@ -967,10 +1176,9 @@ function face(ctx, T, D, time, level, colon, n) {
     return renderScene(ctx, T, D, "face", st)
 }
 
-function charge(ctx, T, D, time, level, t) {
+function charge(ctx, T, D, time, level, t, wake, wallT) {
     var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level))
-    var st = baseState(T, D, time, pct)
-    st.t = t || 0
+    var st = baseState(T, D, time, pct, t, wake, wallT)
     st.flags.blink = Math.floor(st.t * 2) % 2 === 0
     st.vars.chargeLabel = pct >= 100 ? "FULL" : "CHARGING"
     return renderScene(ctx, T, D, "charge", st)
@@ -1048,8 +1256,8 @@ function clear(ctx, T, D, lines, done, rest) {
     return renderScene(ctx, T, D, "clear", st)
 }
 
-function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
-    var st = baseState(T, D, time, -1)
+function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT) {
+    var st = baseState(T, D, time, -1, t, wake, wallT)
     var isVol = loud >= 0 && most > 0
     var m = mode || "track"
     st.flags.volume = isVol; st.flags.pause = !isVol && m === "pause"
@@ -1072,11 +1280,11 @@ function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing) {
     return renderScene(ctx, T, D, "music", st)
 }
 
-function weather(ctx, T, D, w, step) {
-    var st = baseState(T, D, null, -1)
+function weather(ctx, T, D, w, step, t, wake, wallT) {
+    var st = baseState(T, D, null, -1, t !== undefined ? t : ((step || 0) / 4), wake, wallT)
     st.weather = w; st.step = step || 0
     var k = D.sky(w.code)
-    st.flags.here = !!w.here; st.flags.day = !!w.day; st.flags.city = !!w.city
+    st.flags.here = !!w.here; st.flags.day = !!w.day; st.flags.night = !w.day; st.flags.city = !!w.city
     st.vars.temp = String(w.now)
     st.vars.high = String(w.high)
     st.vars.low = String(w.low)
