@@ -23,11 +23,11 @@ Page {
     readonly property var selectedItem: selectedIndex >= 0 && selectedIndex < filtered.count ? filtered.get(selectedIndex) : null
     readonly property bool isApplied: selectedItem ? selectedItem.path === app.activePath : (app.activePath === "")
 
-    function formatHookStatus(s) {
-        if (!s || s === "builtin") return "Dots"
-        if (s.indexOf("ok") === 0) return "Applied"
+    function headerStatus() {
+        if (!app.hookReady) return "No hook"
+        var s = app.hookStatus || ""
         if (s.indexOf("error") === 0) return s.replace(/^error\s+\S+:\s*/, "Error: ")
-        return s
+        return app.hasPhase2 ? "Full themes" : "Palette mode"
     }
 
     function matchesFilter(item) {
@@ -151,11 +151,9 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignRight
                 font.pixelSize: Theme.fontSizeExtraSmall
-                color: app.hookReady ? Theme.secondaryHighlightColor : "#ffaa33"
+                color: !app.hookReady ? "#ffaa33" : (app.hookStatus.indexOf("error") === 0 ? "#ff6666" : Theme.secondaryHighlightColor)
                 truncationMode: TruncationMode.Fade
-                text: app.hookReady
-                    ? ((app.hasPhase2 ? "Full" : "Colors") + " \u2022 " + page.formatHookStatus(app.hookStatus))
-                    : "No hook"
+                text: page.headerStatus()
             }
 
             Rectangle {
