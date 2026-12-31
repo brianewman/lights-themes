@@ -1310,6 +1310,10 @@ function weather(ctx, T, D, w, step, t, wake, wallT) {
     st.weather = w; st.step = step || 0
     var k = D.sky(w.code)
     st.flags.here = !!w.here; st.flags.day = !!w.day; st.flags.night = !w.day; st.flags.city = !!w.city
+    st.flags.clear = k === "clear"; st.flags.partly = k === "partly"; st.flags.cloud = k === "cloud"
+    st.flags.fog = k === "fog"; st.flags.rain = k === "rain"; st.flags.snow = k === "snow"; st.flags.storm = k === "storm"
+    st.flags.cloudy = k === "cloud" || k === "fog" || k === "rain" || k === "snow" || k === "storm"
+    st.flags.wet = k === "rain" || k === "storm"
     st.vars.temp = String(w.now)
     st.vars.high = String(w.high)
     st.vars.low = String(w.low)

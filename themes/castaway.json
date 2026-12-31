@@ -22,7 +22,9 @@
     "m": "#7a8c9e",
     "y": "#ffe44d",
     "p": "#d4b483",
-    "c": "#5ce8ff"
+    "c": "#5ce8ff",
+    "o": "#ff8c2a",
+    "l": "#9bb4cc"
   },
   "colors": {
     "background": "#0c203a",
@@ -353,6 +355,57 @@
       "..rr.rr.....",
       "..ff.ff.....",
       "..ff.ff....."
+    ],
+    "j_umbrella": [
+      "..gggggggg..",
+      ".ggggeeeggg.",
+      "gg...tt...gg",
+      ".....tt.....",
+      "...fftt.....",
+      "..ffktt.....",
+      "...kktt.....",
+      "..fffff.....",
+      "..rrrrr.....",
+      "..rr.rr.....",
+      "..ff.ff.....",
+      "..ff.ff....."
+    ],
+    "snowman": [
+      "....wwww....",
+      "...wkwwkw...",
+      "...wwowww...",
+      "....wwww....",
+      "..wwwwwwww..",
+      "..wwwkwwww..",
+      "..wwwwwwww..",
+      ".wwwwwwwwww.",
+      ".wwwwkwwwww.",
+      "..wwwwwwww.."
+    ],
+    "dark_cloud": [
+      "....llllll......",
+      "..llllllllll....",
+      ".llllmmmmmmmm...",
+      "lllmmmmmmmmmmm..",
+      ".mmmmmmmmmmmm..."
+    ],
+    "bolt_s": [
+      "...yyy..",
+      "..yyy...",
+      ".yyyyy..",
+      "yyyyyy..",
+      "..yyy...",
+      ".yyy....",
+      "yy......"
+    ],
+    "snow_island": [
+      "..............wwwwwwwwwwwwwwwwww..............",
+      ".........wwwwwwwwwwwwwwwwwwwwwwwwwwww.........",
+      "......wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww......",
+      "....wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....",
+      "..sswwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwss..",
+      ".sssssddddssssssssssssssssssssssssddddsssssss.",
+      "dddddddddddddddddddddddddddddddddddddddddddddd"
     ]
   },
   "screens": {
@@ -1992,59 +2045,491 @@
     "weather": [
       {
         "type": "rect",
-        "x": 3,
-        "y": 3,
-        "w": 122,
-        "h": 154,
-        "r": 6,
-        "fill": "$bg",
-        "stroke": "$borderState",
-        "strokeWidth": 1.5
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 116,
+        "fill": "#2476c8",
+        "when": "day,!cloudy"
       },
       {
-        "type": "sky",
-        "cx": 64,
-        "cy": 38,
-        "style": "vector"
+        "type": "rect",
+        "x": 0,
+        "y": 80,
+        "w": 128,
+        "h": 36,
+        "fill": "#469ce0",
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 116,
+        "fill": "#2c4159",
+        "when": "day,cloudy,!storm"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 116,
+        "fill": "#182334",
+        "when": "day,storm"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 116,
+        "fill": "#08142b",
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 116,
+        "fill": "#0b1322",
+        "when": "night,cloudy"
+      },
+      {
+        "type": "particles",
+        "x": 4,
+        "y": 6,
+        "w": 120,
+        "h": 86,
+        "count": 10,
+        "vx": 0,
+        "vy": 0,
+        "size": 1.5,
+        "shape": "square",
+        "color": "#ffe44d",
+        "alpha": 0.7,
+        "seed": 5,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "sun_s",
+        "cx": 110,
+        "cy": 18,
+        "scale": 1,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "moon_s",
+        "cx": 110,
+        "cy": 18,
+        "scale": 1,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cloud",
+        "cx": 24,
+        "cy": 20,
+        "scale": 1,
+        "when": "partly",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": -16,
+            "to": 144,
+            "period": 22
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cloud",
+        "cx": 92,
+        "cy": 84,
+        "scale": 1,
+        "when": "partly",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": 144,
+            "to": -16,
+            "period": 28
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "dark_cloud",
+        "cx": 26,
+        "cy": 18,
+        "scale": 1,
+        "when": "cloudy",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": -16,
+            "to": 144,
+            "period": 18
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "dark_cloud",
+        "cx": 96,
+        "cy": 86,
+        "scale": 1,
+        "when": "cloudy",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": 144,
+            "to": -16,
+            "period": 24
+          }
+        }
       },
       {
         "type": "text",
         "x": 64,
-        "y": 82,
+        "y": 30,
         "text": "{temp}°",
         "font": "sans",
-        "size": 30,
-        "color": "$text"
+        "size": 28,
+        "color": "#ffffff",
+        "glowColor": "#061529"
       },
       {
         "type": "text",
         "x": 64,
-        "y": 106,
+        "y": 52,
         "text": "{sky}",
         "font": "sans",
-        "size": 10,
+        "size": 9.5,
         "uppercase": true,
-        "color": "$accent"
+        "color": "#ffe44d"
       },
       {
         "type": "text",
         "x": 64,
-        "y": 124,
+        "y": 66,
         "text": "H:{high}°  L:{low}°",
         "font": "sans",
-        "size": 10,
-        "color": "$warm"
+        "size": 9.5,
+        "color": "#f2c97d"
       },
       {
         "type": "text",
         "x": 64,
-        "y": 143,
+        "y": 79,
         "text": "{cityDot}{city}",
         "font": "sans",
-        "size": 9.5,
-        "maxW": 108,
-        "color": "$muted",
+        "size": 9,
+        "maxW": 112,
+        "color": "#d6ebff",
         "when": "city"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 116,
+        "w": 128,
+        "h": 44,
+        "fill": "#13529e",
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 116,
+        "w": 128,
+        "h": 44,
+        "fill": "#13355c",
+        "when": "day,cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 116,
+        "w": 128,
+        "h": 44,
+        "fill": "#0a254d",
+        "when": "night"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 22,
+        "cy": 125,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 18,
+            "to": 28,
+            "period": 2.6
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 104,
+        "cy": 127,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 98,
+            "to": 108,
+            "period": 3,
+            "phase": 0.5
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wave",
+        "cx": 64,
+        "cy": 149,
+        "scale": 1,
+        "anim": {
+          "x": {
+            "mode": "sin",
+            "from": 56,
+            "to": 72,
+            "period": 3.6
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "island",
+        "cx": 64,
+        "cy": 131,
+        "scale": 1,
+        "when": "!snow"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "snow_island",
+        "cx": 64,
+        "cy": 131,
+        "scale": 1,
+        "when": "snow"
+      },
+      {
+        "type": "sprite",
+        "x": 54,
+        "y": 120,
+        "frames": [
+          "palm_1",
+          "palm_2"
+        ],
+        "fps": 2,
+        "scale": 1,
+        "when": "!wet"
+      },
+      {
+        "type": "sprite",
+        "x": 54,
+        "y": 120,
+        "frames": [
+          "palm_1",
+          "palm_2"
+        ],
+        "fps": 5,
+        "scale": 1,
+        "when": "wet"
+      },
+      {
+        "type": "sprite",
+        "x": 74,
+        "y": 126,
+        "frames": [
+          "j_nap1",
+          "j_nap2"
+        ],
+        "fps": 1,
+        "scale": 1,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "j_stand",
+        "cx": 74,
+        "cy": 124,
+        "scale": 1,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "j_stand",
+        "cx": 74,
+        "cy": 124,
+        "scale": 1,
+        "when": "cloud"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "j_stand",
+        "cx": 74,
+        "cy": 124,
+        "scale": 1,
+        "when": "fog"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "j_umbrella",
+        "cx": 74,
+        "cy": 123,
+        "scale": 1,
+        "when": "rain"
+      },
+      {
+        "type": "sprite",
+        "x": 74,
+        "y": 124,
+        "frames": [
+          "j_wave1",
+          "j_wave2"
+        ],
+        "fps": 6,
+        "scale": 1,
+        "when": "storm"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "snowman",
+        "cx": 80,
+        "cy": 124,
+        "scale": 1,
+        "when": "snow"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 124,
+        "frames": [
+          "j_wave1",
+          "j_wave2"
+        ],
+        "fps": 3,
+        "scale": 1,
+        "when": "snow"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 108,
+        "w": 72,
+        "h": 4,
+        "r": 2,
+        "fill": "#d0e0f0",
+        "alpha": 0.45,
+        "when": "fog",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 4,
+            "to": 50,
+            "period": 7
+          }
+        }
+      },
+      {
+        "type": "rect",
+        "x": 32,
+        "y": 120,
+        "w": 82,
+        "h": 4,
+        "r": 2,
+        "fill": "#d0e0f0",
+        "alpha": 0.4,
+        "when": "fog",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 42,
+            "to": 4,
+            "period": 8
+          }
+        }
+      },
+      {
+        "type": "particles",
+        "x": 0,
+        "y": 78,
+        "w": 128,
+        "h": 78,
+        "count": 14,
+        "vx": -10,
+        "vy": 58,
+        "size": 2,
+        "shape": "square",
+        "color": "#78d2ff",
+        "alpha": 0.85,
+        "seed": 11,
+        "when": "wet"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "bolt_s",
+        "cx": 92,
+        "cy": 102,
+        "scale": 2,
+        "when": "storm",
+        "anim": {
+          "cycle": 3.2,
+          "show": [
+            [
+              0.8,
+              1.15
+            ],
+            [
+              1.3,
+              1.5
+            ]
+          ]
+        }
+      },
+      {
+        "type": "particles",
+        "x": 0,
+        "y": 72,
+        "w": 128,
+        "h": 82,
+        "count": 14,
+        "vx": -3,
+        "vy": 18,
+        "sway": 5,
+        "size": 2.2,
+        "shape": "circle",
+        "color": "#ffffff",
+        "alpha": 0.9,
+        "seed": 13,
+        "when": "snow"
       }
     ],
     "alarm": [
