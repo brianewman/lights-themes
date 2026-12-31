@@ -1,9 +1,9 @@
 {
   "version": 1,
   "id": "castaway",
-  "name": "Johnny Castaway",
+  "name": "Castaway",
   "author": "Brian Newman",
-  "description": "90s desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky.",
+  "description": "Retro desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky.",
   "fps": 6,
   "clock": "wake",
   "skits": 4,

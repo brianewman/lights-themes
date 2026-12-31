@@ -3,7 +3,7 @@
   "id": "lcars",
   "name": "LCARS",
   "author": "Brian Newman",
-  "description": "Star Trek LCARS computer interface with classic rounded elbows, segmented color rail, and pill bars.",
+  "description": "LCARS computer interface with classic rounded elbows, segmented color rail, and pill bars.",
   "colors": {
     "background": "#000000",
     "surface": "#1a1420",

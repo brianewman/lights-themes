@@ -228,7 +228,7 @@
     canvases[s.id] = document.getElementById("cv-" + s.id);
   });
 
-  var currentFileName = "pacman.json";
+  var currentFileName = "waka-waka.json";
   var startTime = Date.now();
   var currentSkit = 0;
   var btnSkit = document.getElementById("btnSkit");
@@ -442,7 +442,7 @@
   });
 
   setInterval(function() { if (document.getElementById("chkAnim").checked) renderAll((Date.now() - startTime) / 1000); }, 125);
-  var defaultId = PHASE1_ONLY ? "aquamarine" : "pacman";
+  var defaultId = PHASE1_ONLY ? "aquamarine" : "waka-waka";
   presetSel.value = defaultId;
   loadPreset(defaultId);
 })();

@@ -11,8 +11,8 @@ BuildArch:  noarch
 
 %description
 Standalone Sailfish OS theme picker app and data-only JSON theme pack (14 Dots color
-palettes + Clean, Terminal, Digital, C64, LCARS + animated Pac-Man, Aquarium, and
-Johnny Castaway) for Callback Lights. Also discovers
+palettes + Clean, Terminal, Digital, C64, LCARS + animated Waka-Waka, Aquarium, and
+Castaway) for Callback Lights. Also discovers
 user-created .json themes in ~/.local/share/callback-lights/themes/ and
 ~/android_storage/LightsThemes/.
 

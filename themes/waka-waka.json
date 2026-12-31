@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "id": "pacman",
-  "name": "Pac-Man",
+  "id": "waka-waka",
+  "name": "Waka-Waka",
   "author": "Brian Newman",
-  "description": "Animated 1980 arcade maze with chomping Pac-Man, disappearing pellets, ghosts, and power-pellet chase skit.",
+  "description": "Animated 80s arcade maze with chomping hero, disappearing pellets, ghosts, and power-pellet chase skit.",
   "fps": 8,
   "clock": "wake",
   "skits": 2,

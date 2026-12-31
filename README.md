@@ -31,7 +31,13 @@ Add custom `frame`, `typography`, and `elements` (and gracefully apply their `co
 - **Terminal** (`themes/terminal.json`) — green-phosphor CRT HUD with corner ticks, scanlines, ASCII status, and block bars
 - **Digital** (`themes/digital.json`) — beveled 7-segment VFD / Casio digital watch with ghost segments
 - **C64** (`themes/c64.json`) — Commodore 64 BASIC V2 with 16-color Colodore palette, full 6×7 PETSCII JSON bitmap font, pixel weather icons, and blinking `READY.` cursor
-- **LCARS** (`themes/lcars.json`) — Star Trek LCARS interface with rounded top/bottom elbows, segmented color rail, and pill bars
+- **LCARS** (`themes/lcars.json`) — LCARS interface with rounded top/bottom elbows, segmented color rail, and pill bars
+
+### Phase 3 — Animated Declarative JSON Themes
+Add bounded pure-JSON sprite animations, motion paths, deterministic particles, and rotating skits (gracefully degrading to static scenes on Phase 2 and color palettes on Phase 1):
+- **Waka-Waka** (`themes/waka-waka.json`) — animated 80s arcade maze with disappearing pellets, ghosts, and power-pellet chase skit
+- **Aquarium** (`themes/aquarium.json`) — continuous reef tank with swimming tropical fish, swaying kelp, rising bubbles, and day/night lighting
+- **Castaway** (`themes/castaway.json`) — retro desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky
 
 ## Installation (Callback 8020)
 
