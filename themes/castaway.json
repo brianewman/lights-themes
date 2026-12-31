@@ -750,15 +750,6 @@
         "when": "wet"
       },
       {
-        "type": "icon",
-        "kind": "picture",
-        "name": "snowman",
-        "cx": 74,
-        "cy": 120,
-        "scale": 1,
-        "when": "snow"
-      },
-      {
         "type": "sprite",
         "x": 64,
         "y": 119,
@@ -946,6 +937,7 @@
         "cx": -10,
         "cy": 138,
         "scale": 1,
+        "flipX": true,
         "skit": 1,
         "anim": {
           "cycle": 9,
