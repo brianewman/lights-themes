@@ -1844,7 +1844,7 @@
       {
         "type": "rect",
         "x": 14,
-        "y": 26,
+        "y": 25,
         "w": 100,
         "h": 18,
         "r": 4,
@@ -1855,7 +1855,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 35,
+        "y": 34,
         "text": "{musicBadge}",
         "font": "sans",
         "size": 9,
@@ -1865,7 +1865,7 @@
       {
         "type": "bar",
         "x": 14,
-        "y": 49,
+        "y": 47,
         "w": 100,
         "h": 6,
         "value": "volume",
@@ -1878,7 +1878,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 74,
+        "y": 72,
         "text": "{song}",
         "font": "sans",
         "size": 11.5,
@@ -1890,13 +1890,42 @@
       {
         "type": "text",
         "x": 64,
-        "y": 102,
+        "y": 100,
         "text": "{artist}",
         "font": "sans",
         "size": 9.5,
         "maxW": 108,
         "color": "$accent",
         "when": "artist"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "ship",
+        "cx": -12,
+        "cy": 131,
+        "scale": 1,
+        "when": "playing",
+        "skit": 2,
+        "anim": {
+          "cycle": 24,
+          "show": [
+            1,
+            9.5
+          ],
+          "path": [
+            [
+              1,
+              12,
+              131
+            ],
+            [
+              9.5,
+              116,
+              131
+            ]
+          ]
+        }
       },
       {
         "type": "rect",
@@ -1917,7 +1946,18 @@
       },
       {
         "type": "sprite",
-        "x": 64,
+        "x": 54,
+        "y": 134,
+        "frames": [
+          "palm_1",
+          "palm_2"
+        ],
+        "fps": 2,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 74,
         "y": 137,
         "frames": [
           "j_dance1",
@@ -1931,8 +1971,8 @@
         "anim": {
           "x": {
             "mode": "sin",
-            "from": 60,
-            "to": 68,
+            "from": 70,
+            "to": 77,
             "period": 1.6
           }
         }
@@ -1941,22 +1981,22 @@
         "type": "icon",
         "kind": "picture",
         "name": "note_1",
-        "cx": 44,
-        "cy": 124,
+        "cx": 60,
+        "cy": 122,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 134,
+            "from": 132,
             "to": 112,
             "period": 2.2,
             "phase": 0
           },
           "x": {
             "mode": "sin",
-            "from": 38,
-            "to": 46,
+            "from": 57,
+            "to": 64,
             "period": 1.5
           },
           "alpha": {
@@ -1971,22 +2011,22 @@
         "type": "icon",
         "kind": "picture",
         "name": "note_2",
-        "cx": 86,
-        "cy": 122,
+        "cx": 92,
+        "cy": 120,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 135,
+            "from": 133,
             "to": 110,
             "period": 2.6,
             "phase": 0.45
           },
           "x": {
             "mode": "sin",
-            "from": 82,
-            "to": 92,
+            "from": 88,
+            "to": 97,
             "period": 1.8
           },
           "alpha": {
@@ -2002,8 +2042,8 @@
         "type": "icon",
         "kind": "picture",
         "name": "note_1",
-        "cx": 56,
-        "cy": 118,
+        "cx": 78,
+        "cy": 116,
         "scale": 1,
         "when": "playing",
         "remap": {
@@ -2012,15 +2052,15 @@
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 132,
+            "from": 130,
             "to": 108,
             "period": 3,
             "phase": 0.75
           },
           "x": {
             "mode": "sin",
-            "from": 50,
-            "to": 58,
+            "from": 74,
+            "to": 82,
             "period": 2
           },
           "alpha": {
@@ -2036,7 +2076,7 @@
         "type": "icon",
         "kind": "picture",
         "name": "j_stand",
-        "cx": 64,
+        "cx": 74,
         "cy": 137,
         "scale": 1,
         "when": "!playing"
