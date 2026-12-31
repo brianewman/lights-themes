@@ -108,7 +108,7 @@
 <main id="main" class="with-editor">
   <section class="editor-pane">
     <div class="editor-head">
-      <strong>Theme JSON (Zero Code, Max 64 KB)</strong>
+      <strong id="editorTitle">Theme JSON (Zero Code, Max 64 KB P1–P2 / 128 KB P3)</strong>
       <button id="btnRun" class="primary">Apply (Ctrl+Enter)</button>
     </div>
     <textarea id="code" spellcheck="false" placeholder='{ "version": 1, "name": "My Theme", "colors": { ... } }'></textarea>
@@ -172,7 +172,8 @@
     document.title = "Callback Lights — JSON Color Theme Previewer";
     document.getElementById("pageTitle").textContent = "Callback Lights — JSON Color Theme Previewer";
     document.getElementById("pageSub").innerHTML = 'Live 128 &times; 160 front-screen emulator for data-only JSON color palettes &bull; Drop any <code>.json</code> theme onto this page';
-    document.getElementById("pageFooter").innerHTML = 'Drop finished <code>.json</code> color themes into <code>~/.local/share/callback-lights/themes/</code> or <code>android_storage/LightsThemes/</code> on your Callback 8020.';
+    document.getElementById("pageFooter").innerHTML = 'Drop finished <code>.json</code> color themes into <code>~/.local/share/callback-lights/themes/</code> on your Callback 8020.';
+    document.getElementById("editorTitle").textContent = "Theme JSON (Zero Code, Max 64 KB)";
     phaseModeEl.value = "1";
     phaseModeEl.style.display = "none";
   }
@@ -415,24 +416,39 @@
       "  * apps: optional map of lowercase app keywords (whatsapp, telegram, signal, viber, mail) to #rrggbb hex strings\n\n" +
       "Palette idea: [DESCRIBE YOUR COLOR PALETTE IDEA HERE, e.g. Vaporwave neon / Sunset coral / Forest moss]"
     ) : (
-      "Create a data-only JSON theme (version: 1, max 64 KB, zero code) for Callback Lights (128x160 front screen).\n\n" +
-      "Schema:\n" +
+      "Create a data-only JSON theme (version: 1, zero code) for Callback Lights (128x160 front screen).\n" +
+      "Target phase: [CHOOSE ONE: Phase 1 (colors only, max 64 KB) | Phase 2 (static scenes, max 64 KB) | Phase 3 (animated scenes, max 128 KB)]\n" +
+      "IMPORTANT: Only use features supported by the chosen target phase!\n\n" +
+      "=== Phase 1 (colors — works on Phase 1, 2, 3; max 64 KB) ===\n" +
       "- Metadata: version (1), id, name, author, description\n" +
-      "- colors: 6-digit hex strings (#rrggbb) for background, surface, border, grid, unlit, text, muted, accent, ok, warn, alarm, low, warm, moon, optional apps map, optional rail array of 3 hex colors\n" +
-      "- Optional top-level: scanlines (0..0.6), fonts ({ name: { width: 3..12, height: 4..12, glyphs: {...} } }), pictures ({ name: [...] }), common ([elements drawn first on every screen])\n" +
-      "- screens (optional Phase 2): object mapping any subset of face, charge, battery, call, news, textPage, clear, music, weather, alarm, countdown to an array of up to 48 declarative elements:\n" +
-      "  * rect: {type:\"rect\", x, y, w, h, r?, fill?, stroke?, strokeWidth?, when?}\n" +
-      "  * circle: {type:\"circle\", cx, cy, r, fill?, stroke?, when?}\n" +
-      "  * text: {type:\"text\", x, y, text:\"{hour}{sep}{minute}\", font:\"sans\"|\"mono\"|\"bitmap\", fontName?, size?, scaleX?, scaleY?, color?, align?, baseline?, maxW?, maxLines?, uppercase?, when?}\n" +
-      "  * 7seg: {type:\"7seg\", cx, cy, text:\"{hour}:{minute}\", dw, dh, dt?, color?, offColor?, colonWhen?, when?}\n" +
-      "  * bar: {type:\"bar\", x, y, w, h, value:\"level\"|\"rest\"|\"volume\"|\"countdown\", style:\"pill\"|\"blocks\"|\"battery\"|\"verticalBattery\", cells?, pulse?, color?, offColor?, when?}\n" +
+      "- colors: 6-digit hex strings (#rrggbb) for background, grid, unlit, text, muted, accent, ok, warn, alarm, low, warm, moon, optional apps map (whatsapp/telegram/signal/viber/mail)\n\n" +
+      "=== Phase 2 (static scenes — works on Phase 2, 3; max 64 KB, <=48 elements/screen, <=24 pictures <=24x24, <=4 bitmap fonts <=12x12) ===\n" +
+      "- Extra colors: surface, border, rail (array of 3 hex colors)\n" +
+      "- Top-level: scanlines (0..0.6), fonts ({ name: { width: 3..12, height: 4..12, glyphs: {...} } }), pictures ({ name: [...] }), common ([elements drawn first]), screens ({ face, charge, battery, call, news, textPage, clear, music, weather, alarm, countdown })\n" +
+      "- Layering: strict painter's order (background -> common -> screens.<name> -> scanlines)\n" +
+      "- 10 Phase 2 primitives:\n" +
+      "  * rect: {type:\"rect\", x, y, w, h, r?, fill?, stroke?, strokeWidth?, alpha?, when?}\n" +
+      "  * circle: {type:\"circle\", cx, cy, r, fill?, stroke?, strokeWidth?, alpha?, when?}\n" +
+      "  * text: {type:\"text\", x, y, text:\"{hour}{sep}{minute}\", font:\"sans\"|\"mono\"|\"bitmap\", fontName?, size?, bold?, scaleX?, scaleY?, color?, glowColor?, align?, baseline?, maxW?, maxLines?, lineHeight?, uppercase?, clip?, padR?, when?}\n" +
+      "  * 7seg: {type:\"7seg\", cx, cy, text:\"{hour}:{minute}\", dw, dh, dt?, color?, offColor?, colonWhen?, align?, when?}\n" +
+      "  * bar: {type:\"bar\", x, y, w, h, value:\"level\"|\"rest\"|\"volume\"|\"countdown\", style:\"pill\"|\"blocks\"|\"battery\"|\"verticalBattery\", cells?, gap?, r?, pulse?, color?, offColor?, borderColor?, when?}\n" +
       "  * ring: {type:\"ring\", cx, cy, r, width?, value:\"level\", color?, offColor?, cometColor?, when?}\n" +
       "  * signal: {type:\"signal\", x, y, w, style:\"vector\"|\"bars\"|\"pixel\", fontName?, color?, offColor?, when?}\n" +
-      "  * sky: {type:\"sky\", cx, cy, style:\"vector\"|\"blocky\"|\"ascii\"|\"pixel\", when?}\n" +
+      "  * sky: {type:\"sky\", cx, cy, style:\"vector\"|\"blocky\"|\"ascii\"|\"pixel\", picScale?, when?}\n" +
       "  * icon: {type:\"icon\", kind:\"app\"|\"bolt\"|\"handset\"|\"picture\", x?, y?, cx?, cy?, name?, scale?, color?, when?}\n" +
-      "  * messages: {type:\"messages\", x, y, w, h, font?, fontName?, size?, lineHeight?, color?, markerColor?, when?}\n" +
-      "- Color tokens: #rrggbb or $bg, $surface, $border, $unlit, $text, $muted, $accent, $ok, $warn, $alarm, $low, $warm, $app, $bat, $charge, $news, $colon, $rail0State..$rail2State\n\n" +
-      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 / Pip-Boy amber vault terminal / Braun minimalist watch]"
+      "  * messages: {type:\"messages\", x, y, w, h, font?, fontName?, size?, bold?, lineHeight?, color?, markerColor?, uppercase?, when?}\n" +
+      "- Color tokens: #rrggbb or $bg, $surface, $border, $grid, $unlit, $text, $muted, $accent, $ok, $warn, $alarm, $low, $warm, $moon, $app, $bat, $batVfd, $charge, $news, $colon, $borderState, $rail0..$rail2, $rail0State..$rail2State\n\n" +
+      "=== Phase 3 ONLY (animations & expressive primitives — max 128 KB, <=64 elements/screen, <=64 pictures <=64x64, <=64 palette entries, <=10 fps) ===\n" +
+      "- Top-level: fps (0..10), clock (\"wake\"|\"wall\"), skits (0..16), skitBy (\"wake\"|\"minute\"), palette ({ \"ch\": \"#rrggbb\"|\"$token\" })\n" +
+      "- Element modifiers: skit (int or int[]), rot (0|90|180|270), flipX, flipY, remap, anim ({ cycle, show, path: [[t,x,y,flipX?,frameSet?]], autoRotate?, autoFlipX?, x/y/alpha tracks: {from,to,period,phase?,mode:\"loop\"|\"pingpong\"|\"sin\"|\"blink\",relative?} })\n" +
+      "- 4 Phase 3 primitives:\n" +
+      "  * sprite: {type:\"sprite\", x, y, frames:[...], frameSets?:{...}, fps?, scale?, flipX?, flipY?, rot?, remap?, skit?, anim?, when?}\n" +
+      "  * particles: {type:\"particles\", x, y, w, h, count (1..16), vx?, vy?, sway?, size?, seed?, shape:\"circle\"|\"ring\"|\"square\", color?, alpha?, when?}\n" +
+      "  * grid: {type:\"grid\", x, y, w, h, step (>=3), size?, shape:\"square\"|\"circle\", color?, alpha?, when?}\n" +
+      "  * meter: {type:\"meter\", cx, cy, picture?|emoji?, value, dir:\"up\"|\"down\"|\"right\"|\"left\", scale?, onColor?, offColor?, pulse?, when?}\n" +
+      "- Phase 3 upgrades: icon kind:\"emoji\" (35 built-in 9x9 emojis), text/messages emojis:true, vcenter:true, scroll:true, fonts.<name>.proportional:true\n" +
+      "- Global weather & day/night flags available on ALL 11 screens: day, night, weather, clear, partly, cloud, fog, rain, snow, storm, cloudy, wet (plus {temp}, {high}, {low}, {sky}, {city} and {type:\"sky\"})\n\n" +
+      "Theme idea: [DESCRIBE YOUR THEME IDEA HERE, e.g. Game Boy DMG-01 / Cozy rainy cabin / Braun minimalist watch]"
     );
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptText).then(function() {
