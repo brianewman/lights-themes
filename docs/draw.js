@@ -227,7 +227,7 @@ function bitmapTextW(bm, str, sx, D) {
     var w = 0, i
     for (i = 0; i < str.length; i++) {
         var ch = str.charAt(i)
-        var cw = (D && D.isEmojiPua && D.isEmojiPua(ch.charCodeAt(0))) ? 9 : glyphCols(bm, ch)
+        var cw = (D && D.isEmojiPua && D.isEmojiPua(ch.charCodeAt(0))) ? 9 : glyphCols(bm, ch === "\u0001" ? ":" : ch)
         w += cw * sx + (i > 0 ? sx : 0)
     }
     return w
@@ -241,6 +241,10 @@ function drawBitmapText(ctx, bm, str, x, y, color, sx, sy, align, baseline, D) {
     var curX = ox
     for (var i = 0; i < str.length; i++) {
         var ch = str.charAt(i)
+        if (ch === "\u0001") {
+            curX += (glyphCols(bm, ":") + 1) * sx
+            continue
+        }
         if (D && D.isEmojiPua && D.isEmojiPua(ch.charCodeAt(0))) {
             D.drawEmoji(ctx, ch, curX, Math.round(oy + ((bm.height - 9) * sy) / 2), sx, false)
             curX += (9 + 1) * sx
@@ -263,20 +267,36 @@ function drawBitmapText(ctx, bm, str, x, y, color, sx, sy, align, baseline, D) {
     }
 }
 function drawInlineText(ctx, D, str, x, y, align, base, col, size) {
-    var hasE = false, i
+    var hasE = false, hasSep = str.indexOf("\u0001") >= 0, i
     for (i = 0; i < str.length; i++) if (D.isEmojiPua && D.isEmojiPua(str.charCodeAt(i))) { hasE = true; break }
-    if (!hasE) {
+    if (!hasE && !hasSep) {
         ctx.textAlign = align; ctx.textBaseline = base; ctx.fillStyle = col; ctx.fillText(str, x, y)
+        return
+    }
+    if (!hasE && hasSep) {
+        var fullStr = str.replace(/\u0001/g, ":")
+        var fullW = ctx.measureText(fullStr).width
+        var bx = align === "center" ? (x - fullW / 2) : align === "right" ? (x - fullW) : x
+        var parts = str.split("\u0001"), acc = ""
+        ctx.textAlign = "left"; ctx.textBaseline = base; ctx.fillStyle = col
+        for (i = 0; i < parts.length; i++) {
+            if (parts[i]) ctx.fillText(parts[i], bx + (acc ? ctx.measureText(acc).width : 0), y)
+            acc += parts[i] + ":"
+        }
         return
     }
     var es = Math.max(1, Math.min(3, Math.round((size || 11) / 10)))
     var ew = 9 * es + 1
     var segs = [], cur = "", totalW = 0
     for (i = 0; i < str.length; i++) {
-        if (D.isEmojiPua(str.charCodeAt(i))) {
+        var ch = str.charAt(i)
+        if (ch === "\u0001") {
+            if (cur) { var tw0 = ctx.measureText(cur).width; segs.push({ t: cur, w: tw0 }); totalW += tw0; cur = "" }
+            var cw = ctx.measureText(":").width; segs.push({ gap: true, w: cw }); totalW += cw
+        } else if (D.isEmojiPua(str.charCodeAt(i))) {
             if (cur) { var tw = ctx.measureText(cur).width; segs.push({ t: cur, w: tw }); totalW += tw; cur = "" }
-            segs.push({ e: str.charAt(i), w: ew }); totalW += ew
-        } else cur += str.charAt(i)
+            segs.push({ e: ch, w: ew }); totalW += ew
+        } else cur += ch
     }
     if (cur) { var lw = ctx.measureText(cur).width; segs.push({ t: cur, w: lw }); totalW += lw }
     var ox = align === "center" ? (x - totalW / 2) : align === "right" ? (x - totalW) : x
@@ -284,7 +304,7 @@ function drawInlineText(ctx, D, str, x, y, align, base, col, size) {
     ctx.textAlign = "left"; ctx.textBaseline = base
     for (i = 0; i < segs.length; i++) {
         if (segs[i].e) D.drawEmoji(ctx, segs[i].e, ox, ey, es, false)
-        else { ctx.fillStyle = col; ctx.fillText(segs[i].t, ox, y) }
+        else if (!segs[i].gap) { ctx.fillStyle = col; ctx.fillText(segs[i].t, ox, y) }
         ox += segs[i].w
     }
 }
@@ -1197,12 +1217,14 @@ function drawElement(ctx, T, D, e, st) {
                     else ctx.fillText(wl[wi], tx, wy0 + wi * wlh)
                 }
             } else {
-                if (e.maxW && !e.emojis) s = D.ellipsis(ctx, s, Number(e.maxW))
+                var needsInline = e.emojis || s.indexOf("\u0001") >= 0
+                if (e.maxW && !needsInline) s = D.ellipsis(ctx, s, Number(e.maxW))
                 if (e.glowColor && !e.emojis) {
-                    ctx.globalAlpha = 0.24; ctx.fillStyle = resolveColor(T, e.glowColor, st, col)
-                    ctx.fillText(s, tx + 1, ty + 1); ctx.globalAlpha = tr.alpha
+                    ctx.globalAlpha = 0.24
+                    drawInlineText(ctx, D, s, tx + 1, ty + 1, align, base, resolveColor(T, e.glowColor, st, col), sz)
+                    ctx.globalAlpha = tr.alpha
                 }
-                if (e.emojis) drawInlineText(ctx, D, s, tx, ty, align, base, col, sz)
+                if (needsInline) drawInlineText(ctx, D, s, tx, ty, align, base, col, sz)
                 else { ctx.fillStyle = col; ctx.fillText(s, tx, ty) }
             }
         }
@@ -1327,7 +1349,7 @@ function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint) {
     st.flags.signal = !!n
     st.flags.colon = !!colon
     st.flags.blink = !!colon
-    st.vars.sep = colon ? ":" : " "
+    st.vars.sep = colon ? ":" : "\u0001"
     st.colors.colon = colon ? T.c.accent : T.c.unlit
     return renderScene(ctx, T, D, "face", st)
 }
