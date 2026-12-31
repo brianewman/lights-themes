@@ -36,7 +36,7 @@ function paint(ctx, D, screenId, t) {
         D.face(ctx, now, 78, colon, null, t)
     } else if (screenId === "message") {
         var nl = D.newsLines("message", "Family: Alex", "WhatsApp")
-        D.news(ctx, "message", now, nl, 0, "2", "#25d366", colon, "WhatsApp")
+        D.news(ctx, "message", now, nl, 0, "2", "#25d366", colon, "WhatsApp", t)
     } else if (screenId === "text") {
         var tl = D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp")
         D.textPage(ctx, now, tl, 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp")

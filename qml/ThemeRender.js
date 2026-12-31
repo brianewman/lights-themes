@@ -1221,8 +1221,8 @@ function callBig(ctx, T, D, time, line, blink) {
     return renderScene(ctx, T, D, "news", st)
 }
 
-function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app) {
-    var st = baseState(T, D, time, -1)
+function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT) {
+    var st = baseState(T, D, time, -1, t, wake, wallT)
     var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
     st.app = app || ""
     st.flags.call = isCall; st.flags.missed = isMissed; st.flags.message = isMsg

@@ -816,8 +816,8 @@ function sign(app) {
     return null
 }
 // from: the first line shown of a name too long even so
-function news(ctx, kind, time, lines, from, many, tint, blink, app) {
-    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app)) return
+function news(ctx, kind, time, lines, from, many, tint, blink, app, t) {
+    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
