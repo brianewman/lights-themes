@@ -1235,7 +1235,7 @@ function drawElement(ctx, T, D, e, st) {
         } else if (ik === "handset") {
             drawHandset(ctx, Number(e.cx) || 64, Number(e.cy) || 46, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.ok))
         } else if (ik === "emoji" && (e.emoji || e.code) && D.drawEmoji) {
-            D.drawEmoji(ctx, e.emoji || e.code, tr.cx || tr.x || 64, tr.cy || tr.y || 48, Number(e.scale) || 2, e.centered !== false, e.color ? resolveColor(T, e.color, st, T.c.text) : null)
+            D.drawEmoji(ctx, e.emoji || e.code, tr.cx || tr.x || 64, tr.cy || tr.y || 48, Number(e.scale) || 2, e.centered !== false, e.color ? resolveColor(T, e.color, st, T.c.text) : null, { flipX: tr.flipX, flipY: tr.flipY, rot: tr.rot })
         } else if (ik === "picture" && e.name && T.pictures[String(e.name).toLowerCase()]) {
             drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], tr.cx || 64, tr.cy || 48, Number(e.scale) || 2, {
                 centered: e.centered !== false, flipX: tr.flipX, flipY: tr.flipY, rot: tr.rot, remap: e.remap, st: st

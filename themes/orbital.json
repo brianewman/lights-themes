@@ -561,29 +561,30 @@
         "type": "icon",
         "kind": "emoji",
         "emoji": "🔥",
-        "cx": 20,
-        "cy": 114,
+        "cx": 3,
+        "cy": 108,
         "scale": 1,
+        "rot": 270,
         "skit": 0,
         "anim": {
           "cycle": 8,
           "x": {
             "mode": "loop",
-            "from": 6,
-            "to": 120,
+            "from": 3,
+            "to": 117,
             "period": 8
           },
           "y": {
             "mode": "sin",
-            "from": 110,
-            "to": 118,
+            "from": 104,
+            "to": 112,
             "period": 2.4
           },
           "alpha": {
             "mode": "blink",
-            "from": 0.5,
+            "from": 0.55,
             "to": 1,
-            "period": 0.25
+            "period": 0.22
           }
         }
       },
@@ -591,9 +592,10 @@
         "type": "icon",
         "kind": "emoji",
         "emoji": "🚀",
-        "cx": 28,
+        "cx": 16,
         "cy": 108,
         "scale": 2,
+        "rot": 90,
         "skit": 0,
         "anim": {
           "cycle": 8,
@@ -605,8 +607,8 @@
           },
           "y": {
             "mode": "sin",
-            "from": 102,
-            "to": 110,
+            "from": 104,
+            "to": 112,
             "period": 2.4
           }
         }
@@ -635,8 +637,9 @@
         "kind": "emoji",
         "emoji": "🔥",
         "cx": 64,
-        "cy": 134,
+        "cy": 136,
         "scale": 2,
+        "flipY": true,
         "skit": 1,
         "anim": {
           "cycle": 7,
@@ -644,22 +647,22 @@
             [
               0,
               64,
-              136
+              138
             ],
             [
               1.4,
               64,
-              136
+              138
             ],
             [
               5.8,
               64,
-              72
+              74
             ],
             [
               7,
               64,
-              72
+              74
             ]
           ],
           "show": [
@@ -824,7 +827,7 @@
       {
         "type": "meter",
         "cx": 64,
-        "cy": 84,
+        "cy": 82,
         "emoji": "🚀",
         "value": "level",
         "dir": "up",
@@ -839,7 +842,7 @@
         "kind": "emoji",
         "emoji": "🔥",
         "cx": 64,
-        "cy": 118,
+        "cy": 108,
         "scale": 2,
         "when": "!full",
         "anim": {
@@ -849,7 +852,8 @@
             "to": 1,
             "period": 0.35
           }
-        }
+        },
+        "flipY": true
       },
       {
         "type": "text",
@@ -1498,15 +1502,15 @@
         "kind": "emoji",
         "emoji": "🚀",
         "cx": 64,
-        "cy": 138,
+        "cy": 136,
         "scale": 1,
         "when": "playing",
         "anim": {
-          "x": {
-            "mode": "pingpong",
-            "from": 48,
-            "to": 80,
-            "period": 5
+          "y": {
+            "mode": "sin",
+            "from": 132,
+            "to": 140,
+            "period": 2
           }
         }
       }

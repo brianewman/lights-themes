@@ -173,20 +173,29 @@ function emojiLookup(spec) {
     if (m && isEmojiPua(m.charCodeAt(0))) return EMOJI[m.charCodeAt(0) - 0xE000].rows
     return null
 }
-function drawEmoji(ctx, spec, cx, cy, scale, centered, colorOverride) {
+function drawEmoji(ctx, spec, cx, cy, scale, centered, colorOverride, opts) {
     var rows = Array.isArray(spec) ? spec : emojiLookup(spec)
     if (!rows || !rows.length) return false
     var s = Math.max(1, Math.min(4, Number(scale) || 1))
     var h = rows.length, w = rows[0].length
-    var ox = centered !== false ? Math.round(cx - (w * s) / 2) : Math.round(cx)
-    var oy = centered !== false ? Math.round(cy - (h * s) / 2) : Math.round(cy)
+    var flipX = !!(opts && opts.flipX), flipY = !!(opts && opts.flipY)
+    var rot = opts && opts.rot ? (((Math.round(Number(opts.rot) / 90) % 4) + 4) % 4) : 0
+    var outW = (rot === 1 || rot === 3) ? h : w
+    var outH = (rot === 1 || rot === 3) ? w : h
+    var ox = centered !== false ? Math.round(cx - (outW * s) / 2) : Math.round(cx)
+    var oy = centered !== false ? Math.round(cy - (outH * s) / 2) : Math.round(cy)
     for (var j = 0; j < h; j++) {
-        var row = rows[j]
-        for (var k = 0; k < row.length; k++) {
-            var ch = row.charAt(k)
+        var row = rows[flipY ? h - 1 - j : j]
+        var rw = row.length
+        for (var k = 0; k < rw; k++) {
+            var ch = row.charAt(flipX ? rw - 1 - k : k)
             if (ch === "." || ch === " ") continue
+            var dk = k, dj = j
+            if (rot === 1) { dk = h - 1 - j; dj = k }
+            else if (rot === 2) { dk = rw - 1 - k; dj = h - 1 - j }
+            else if (rot === 3) { dk = j; dj = rw - 1 - k }
             ctx.fillStyle = colorOverride || TINTS[ch] || WHITE
-            ctx.fillRect(ox + k * s, oy + j * s, s, s)
+            ctx.fillRect(ox + dk * s, oy + dj * s, s, s)
         }
     }
     return true
