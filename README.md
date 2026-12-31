@@ -38,6 +38,7 @@ Add bounded pure-JSON sprite animations, motion paths, deterministic particles, 
 - **Waka-Waka** (`themes/waka-waka.json`) — animated 80s arcade maze with disappearing pellets, ghosts, and power-pellet chase skit
 - **Aquarium** (`themes/aquarium.json`) — continuous reef tank with swimming tropical fish, swaying kelp, rising bubbles, and day/night lighting
 - **Castaway** (`themes/castaway.json`) — retro desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky
+- **Orbital** (`themes/orbital.json`) — retro space-station HUD showcasing tiled `grid`, proportional bitmap font, built-in `emoji` sprites (`🚀`, `🌙`, `⭐`, `🔥`, `🎵`), picture-mask `meter` gauges, scrolling titles, and inline message emojis
 
 ## Installation (Callback 8020)
 

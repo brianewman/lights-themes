@@ -345,7 +345,7 @@
     draw("clock", function(ctx) { D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }, t); });
     draw("plain", function(ctx) { D.face(ctx, now, 78, colon, null, t); });
     draw("message", function(ctx) { D.news(ctx, "message", now, D.newsLines("message", "Family: Alex", "WhatsApp"), 0, "2", "#25d366", colon, "WhatsApp", t); });
-    draw("text", function(ctx) { D.textPage(ctx, now, D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp"), 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp"); });
+    draw("text", function(ctx) { D.textPage(ctx, now, D.textLines("Alex", ["Hey! Still on for coffee? \u2615", "Leaving in 5 mins \uD83D\uDE80"], "WhatsApp"), 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp"); });
     draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
     draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
     draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true, t); });

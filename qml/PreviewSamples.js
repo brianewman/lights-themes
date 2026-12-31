@@ -38,7 +38,7 @@ function paint(ctx, D, screenId, t) {
         var nl = D.newsLines("message", "Family: Alex", "WhatsApp")
         D.news(ctx, "message", now, nl, 0, "2", "#25d366", colon, "WhatsApp", t)
     } else if (screenId === "text") {
-        var tl = D.textLines("Alex", ["Hey! Are we still on for coffee?", "Leaving in 5 mins"], "WhatsApp")
+        var tl = D.textLines("Alex", ["Hey! Still on for coffee? \u2615", "Leaving in 5 mins \uD83D\uDE80"], "WhatsApp")
         D.textPage(ctx, now, tl, 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp")
     } else if (screenId === "call") {
         D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon)

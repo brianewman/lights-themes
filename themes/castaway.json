@@ -1349,7 +1349,8 @@
         "size": 9.5,
         "maxW": 110,
         "color": "$accent",
-        "when": "message,group"
+        "when": "message,group",
+        "emojis": true
       },
       {
         "type": "text",
@@ -1362,7 +1363,10 @@
         "maxLines": 2,
         "lineHeight": 15,
         "color": "$text",
-        "when": "message,group"
+        "when": "message,group",
+        "emojis": true,
+        "vcenter": true,
+        "scroll": true
       },
       {
         "type": "text",
@@ -1375,7 +1379,10 @@
         "maxLines": 2,
         "lineHeight": 16,
         "color": "$text",
-        "when": "message,!group"
+        "when": "message,!group",
+        "emojis": true,
+        "vcenter": true,
+        "scroll": true
       },
       {
         "type": "rect",
@@ -1598,7 +1605,10 @@
         "maxLines": 2,
         "lineHeight": 17,
         "color": "$text",
-        "when": "!message"
+        "when": "!message",
+        "emojis": true,
+        "vcenter": true,
+        "scroll": true
       },
       {
         "type": "text",
@@ -1633,7 +1643,8 @@
         "align": "left",
         "maxW": 74,
         "uppercase": false,
-        "color": "$app"
+        "color": "$app",
+        "emojis": true
       },
       {
         "type": "text",
@@ -1664,7 +1675,8 @@
         "maxW": 108,
         "uppercase": false,
         "color": "$accent",
-        "when": "group"
+        "when": "group",
+        "emojis": true
       },
       {
         "type": "messages",
@@ -1678,7 +1690,8 @@
         "uppercase": false,
         "color": "$text",
         "markerColor": "$app",
-        "when": "group"
+        "when": "group",
+        "emojis": true
       },
       {
         "type": "messages",
@@ -1692,7 +1705,8 @@
         "uppercase": false,
         "color": "$text",
         "markerColor": "$app",
-        "when": "!group"
+        "when": "!group",
+        "emojis": true
       },
       {
         "type": "text",
@@ -1769,7 +1783,8 @@
         "size": 10,
         "maxW": 108,
         "color": "$accent",
-        "when": "!done,group"
+        "when": "!done,group",
+        "emojis": true
       },
       {
         "type": "text",
@@ -1782,7 +1797,9 @@
         "maxLines": 2,
         "lineHeight": 16,
         "color": "$text",
-        "when": "!done"
+        "when": "!done",
+        "emojis": true,
+        "vcenter": true
       },
       {
         "type": "text",
@@ -1885,7 +1902,9 @@
         "maxW": 108,
         "maxLines": 2,
         "lineHeight": 14,
-        "color": "$text"
+        "color": "$text",
+        "vcenter": true,
+        "scroll": true
       },
       {
         "type": "text",

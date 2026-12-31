@@ -28,6 +28,7 @@ function parseBitmapFont(raw) {
     if (!raw || typeof raw !== "object" || !raw.glyphs || typeof raw.glyphs !== "object") return null
     var w = Math.floor(clamp(raw.width, 3, MAX_GLYPH_DIM, 6))
     var h = Math.floor(clamp(raw.height, 4, MAX_GLYPH_DIM, 7))
+    var prop = !!raw.proportional
     var glyphs = {}, count = 0
     for (var ch in raw.glyphs) {
         if (count >= MAX_GLYPHS) break
@@ -39,7 +40,7 @@ function parseBitmapFont(raw) {
         glyphs[ch] = out
         count++
     }
-    return count > 0 ? { width: w, height: h, glyphs: glyphs } : null
+    return count > 0 ? { width: w, height: h, proportional: prop, glyphs: glyphs } : null
 }
 
 function parseFonts(raw) {
@@ -210,25 +211,123 @@ function roundRect(ctx, x, y, w, h, r) {
 function padR(s, n) { while (s.length < n) s += " "; return s.slice(0, n) }
 function clipLen(s, n) { return s.length <= n ? s : s.slice(0, Math.max(1, n - 1)) + "." }
 
-function drawBitmapText(ctx, bm, str, x, y, color, sx, sy, align, baseline) {
+function glyphCols(bm, ch) {
+    if (!bm.proportional) return bm.width
+    if (ch === " ") return Math.max(2, Math.floor(bm.width * 0.5))
+    var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()]
+    return g && g.length && g[0].length ? g[0].length : bm.width
+}
+function bitmapTextW(bm, str, sx, D) {
+    var w = 0, i
+    for (i = 0; i < str.length; i++) {
+        var ch = str.charAt(i)
+        var cw = (D && D.isEmojiPua && D.isEmojiPua(ch.charCodeAt(0))) ? 9 : glyphCols(bm, ch)
+        w += cw * sx + (i > 0 ? sx : 0)
+    }
+    return w
+}
+function drawBitmapText(ctx, bm, str, x, y, color, sx, sy, align, baseline, D) {
     sx = Math.max(1, Math.min(6, Math.round(sx || 1)))
     sy = Math.max(1, Math.min(6, Math.round(sy || sx)))
-    var pitch = (bm.width + 1) * sx
-    var totalW = str.length > 0 ? str.length * pitch - sx : 0
+    var totalW = bitmapTextW(bm, str, sx, D)
     var ox = align === "center" ? Math.round(x - totalW / 2) : align === "right" ? Math.round(x - totalW) : Math.round(x)
     var oy = baseline === "top" ? Math.round(y) : Math.round(y - (bm.height * sy) / 2)
-    ctx.fillStyle = color
+    var curX = ox
     for (var i = 0; i < str.length; i++) {
         var ch = str.charAt(i)
+        if (D && D.isEmojiPua && D.isEmojiPua(ch.charCodeAt(0))) {
+            D.drawEmoji(ctx, ch, curX, Math.round(oy + ((bm.height - 9) * sy) / 2), sx, false)
+            curX += (9 + 1) * sx
+            continue
+        }
+        var cw = glyphCols(bm, ch)
         var g = bm.glyphs[ch] || bm.glyphs[ch.toUpperCase()] || bm.glyphs[" "]
-        if (!g) continue
-        for (var r = 0; r < g.length; r++) {
-            var row = g[r]
-            for (var c = 0; c < row.length; c++) {
-                if (row.charAt(c) !== "." && row.charAt(c) !== " ") {
-                    ctx.fillRect(ox + i * pitch + c * sx, oy + r * sy, sx, sy)
+        if (g) {
+            ctx.fillStyle = color
+            for (var r = 0; r < g.length; r++) {
+                var row = g[r]
+                for (var c = 0; c < row.length; c++) {
+                    if (row.charAt(c) !== "." && row.charAt(c) !== " ") {
+                        ctx.fillRect(curX + c * sx, oy + r * sy, sx, sy)
+                    }
                 }
             }
+        }
+        curX += (cw + 1) * sx
+    }
+}
+function drawInlineText(ctx, D, str, x, y, align, base, col, size) {
+    var hasE = false, i
+    for (i = 0; i < str.length; i++) if (D.isEmojiPua && D.isEmojiPua(str.charCodeAt(i))) { hasE = true; break }
+    if (!hasE) {
+        ctx.textAlign = align; ctx.textBaseline = base; ctx.fillStyle = col; ctx.fillText(str, x, y)
+        return
+    }
+    var es = Math.max(1, Math.min(3, Math.round((size || 11) / 10)))
+    var ew = 9 * es + 1
+    var segs = [], cur = "", totalW = 0
+    for (i = 0; i < str.length; i++) {
+        if (D.isEmojiPua(str.charCodeAt(i))) {
+            if (cur) { var tw = ctx.measureText(cur).width; segs.push({ t: cur, w: tw }); totalW += tw; cur = "" }
+            segs.push({ e: str.charAt(i), w: ew }); totalW += ew
+        } else cur += str.charAt(i)
+    }
+    if (cur) { var lw = ctx.measureText(cur).width; segs.push({ t: cur, w: lw }); totalW += lw }
+    var ox = align === "center" ? (x - totalW / 2) : align === "right" ? (x - totalW) : x
+    var ey = base === "top" ? y : Math.round(y - (9 * es) / 2)
+    ctx.textAlign = "left"; ctx.textBaseline = base
+    for (i = 0; i < segs.length; i++) {
+        if (segs[i].e) D.drawEmoji(ctx, segs[i].e, ox, ey, es, false)
+        else { ctx.fillStyle = col; ctx.fillText(segs[i].t, ox, y) }
+        ox += segs[i].w
+    }
+}
+function drawGridEl(ctx, T, e, st, tr) {
+    var x0 = Math.max(0, Math.round(tr.x)), y0 = Math.max(0, Math.round(tr.y))
+    var x1 = Math.min(128, x0 + Math.max(0, Math.round(Number(e.w) || 128)))
+    var y1 = Math.min(160, y0 + Math.max(0, Math.round(Number(e.h) || 160)))
+    var sx = Math.max(3, Math.floor(Number(e.stepX || e.step) || 4))
+    var sy = Math.max(3, Math.floor(Number(e.stepY || e.step) || sx))
+    var sz = clamp(e.size, 1, Math.min(sx, sy), 2)
+    var shape = e.shape || "square"
+    ctx.fillStyle = resolveColor(T, e.color, st, T.c.grid)
+    for (var gy = y0; gy < y1; gy += sy) {
+        for (var gx = x0; gx < x1; gx += sx) {
+            if (shape === "circle") { ctx.beginPath(); ctx.arc(gx + sz / 2, gy + sz / 2, sz / 2, 0, Math.PI * 2); ctx.fill() }
+            else ctx.fillRect(gx, gy, sz, sz)
+        }
+    }
+}
+function drawMeterEl(ctx, T, D, e, st, tr) {
+    var rows = null
+    if (e.picture && T.pictures[String(e.picture).toLowerCase()]) rows = T.pictures[String(e.picture).toLowerCase()]
+    else if (e.emoji && D.emojiLookup) rows = D.emojiLookup(e.emoji)
+    if (!rows || !rows.length) return
+    var scale = Math.max(1, Math.min(4, Math.round(Number(e.scale) || 2)))
+    var h = rows.length, w = rows[0].length
+    var ox = e.centered !== false ? Math.round((tr.cx || tr.x || 64) - (w * scale) / 2) : Math.round(tr.x || tr.cx || 0)
+    var oy = e.centered !== false ? Math.round((tr.cy || tr.y || 72) - (h * scale) / 2) : Math.round(tr.y || tr.cy || 0)
+    var val = st.metrics[e.value]
+    var frac = val !== undefined ? Math.max(0, Math.min(1, val)) : 0
+    var dir = e.dir || "up"
+    var onCol = resolveColor(T, e.onColor || e.color, st, T.c.warn)
+    var offCol = resolveColor(T, e.offColor, st, T.c.unlit)
+    var pulseCol = resolveColor(T, e.pulseColor, st, T.c.text)
+    var t = animTime(T, st)
+    var band = (e.pulse && !st.flags.full && frac > 0.05) ? (((t % 1.6) / 1.6) * (frac + 0.25) - 0.12) : -10
+    for (var j = 0; j < h; j++) {
+        var row = rows[j]
+        for (var k = 0; k < row.length; k++) {
+            var ch = row.charAt(k)
+            if (ch === "." || ch === " ") continue
+            var pos = dir === "right" ? (k / w) : dir === "left" ? ((w - 1 - k) / w) : dir === "down" ? (j / h) : ((h - 1 - j) / h)
+            if (pos < frac) {
+                var near = Math.abs(pos - band) < 0.11
+                ctx.fillStyle = near ? pulseCol : (e.preserveColors && D.emojiLookup && e.emoji ? (T.palette[ch] || onCol) : onCol)
+            } else {
+                ctx.fillStyle = offCol
+            }
+            ctx.fillRect(ox + k * scale, oy + j * scale, scale, scale)
         }
     }
 }
@@ -834,6 +933,8 @@ function clipCols(s, cols) {
 }
 
 function estCharW(ch, size, bold, mono) {
+    var cc = ch.charCodeAt(0)
+    if (cc >= 0xE000 && cc < 0xE080) return Math.max(10, Math.round(size * 0.95))
     if (mono) return size * (bold ? 0.63 : 0.61)
     var f = 0.56
     if (ch === " ") f = 0.30
@@ -887,7 +988,8 @@ function wrapEst(s, maxW, size, bold, mono, maxLines) {
 
 function wrapMsgText(T, D, e, raw, maxW, maxLines) {
     var isBm = e.font === "bitmap" && e.fontName && T.fonts[e.fontName]
-    var text = isBm || e.uppercase ? D.latin(String(raw || "")) : String(raw || "")
+    var src = (e.emojis && D.mapEmojis) ? D.mapEmojis(raw) : String(raw || "")
+    var text = isBm || e.uppercase ? (e.emojis ? src.toUpperCase() : D.latin(src)) : src
     text = text.replace(/\s+/g, " ").trim()
     if (!text) return []
     if (isBm) {
@@ -1004,11 +1106,15 @@ function drawMessagesEl(ctx, T, D, e, st) {
             ctx.fillStyle = markCol
             ctx.fillRect(x, isBm ? ry + 1 : ry - 3, isBm ? 4 : 3, isBm ? 5 : 6)
         }
-        if (isBm) drawBitmapText(ctx, bm, item.text, tx, ry, col, 1, 1, "left", "top")
+        if (isBm) drawBitmapText(ctx, bm, item.text, tx, ry, col, 1, 1, "left", "top", e.emojis ? D : null)
         else {
-            ctx.fillStyle = col; ctx.font = (e.bold ? "bold " : "") + (e.size || 11) + "px " + (e.font === "mono" ? "monospace" : "sans-serif")
-            ctx.textAlign = "left"; ctx.textBaseline = "middle"
-            ctx.fillText(D.ellipsis(ctx, item.text, availW), tx, ry)
+            var sz = Number(e.size) || 11
+            ctx.fillStyle = col; ctx.font = (e.bold ? "bold " : "") + sz + "px " + (e.font === "mono" ? "monospace" : "sans-serif")
+            if (e.emojis) drawInlineText(ctx, D, item.text, tx, ry, "left", "middle", col, sz)
+            else {
+                ctx.textAlign = "left"; ctx.textBaseline = "middle"
+                ctx.fillText(D.ellipsis(ctx, item.text, availW), tx, ry)
+            }
         }
     }
 }
@@ -1029,13 +1135,19 @@ function drawElement(ctx, T, D, e, st) {
         ctx.beginPath(); ctx.arc(tr.cx, tr.cy, Number(e.r) || 2, 0, Math.PI * 2)
         if (e.fill) { ctx.fillStyle = resolveColor(T, e.fill, st, T.c.accent); ctx.fill() }
         if (e.stroke) { ctx.strokeStyle = resolveColor(T, e.stroke, st, T.c.border); ctx.lineWidth = Number(e.strokeWidth) || 1; ctx.stroke() }
+    } else if (type === "grid") {
+        drawGridEl(ctx, T, e, st, tr)
+    } else if (type === "meter") {
+        drawMeterEl(ctx, T, D, e, st, tr)
     } else if (type === "sprite") {
         drawSpriteEl(ctx, T, e, st, tr)
     } else if (type === "particles") {
         drawParticlesEl(ctx, T, e, st)
     } else if (type === "text") {
         var s = formatText(e.text, st, D)
-        if (e.uppercase || e.font === "bitmap") s = D.latin(s)
+        if (e.emojis && D.mapEmojis) s = D.mapEmojis(s)
+        else s = s.replace(/[\uE000-\uE0FF]+/g, "")
+        if (e.uppercase || e.font === "bitmap") s = e.emojis ? s.toUpperCase() : D.latin(s)
         if (e.clip) s = clipLen(s, Math.floor(Number(e.clip)))
         if (e.padR) s = padR(s, Math.floor(Number(e.padR)))
         if (e.prefix) s = String(e.prefix) + s
@@ -1043,32 +1155,49 @@ function drawElement(ctx, T, D, e, st) {
         var col = resolveColor(T, e.color, st, T.c.text)
         var align = e.align || "center", base = e.baseline || "middle"
         var tx = tr.x, ty = tr.y
+        var lim = Number(e.maxLines) || 1
+        var wrapCap = e.scroll ? (lim + 6) : lim
         if (e.font === "bitmap" && e.fontName && T.fonts[e.fontName]) {
             var bm = T.fonts[e.fontName], sx = Number(e.scaleX) || Number(e.scale) || 1, sy = Number(e.scaleY) || sx
-            if (e.maxLines && Number(e.maxLines) > 1) {
+            if (lim > 1) {
                 var cols = Math.max(4, Math.floor((Number(e.maxW) || 112) / ((bm.width + 1) * sx)))
-                var bl = wrapBitmap(s, cols, Number(e.maxLines))
+                var bl = wrapBitmap(s, cols, wrapCap)
+                if (e.scroll && bl.length > lim) {
+                    var bOff = (st.from || 0) % (bl.length - lim + 1)
+                    bl = bl.slice(bOff, bOff + lim)
+                }
                 var blh = Number(e.lineHeight) || (bm.height * sy + 4)
-                for (var bi = 0; bi < bl.length; bi++) drawBitmapText(ctx, bm, bl[bi], tx, ty + bi * blh, col, sx, sy, align, base)
+                var by0 = e.vcenter ? (ty - ((bl.length - 1) * blh) / 2) : ty
+                for (var bi = 0; bi < bl.length; bi++) drawBitmapText(ctx, bm, bl[bi], tx, by0 + bi * blh, col, sx, sy, align, base, e.emojis ? D : null)
             } else {
-                drawBitmapText(ctx, bm, s, tx, ty, col, sx, sy, align, base)
+                drawBitmapText(ctx, bm, s, tx, ty, col, sx, sy, align, base, e.emojis ? D : null)
             }
         } else {
             var fam = e.font === "mono" ? "monospace" : "sans-serif"
-            var fspec = (e.bold !== false ? "bold " : "") + Math.round(Number(e.size) || 11) + "px " + fam
+            var sz = Math.round(Number(e.size) || 11)
+            var fspec = (e.bold !== false ? "bold " : "") + sz + "px " + fam
             ctx.font = fspec; ctx.textAlign = align; ctx.textBaseline = base
-            if (e.maxLines && Number(e.maxLines) > 1) {
-                var wl = D.wrapText(ctx, s, Number(e.maxW) || 112, Number(e.maxLines))
-                var wlh = Number(e.lineHeight) || Math.round((Number(e.size) || 11) * 1.35)
-                ctx.fillStyle = col
-                for (var wi = 0; wi < wl.length; wi++) ctx.fillText(wl[wi], tx, ty + wi * wlh)
-            } else {
-                if (e.maxW) s = D.ellipsis(ctx, s, Number(e.maxW))
-                if (e.glowColor) {
-                    ctx.globalAlpha = 0.24; ctx.fillStyle = resolveColor(T, e.glowColor, st, col)
-                    ctx.fillText(s, tx + 1, ty + 1); ctx.globalAlpha = e.alpha !== undefined ? clamp(e.alpha, 0, 1, 1) : 1
+            if (lim > 1) {
+                var wl = D.wrapText(ctx, s, Number(e.maxW) || 112, wrapCap)
+                if (e.scroll && wl.length > lim) {
+                    var wOff = (st.from || 0) % (wl.length - lim + 1)
+                    wl = wl.slice(wOff, wOff + lim)
                 }
-                ctx.fillStyle = col; ctx.fillText(s, tx, ty)
+                var wlh = Number(e.lineHeight) || Math.round(sz * 1.35)
+                var wy0 = e.vcenter ? (ty - ((wl.length - 1) * wlh) / 2) : ty
+                ctx.fillStyle = col
+                for (var wi = 0; wi < wl.length; wi++) {
+                    if (e.emojis) drawInlineText(ctx, D, wl[wi], tx, wy0 + wi * wlh, align, base, col, sz)
+                    else ctx.fillText(wl[wi], tx, wy0 + wi * wlh)
+                }
+            } else {
+                if (e.maxW && !e.emojis) s = D.ellipsis(ctx, s, Number(e.maxW))
+                if (e.glowColor && !e.emojis) {
+                    ctx.globalAlpha = 0.24; ctx.fillStyle = resolveColor(T, e.glowColor, st, col)
+                    ctx.fillText(s, tx + 1, ty + 1); ctx.globalAlpha = tr.alpha
+                }
+                if (e.emojis) drawInlineText(ctx, D, s, tx, ty, align, base, col, sz)
+                else { ctx.fillStyle = col; ctx.fillText(s, tx, ty) }
             }
         }
     } else if (type === "7seg") {
@@ -1105,6 +1234,8 @@ function drawElement(ctx, T, D, e, st) {
             drawBolt(ctx, Number(e.cx) || 64, Number(e.cy) || 49, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.warn))
         } else if (ik === "handset") {
             drawHandset(ctx, Number(e.cx) || 64, Number(e.cy) || 46, Number(e.scale) || 1, resolveColor(T, e.color, st, T.c.ok))
+        } else if (ik === "emoji" && (e.emoji || e.code) && D.drawEmoji) {
+            D.drawEmoji(ctx, e.emoji || e.code, tr.cx || tr.x || 64, tr.cy || tr.y || 48, Number(e.scale) || 2, e.centered !== false, e.color ? resolveColor(T, e.color, st, T.c.text) : null)
         } else if (ik === "picture" && e.name && T.pictures[String(e.name).toLowerCase()]) {
             drawPicture(ctx, T, T.pictures[String(e.name).toLowerCase()], tr.cx || 64, tr.cy || 48, Number(e.scale) || 2, {
                 centered: e.centered !== false, flipX: tr.flipX, flipY: tr.flipY, rot: tr.rot, remap: e.remap, st: st
@@ -1223,6 +1354,7 @@ function callBig(ctx, T, D, time, line, blink) {
 
 function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT, nightHint) {
     var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
+    st.from = from || 0
     var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
     st.app = app || ""
     st.flags.call = isCall; st.flags.missed = isMissed; st.flags.message = isMsg
@@ -1277,6 +1409,7 @@ function clear(ctx, T, D, lines, done, rest) {
 
 function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT, nightHint) {
     var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
+    st.from = from || 0
     var isVol = loud >= 0 && most > 0
     var m = mode || "track"
     st.flags.volume = isVol; st.flags.pause = !isVol && m === "pause"

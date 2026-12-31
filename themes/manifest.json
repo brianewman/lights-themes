@@ -176,6 +176,14 @@
       "description": "Retro desert-island screensaver with 4 rotating skits (fishing, shark, coconut bonk, rescue ship) and day/night sky.",
       "phase": 3,
       "file": "castaway.json"
+    },
+    {
+      "id": "orbital",
+      "name": "Orbital",
+      "author": "Brian Newman",
+      "description": "Retro space-station HUD showcasing tiled grid, proportional bitmap font, built-in emoji sprites, fuel-meter rocket, scrolling titles, and inline message emojis.",
+      "phase": 3,
+      "file": "orbital.json"
     }
   ]
 }

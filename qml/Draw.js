@@ -143,11 +143,60 @@ function cleanSong(song, artist) {
     if (b && t.toLowerCase().indexOf(b.toLowerCase() + " - ") === 0) t = t.slice(b.length + 3)
     return t || s
 }
+function isEmojiPua(c) { return c >= 0xE000 && c < 0xE000 + EMOJI.length }
+function mapEmojis(text) {
+    var o = "", s = String(text || "").replace(/\s+/g, " ")
+    s = s.replace(/<3+|[\u2661\u2665\u2763\u2764]|\uD83D[\uDC93\uDC95-\uDC9F\uDDA4]|\uD83E[\uDD0D\uDD0E\uDDE1\uDE75-\uDE77]/g, HEART)
+    for (var i = 0; i < s.length; i++) {
+        var a = s.charCodeAt(i), b = s.charCodeAt(i + 1), code = a
+        if (isEmojiPua(a)) { o += s.charAt(i); continue }
+        if (a >= 0xE000 && a <= 0xF8FF) continue
+        if (a >= 0xD800 && a < 0xDC00 && b >= 0xDC00 && b < 0xE000) { code = (a - 0xD800) * 0x400 + b - 0xDC00 + 0x10000; i++ }
+        var is = EMOJIS[code.toString(16).toUpperCase()]
+        if (is) o += is
+        else if ((code >= 0x1F000 && code < 0x1FB00) || (code >= 0x2600 && code < 0x27C0) || code === 0xFE0F || code === 0x200D) continue
+        else o += code > 0xFFFF ? s.substr(i - 1, 2) : s.charAt(i)
+    }
+    return o
+}
+function emojiLookup(spec) {
+    if (!spec) return null
+    var s = String(spec).trim()
+    if (!s) return null
+    var c0 = s.charCodeAt(0)
+    if (isEmojiPua(c0)) return EMOJI[c0 - 0xE000].rows
+    if (/^[0-9a-fA-F]{4,6}$/.test(s)) {
+        var mapped = EMOJIS[s.toUpperCase()]
+        return mapped ? EMOJI[mapped.charCodeAt(0) - 0xE000].rows : null
+    }
+    var m = mapEmojis(s)
+    if (m && isEmojiPua(m.charCodeAt(0))) return EMOJI[m.charCodeAt(0) - 0xE000].rows
+    return null
+}
+function drawEmoji(ctx, spec, cx, cy, scale, centered, colorOverride) {
+    var rows = Array.isArray(spec) ? spec : emojiLookup(spec)
+    if (!rows || !rows.length) return false
+    var s = Math.max(1, Math.min(4, Number(scale) || 1))
+    var h = rows.length, w = rows[0].length
+    var ox = centered !== false ? Math.round(cx - (w * s) / 2) : Math.round(cx)
+    var oy = centered !== false ? Math.round(cy - (h * s) / 2) : Math.round(cy)
+    for (var j = 0; j < h; j++) {
+        var row = rows[j]
+        for (var k = 0; k < row.length; k++) {
+            var ch = row.charAt(k)
+            if (ch === "." || ch === " ") continue
+            ctx.fillStyle = colorOverride || TINTS[ch] || WHITE
+            ctx.fillRect(ox + k * s, oy + j * s, s, s)
+        }
+    }
+    return true
+}
 function renderHelpers() {
     return {
         tr: tr, day: day, two: two, hour: hour, clock: clock, latin: latin, sky: sky,
         sign: sign, drawSign: drawSign, appTint: appTint, ellipsis: ellipsis, wrapText: wrapText,
-        cleanBand: cleanBand, cleanSong: cleanSong
+        cleanBand: cleanBand, cleanSong: cleanSong,
+        mapEmojis: mapEmojis, emojiLookup: emojiLookup, drawEmoji: drawEmoji, isEmojiPua: isEmojiPua
     }
 }
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -158,7 +207,7 @@ var WORDS = {
         "days": ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"],
         "NO SIM": "BEZ SIM", "NEW": "NOVÉ", "HIDDEN": "SKRYTÉ", "MUSIC": "HUDBA", "ALARM": "BUDÍK", "SNOOZE": "ODLOŽENO",
         "New message": "Nová zpráva", "New messages": "Nové zprávy", "Missed call": "Zmeškaný hovor", "Missed calls": "Zmeškané hovory", "Incoming call": "Příchozí hovor",
-        "CLEAR?": "SMAZAT?", "CLEARED": "SMAZÁNO", "YES": "ANO", "NO": "NE", "HERE": "TADY", "GROUP": "SKUPINA",
+        "CLEAR?": "SMAZAT?", "CLEARED": "SMAZÁNO", "YES": "ANO", "NO": "NE", "HERE": "TADY", "GROUP": "SKUPINA", "HAPPY": "ŠŤASTNÝ", "NEW YEAR": "NOVÝ ROK",
         "NOW": "TEĎ", "# MIN AGO": "# MIN", "# H AGO": "# H", "# D AGO": "# D"
     }
 }
