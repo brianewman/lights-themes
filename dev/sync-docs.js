@@ -39,6 +39,7 @@ ${rawDraw}
     setWake: setWake,
     setWallTime: setWallTime,
     setNight: setNight,
+    setWeather: setWeather,
     themeFps: themeFps,
     themeSkits: themeSkits,
     clearTheme: clearTheme,

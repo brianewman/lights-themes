@@ -92,11 +92,12 @@
     <option value="volume">Music: Volume</option>
   </select>
   <select id="weatherCode" title="Weather condition">
-    <option value="0">Weather: Clear</option>
+    <option value="-1">Weather: Off</option>
+    <option value="0" selected>Weather: Clear</option>
     <option value="2">Weather: Partly Cloudy</option>
     <option value="3">Weather: Cloudy</option>
     <option value="45">Weather: Fog</option>
-    <option value="61" selected>Weather: Rain</option>
+    <option value="61">Weather: Rain</option>
     <option value="73">Weather: Snow</option>
     <option value="95">Weather: Storm</option>
   </select>
@@ -333,6 +334,9 @@
     var mode = document.getElementById("musicMode").value;
     var wCode = Number(document.getElementById("weatherCode").value);
     var isNight = document.getElementById("chkNight").checked;
+    var sampleW = wCode >= 0 ? { city: "Seattle", here: true, now: 61, code: wCode, day: !isNight, high: 65, low: 52 } : null;
+    if (D.setWeather) D.setWeather(sampleW);
+    if (D.setNight) D.setNight(isNight);
     var now = new Date(); now.setHours(isNight ? 22 : 14, 35, 0, 0);
     var colon = Math.floor(t) % 2 === 0;
     var step = Math.floor(t * 4);
@@ -349,7 +353,7 @@
     draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
     draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
     draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true, t); });
-    draw("weather", function(ctx) { D.weather(ctx, { city: "Seattle", here: true, now: 61, code: wCode, day: !isNight, high: 65, low: 52 }, step, t); });
+    draw("weather", function(ctx) { D.weather(ctx, sampleW || { city: "Seattle", here: true, now: 61, code: 0, day: !isNight, high: 65, low: 52 }, step, t); });
     draw("charge", function(ctx) { D.charge(ctx, now, 68, t); });
     draw("battery", function(ctx) { D.battery(ctx, now, 12); });
     draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon); });

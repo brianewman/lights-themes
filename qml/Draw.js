@@ -18,9 +18,11 @@ var THEME_MAX_BYTES = 131072
 var WAKE_COUNT = 0
 var WALL_T = undefined
 var NIGHT_HINT = null
+var WEATHER_HINT = null
 function setWake(n) { WAKE_COUNT = Math.max(0, Math.floor(Number(n) || 0)) }
 function setWallTime(sec) { WALL_T = (sec === undefined || sec === null) ? undefined : Number(sec) }
 function setNight(v) { NIGHT_HINT = (v === true || v === false) ? v : null }
+function setWeather(w) { WEATHER_HINT = (w && typeof w === "object") ? w : null }
 function themeFps() { return richTheme && richTheme.fps ? richTheme.fps : 0 }
 function themeSkits() { return richTheme && richTheme.skits ? richTheme.skits : 0 }
 var richTheme = null
@@ -476,7 +478,7 @@ function heading(ctx, s, r) {
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
 function alarm(ctx, h, m, below, rings) {
-    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings)) return
+    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -644,7 +646,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n, t) {
-    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
+    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -653,7 +655,7 @@ function face(ctx, time, level, colon, n, t) {
 }
 
 function charge(ctx, time, level, t) {
-    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
+    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -672,7 +674,7 @@ function charge(ctx, time, level, t) {
 }
 
 function battery(ctx, time, level) {
-    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level)) return
+    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -684,7 +686,7 @@ function battery(ctx, time, level) {
 }
 
 function callBig(ctx, time, line, letters, blink) {
-    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink)) return
+    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -699,7 +701,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing, t) {
-    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
+    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -823,7 +825,7 @@ function weather(ctx, w, step, t) {
 
 // ---------- how long the lights being tried out stay on ----------
 function countdown(ctx, left) {
-    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left)) return
+    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
@@ -877,7 +879,7 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app, t) {
-    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
+    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
@@ -1085,7 +1087,7 @@ function ago(when, now) {
     return m < 1 ? tr("NOW") : tr(m < 60 ? "# MIN AGO" : m < 1440 ? "# H AGO" : "# D AGO").replace("#", m < 60 ? m : Math.floor(m / (m < 1440 ? 60 : 1440)))
 }
 function textPage(ctx, time, l, part, age, tint, app) {
-    if (richTheme && TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app)) return
+    if (richTheme && TR.textPage(ctx, richTheme, renderHelpers(), time, l, part, age, tint, app, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     var rows = sign(app || ""), size = rows ? 1 : 2, col = appTint(app, tint)
     if (!rows) rows = BUBBLE
@@ -1125,7 +1127,7 @@ function clearLines(kind, name, app) {
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
 function clear(ctx, lines, done, rest) {
-    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest)) return
+    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)

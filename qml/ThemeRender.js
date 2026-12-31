@@ -1289,18 +1289,30 @@ function renderScene(ctx, T, D, screenName, st) {
 
 // ---------- State Builders for the 11 Lights Screens ----------
 
-function baseState(T, D, time, level, t, wake, wallT, nightHint) {
+function baseState(T, D, time, level, t, wake, wallT, nightHint, weatherHint) {
     var lvl = level !== undefined && level !== null ? level : -1
     var low = lvl >= 0 && lvl <= 15, full = lvl >= 100
     var hr = time ? time.getHours() : 12
-    var isNight = (nightHint === true || nightHint === false) ? nightHint : (hr < 6 || hr >= 20)
+    var w = (weatherHint && typeof weatherHint === "object") ? weatherHint : null
+    var hasW = !!(w && typeof w.code === "number")
+    var isNight = (nightHint === true || nightHint === false) ? nightHint : (w && typeof w.day === "boolean") ? !w.day : (hr < 6 || hr >= 20)
+    var k = hasW ? D.sky(w.code) : ""
+    var skyLabel = hasW ? (k === "clear" ? (isNight ? "NIGHT" : "CLEAR") : k.toUpperCase()) : ""
     var h = time ? D.hour(hr) : "", m = time ? D.two(time.getMinutes()) : ""
     var wk = wake || 0
     var skit = T.skits > 0 ? ((T.skitBy === "minute" && time ? time.getMinutes() : wk) % T.skits) : 0
     return {
-        t: t || 0, wallT: wallT, wake: wk, skit: skit, step: 0, signal: null, weather: null, letter: null, part: 0, app: "",
+        t: t || 0, wallT: wallT, wake: wk, skit: skit, step: Math.floor((t || 0) * 4), signal: null, weather: hasW ? w : null, letter: null, part: 0, app: "",
         metrics: { level: lvl >= 0 ? lvl / 100 : 0, rest: 1, volume: 0, countdown: 0 },
-        flags: { level: lvl >= 0, low: low, full: full, shortHour: h.length === 1, alert: false, colon: true, blink: true, night: isNight, day: !isNight },
+        flags: {
+            level: lvl >= 0, low: low, full: full, shortHour: h.length === 1, alert: false, colon: true, blink: true,
+            night: isNight, day: !isNight,
+            weather: hasW, here: !!(w && w.here), city: !!(w && w.city),
+            clear: !hasW || k === "clear", partly: hasW && k === "partly", cloud: hasW && k === "cloud",
+            fog: hasW && k === "fog", rain: hasW && k === "rain", snow: hasW && k === "snow", storm: hasW && k === "storm",
+            cloudy: hasW && (k === "cloud" || k === "fog" || k === "rain" || k === "snow" || k === "storm"),
+            wet: hasW && (k === "rain" || k === "storm")
+        },
         vars: {
             clock: time ? D.clock(time) : "",
             hour: h,
@@ -1308,7 +1320,15 @@ function baseState(T, D, time, level, t, wake, wallT, nightHint) {
             sep: ":",
             day: time ? D.day(time) : "",
             level: lvl >= 0 ? String(lvl) : "--",
-            pct: lvl >= 0 ? (lvl + "%") : "--%"
+            pct: lvl >= 0 ? (lvl + "%") : "--%",
+            temp: (hasW && w.now !== undefined) ? String(w.now) : "",
+            high: (hasW && w.high !== undefined) ? String(w.high) : "",
+            low: (hasW && w.low !== undefined) ? String(w.low) : "",
+            city: (w && w.city) || "",
+            cityMark: (w && w.here) ? "*" : "",
+            cityDot: (w && w.here) ? "\u2022 " : "",
+            sky: skyLabel,
+            skyCode2: skyLabel.slice(0, 2)
         },
         colors: {
             bat: low ? T.c.low : lvl >= 80 ? T.c.ok : T.c.accent,
@@ -1337,8 +1357,8 @@ function setAlertColors(T, st, on, col) {
     }
 }
 
-function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint) {
-    var st = baseState(T, D, time, level, t, wake, wallT, nightHint)
+function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, level, t, wake, wallT, nightHint, weatherHint)
     st.signal = n
     st.flags.signal = !!n
     st.flags.colon = !!colon
@@ -1348,22 +1368,22 @@ function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint) {
     return renderScene(ctx, T, D, "face", st)
 }
 
-function charge(ctx, T, D, time, level, t, wake, wallT, nightHint) {
+function charge(ctx, T, D, time, level, t, wake, wallT, nightHint, weatherHint) {
     var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level))
-    var st = baseState(T, D, time, pct, t, wake, wallT, nightHint)
+    var st = baseState(T, D, time, pct, t, wake, wallT, nightHint, weatherHint)
     st.flags.blink = Math.floor(st.t * 2) % 2 === 0
     st.vars.chargeLabel = pct >= 100 ? "FULL" : "CHARGING"
     return renderScene(ctx, T, D, "charge", st)
 }
 
-function battery(ctx, T, D, time, level) {
-    var st = baseState(T, D, time, level)
+function battery(ctx, T, D, time, level, nightHint, weatherHint) {
+    var st = baseState(T, D, time, level, 0, 0, undefined, nightHint, weatherHint)
     setAlertColors(T, st, true, T.c.low)
     return renderScene(ctx, T, D, "battery", st)
 }
 
-function callBig(ctx, T, D, time, line, blink) {
-    var st = baseState(T, D, time, -1)
+function callBig(ctx, T, D, time, line, blink, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, 0, 0, undefined, nightHint, weatherHint)
     st.flags.call = true; st.flags.blink = !!blink
     st.vars.who = String(line || "")
     st.vars.group = ""; st.vars.many = ""; st.vars.app = ""
@@ -1374,8 +1394,8 @@ function callBig(ctx, T, D, time, line, blink) {
     return renderScene(ctx, T, D, "news", st)
 }
 
-function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT, nightHint) {
-    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
+function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint, weatherHint)
     st.from = from || 0
     var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
     st.app = app || ""
@@ -1395,8 +1415,8 @@ function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wak
     return renderScene(ctx, T, D, "news", st)
 }
 
-function textPage(ctx, T, D, time, l, part, age, tint, app) {
-    var st = baseState(T, D, time, -1)
+function textPage(ctx, T, D, time, l, part, age, tint, app, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, 0, 0, undefined, nightHint, weatherHint)
     st.letter = l; st.part = part || 0; st.app = app || ""
     st.flags.group = !!(l && l.rawGroup)
     st.flags.pages = !!(l && l.parts > 1)
@@ -1412,8 +1432,8 @@ function textPage(ctx, T, D, time, l, part, age, tint, app) {
     return renderScene(ctx, T, D, "textPage", st)
 }
 
-function clear(ctx, T, D, lines, done, rest) {
-    var st = baseState(T, D, null, -1)
+function clear(ctx, T, D, lines, done, rest, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
     st.flags.done = !!done
     st.flags.rest = rest !== undefined
     st.flags.group = !!(lines && lines.rawGroup)
@@ -1429,8 +1449,8 @@ function clear(ctx, T, D, lines, done, rest) {
     return renderScene(ctx, T, D, "clear", st)
 }
 
-function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT, nightHint) {
-    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
+function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint, weatherHint)
     st.from = from || 0
     var isVol = loud >= 0 && most > 0
     var m = mode || "track"
@@ -1455,27 +1475,13 @@ function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t,
 }
 
 function weather(ctx, T, D, w, step, t, wake, wallT) {
-    var st = baseState(T, D, null, -1, t !== undefined ? t : ((step || 0) / 4), wake, wallT)
-    st.weather = w; st.step = step || 0
-    var k = D.sky(w.code)
-    st.flags.here = !!w.here; st.flags.day = !!w.day; st.flags.night = !w.day; st.flags.city = !!w.city
-    st.flags.clear = k === "clear"; st.flags.partly = k === "partly"; st.flags.cloud = k === "cloud"
-    st.flags.fog = k === "fog"; st.flags.rain = k === "rain"; st.flags.snow = k === "snow"; st.flags.storm = k === "storm"
-    st.flags.cloudy = k === "cloud" || k === "fog" || k === "rain" || k === "snow" || k === "storm"
-    st.flags.wet = k === "rain" || k === "storm"
-    st.vars.temp = String(w.now)
-    st.vars.high = String(w.high)
-    st.vars.low = String(w.low)
-    st.vars.city = w.city || ""
-    st.vars.cityMark = w.here ? "*" : ""
-    st.vars.cityDot = w.here ? "\u2022 " : ""
-    st.vars.sky = (k === "clear" ? (w.day ? "CLEAR" : "NIGHT") : k.toUpperCase())
-    st.vars.skyCode2 = st.vars.sky.slice(0, 2)
+    var st = baseState(T, D, null, -1, t !== undefined ? t : ((step || 0) / 4), wake, wallT, !w.day, w)
+    st.step = step || 0
     return renderScene(ctx, T, D, "weather", st)
 }
 
-function alarm(ctx, T, D, h, m, below, rings) {
-    var st = baseState(T, D, null, -1)
+function alarm(ctx, T, D, h, m, below, rings, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
     st.flags.ringing = !!rings; st.flags.blink = !!rings
     st.vars.alarmHour = D.hour(h); st.vars.alarmMinute = D.two(m)
     st.vars.alarmTime = st.vars.alarmHour + ":" + st.vars.alarmMinute
@@ -1486,8 +1492,8 @@ function alarm(ctx, T, D, h, m, below, rings) {
     return renderScene(ctx, T, D, "alarm", st)
 }
 
-function countdown(ctx, T, D, left) {
-    var st = baseState(T, D, null, -1)
+function countdown(ctx, T, D, left, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
     st.metrics.countdown = Math.min(10, Math.max(0, left)) / 10
     st.flags.blink = left % 2 === 0
     st.vars.seconds = String(left)
