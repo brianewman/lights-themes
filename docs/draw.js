@@ -1142,11 +1142,11 @@ function renderScene(ctx, T, D, screenName, st) {
 
 // ---------- State Builders for the 11 Lights Screens ----------
 
-function baseState(T, D, time, level, t, wake, wallT) {
+function baseState(T, D, time, level, t, wake, wallT, nightHint) {
     var lvl = level !== undefined && level !== null ? level : -1
     var low = lvl >= 0 && lvl <= 15, full = lvl >= 100
     var hr = time ? time.getHours() : 12
-    var isNight = hr < 6 || hr >= 20
+    var isNight = (nightHint === true || nightHint === false) ? nightHint : (hr < 6 || hr >= 20)
     var h = time ? D.hour(hr) : "", m = time ? D.two(time.getMinutes()) : ""
     var wk = wake || 0
     var skit = T.skits > 0 ? ((T.skitBy === "minute" && time ? time.getMinutes() : wk) % T.skits) : 0
@@ -1190,8 +1190,8 @@ function setAlertColors(T, st, on, col) {
     }
 }
 
-function face(ctx, T, D, time, level, colon, n, t, wake, wallT) {
-    var st = baseState(T, D, time, level, t, wake, wallT)
+function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, level, t, wake, wallT, nightHint)
     st.signal = n
     st.flags.signal = !!n
     st.flags.colon = !!colon
@@ -1201,9 +1201,9 @@ function face(ctx, T, D, time, level, colon, n, t, wake, wallT) {
     return renderScene(ctx, T, D, "face", st)
 }
 
-function charge(ctx, T, D, time, level, t, wake, wallT) {
+function charge(ctx, T, D, time, level, t, wake, wallT, nightHint) {
     var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level))
-    var st = baseState(T, D, time, pct, t, wake, wallT)
+    var st = baseState(T, D, time, pct, t, wake, wallT, nightHint)
     st.flags.blink = Math.floor(st.t * 2) % 2 === 0
     st.vars.chargeLabel = pct >= 100 ? "FULL" : "CHARGING"
     return renderScene(ctx, T, D, "charge", st)
@@ -1227,8 +1227,8 @@ function callBig(ctx, T, D, time, line, blink) {
     return renderScene(ctx, T, D, "news", st)
 }
 
-function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT) {
-    var st = baseState(T, D, time, -1, t, wake, wallT)
+function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
     var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
     st.app = app || ""
     st.flags.call = isCall; st.flags.missed = isMissed; st.flags.message = isMsg
@@ -1281,8 +1281,8 @@ function clear(ctx, T, D, lines, done, rest) {
     return renderScene(ctx, T, D, "clear", st)
 }
 
-function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT) {
-    var st = baseState(T, D, time, -1, t, wake, wallT)
+function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
     var isVol = loud >= 0 && most > 0
     var m = mode || "track"
     st.flags.volume = isVol; st.flags.pause = !isVol && m === "pause"
@@ -1370,8 +1370,10 @@ var AMBER = DEFAULTS.alarm, WARN_RGB = [245, 192, 0], APP_TINTS = {}
 var THEME_MAX_BYTES = 131072
 var WAKE_COUNT = 0
 var WALL_T = undefined
+var NIGHT_HINT = null
 function setWake(n) { WAKE_COUNT = Math.max(0, Math.floor(Number(n) || 0)) }
 function setWallTime(sec) { WALL_T = (sec === undefined || sec === null) ? undefined : Number(sec) }
+function setNight(v) { NIGHT_HINT = (v === true || v === false) ? v : null }
 function themeFps() { return richTheme && richTheme.fps ? richTheme.fps : 0 }
 function themeSkits() { return richTheme && richTheme.skits ? richTheme.skits : 0 }
 var richTheme = null
@@ -1937,7 +1939,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n, t) {
-    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -1946,7 +1948,7 @@ function face(ctx, time, level, colon, n, t) {
 }
 
 function charge(ctx, time, level, t) {
-    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -1992,7 +1994,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing, t) {
-    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -2170,7 +2172,7 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app, t) {
-    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
@@ -2449,6 +2451,7 @@ function clear(ctx, lines, done, rest) {
     setTwelve: setTwelve,
     setWake: setWake,
     setWallTime: setWallTime,
+    setNight: setNight,
     themeFps: themeFps,
     themeSkits: themeSkits,
     clearTheme: clearTheme,

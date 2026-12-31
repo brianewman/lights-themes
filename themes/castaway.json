@@ -13,8 +13,8 @@
     "d": "#cfa052",
     "t": "#8c5220",
     "k": "#593110",
-    "g": "#2eb840",
-    "e": "#197828",
+    "g": "#3ce04a",
+    "e": "#0b4616",
     "f": "#ffd0a6",
     "r": "#d93636",
     "w": "#ffffff",
@@ -60,12 +60,12 @@
       "dddddddddddddddddddddddddddddddddddddddddddddd"
     ],
     "palm_1": [
-      "........ggggg...........",
-      ".....ggggggggggg........",
-      "...ggggeeegggggggg......",
-      "..gg...gg..eggg..gg.....",
-      ".......gg...tt.gg.......",
-      ".......g....tt..........",
+      ".......ggggggg..........",
+      "....ggggggggggggg.......",
+      "..ggggeeeeeeggggggg.....",
+      ".ggee..ggee..eeeeggg....",
+      ".ee....ggee.tt..eeeg....",
+      ".......ee..ttt....ee....",
       "...........ttt..........",
       "...........tt...........",
       "..........ttt...........",
@@ -82,12 +82,12 @@
       ".....tttt..............."
     ],
     "palm_2": [
-      ".........ggggg..........",
-      "......ggggggggggg.......",
-      "....ggggeeegggggggg.....",
-      "...gg..gg..eggg...gg....",
-      ".......gg...tt..gg......",
-      "............tt..........",
+      "........ggggggg.........",
+      ".....ggggggggggggg......",
+      "...ggggeeeeeeggggggg....",
+      "..ggee.ggee..eeeegggg...",
+      "..ee...ggee.tt...eeeg...",
+      ".......ee..ttt.....ee...",
       "...........ttt..........",
       "...........tt...........",
       "..........ttt...........",
@@ -425,7 +425,7 @@
         "y": 78,
         "w": 128,
         "h": 34,
-        "fill": "#469ce0",
+        "fill": "#7cc6f6",
         "when": "day"
       },
       {
@@ -2098,7 +2098,7 @@
         "y": 80,
         "w": 128,
         "h": 36,
-        "fill": "#469ce0",
+        "fill": "#7cc6f6",
         "when": "day,!cloudy"
       },
       {

@@ -1136,11 +1136,11 @@ function renderScene(ctx, T, D, screenName, st) {
 
 // ---------- State Builders for the 11 Lights Screens ----------
 
-function baseState(T, D, time, level, t, wake, wallT) {
+function baseState(T, D, time, level, t, wake, wallT, nightHint) {
     var lvl = level !== undefined && level !== null ? level : -1
     var low = lvl >= 0 && lvl <= 15, full = lvl >= 100
     var hr = time ? time.getHours() : 12
-    var isNight = hr < 6 || hr >= 20
+    var isNight = (nightHint === true || nightHint === false) ? nightHint : (hr < 6 || hr >= 20)
     var h = time ? D.hour(hr) : "", m = time ? D.two(time.getMinutes()) : ""
     var wk = wake || 0
     var skit = T.skits > 0 ? ((T.skitBy === "minute" && time ? time.getMinutes() : wk) % T.skits) : 0
@@ -1184,8 +1184,8 @@ function setAlertColors(T, st, on, col) {
     }
 }
 
-function face(ctx, T, D, time, level, colon, n, t, wake, wallT) {
-    var st = baseState(T, D, time, level, t, wake, wallT)
+function face(ctx, T, D, time, level, colon, n, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, level, t, wake, wallT, nightHint)
     st.signal = n
     st.flags.signal = !!n
     st.flags.colon = !!colon
@@ -1195,9 +1195,9 @@ function face(ctx, T, D, time, level, colon, n, t, wake, wallT) {
     return renderScene(ctx, T, D, "face", st)
 }
 
-function charge(ctx, T, D, time, level, t, wake, wallT) {
+function charge(ctx, T, D, time, level, t, wake, wallT, nightHint) {
     var pct = Math.max(0, Math.min(100, level < 0 ? 0 : level))
-    var st = baseState(T, D, time, pct, t, wake, wallT)
+    var st = baseState(T, D, time, pct, t, wake, wallT, nightHint)
     st.flags.blink = Math.floor(st.t * 2) % 2 === 0
     st.vars.chargeLabel = pct >= 100 ? "FULL" : "CHARGING"
     return renderScene(ctx, T, D, "charge", st)
@@ -1221,8 +1221,8 @@ function callBig(ctx, T, D, time, line, blink) {
     return renderScene(ctx, T, D, "news", st)
 }
 
-function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT) {
-    var st = baseState(T, D, time, -1, t, wake, wallT)
+function news(ctx, T, D, kind, time, lines, from, many, tint, blink, app, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
     var isCall = kind === "call", isMissed = kind === "missed", isMsg = kind === "message"
     st.app = app || ""
     st.flags.call = isCall; st.flags.missed = isMissed; st.flags.message = isMsg
@@ -1275,8 +1275,8 @@ function clear(ctx, T, D, lines, done, rest) {
     return renderScene(ctx, T, D, "clear", st)
 }
 
-function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT) {
-    var st = baseState(T, D, time, -1, t, wake, wallT)
+function music(ctx, T, D, time, lines, from, skip, loud, most, mode, playing, t, wake, wallT, nightHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint)
     var isVol = loud >= 0 && most > 0
     var m = mode || "track"
     st.flags.volume = isVol; st.flags.pause = !isVol && m === "pause"

@@ -38,6 +38,7 @@ ${rawDraw}
     setTwelve: setTwelve,
     setWake: setWake,
     setWallTime: setWallTime,
+    setNight: setNight,
     themeFps: themeFps,
     themeSkits: themeSkits,
     clearTheme: clearTheme,

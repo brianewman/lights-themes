@@ -17,8 +17,10 @@ var AMBER = DEFAULTS.alarm, WARN_RGB = [245, 192, 0], APP_TINTS = {}
 var THEME_MAX_BYTES = 131072
 var WAKE_COUNT = 0
 var WALL_T = undefined
+var NIGHT_HINT = null
 function setWake(n) { WAKE_COUNT = Math.max(0, Math.floor(Number(n) || 0)) }
 function setWallTime(sec) { WALL_T = (sec === undefined || sec === null) ? undefined : Number(sec) }
+function setNight(v) { NIGHT_HINT = (v === true || v === false) ? v : null }
 function themeFps() { return richTheme && richTheme.fps ? richTheme.fps : 0 }
 function themeSkits() { return richTheme && richTheme.skits ? richTheme.skits : 0 }
 var richTheme = null
@@ -584,7 +586,7 @@ function signal(ctx, n) {
 }
 // Without n: no signs, and the rest in the middle
 function face(ctx, time, level, colon, n, t) {
-    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.face(ctx, richTheme, renderHelpers(), time, level, colon, n, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     if (n) signal(ctx, n)
     dotsMid(ctx, SMALL, day(time), n ? 9 : 5, WHITE)
@@ -593,7 +595,7 @@ function face(ctx, time, level, colon, n, t) {
 }
 
 function charge(ctx, time, level, t) {
-    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.charge(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     var full = level >= 100
     if (full) dots(ctx, BIG, "loo", 17, 8, WHITE)
@@ -639,7 +641,7 @@ function callBig(ctx, time, line, letters, blink) {
 var SPEAKER = ["..#", "###", "###", "###", "..#"]
 // loud: the volume instead of the player signs, out of most; -1 or nothing: the signs for mode (track, seek, pause)
 function music(ctx, time, lines, from, skip, loud, most, mode, playing, t) {
-    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.music(ctx, richTheme, renderHelpers(), time, lines, from, skip, loud, most, mode, playing, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var i, r
@@ -817,7 +819,7 @@ function sign(app) {
 }
 // from: the first line shown of a name too long even so
 function news(ctx, kind, time, lines, from, many, tint, blink, app, t) {
-    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T)) return
+    if (richTheme && TR.news(ctx, richTheme, renderHelpers(), kind, time, lines, from, many, tint, blink, app, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 1, WHITE)
     var w = kind === "message" ? 14 : 12, x = Math.floor((30 - w - (many ? 2 + wide(BIG, many) : 0)) / 2)
