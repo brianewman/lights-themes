@@ -750,6 +750,15 @@
         "when": "wet"
       },
       {
+        "type": "icon",
+        "kind": "picture",
+        "name": "snowman",
+        "cx": 74,
+        "cy": 120,
+        "scale": 1,
+        "when": "snow"
+      },
+      {
         "type": "sprite",
         "x": 64,
         "y": 119,
@@ -1173,15 +1182,6 @@
             "period": 0.5
           }
         }
-      },
-      {
-        "type": "icon",
-        "kind": "picture",
-        "name": "snowman",
-        "cx": 86,
-        "cy": 120,
-        "scale": 1,
-        "when": "snow"
       },
       {
         "type": "rect",
