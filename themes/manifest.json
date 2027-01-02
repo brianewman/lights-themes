@@ -154,20 +154,20 @@
       "file": "lcars.json"
     },
     {
-      "id": "split-flap",
-      "name": "Split-Flap",
-      "author": "Brian Newman",
-      "description": "Mid-century mechanical departure-board flip clock with split tiles, hinge seams, and brass highlights.",
-      "phase": 2,
-      "file": "split-flap.json"
-    },
-    {
       "id": "blueprint",
       "name": "Blueprint",
       "author": "Brian Newman",
-      "description": "Cyanotype architectural drafting sheet with white technical ink, registration marks, and engineering title blocks.",
+      "description": "Authentic cyanotype architectural blueprint with graph grid, dimension callouts, compass rose, and title block.",
       "phase": 2,
       "file": "blueprint.json"
+    },
+    {
+      "id": "split-flap",
+      "name": "Split-Flap",
+      "author": "Brian Newman",
+      "description": "Mechanical Solari flip-clock with hinged digit cards that physically swing and clack down around their center axle.",
+      "phase": 3,
+      "file": "split-flap.json"
     },
     {
       "id": "waka-waka",

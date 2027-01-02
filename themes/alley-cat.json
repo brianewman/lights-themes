@@ -3,7 +3,7 @@
   "id": "alley-cat",
   "name": "Alley Cat",
   "author": "Brian Newman",
-  "description": "Mischievous rooftop tabby with 4 slapstick skits, carrier-pigeon mail, boombox jams, and live city weather.",
+  "description": "Chunky rooftop tabby with 4 slapstick skits, carrier-pigeon mail, boombox jams, and live city weather.",
   "fps": 6,
   "clock": "wake",
   "skits": 4,
@@ -94,6 +94,7 @@
     "cat_pounce": [
       "..............",
       "..............",
+      "..............",
       "..........oo.o",
       ".oo......opopo",
       "..oo....oooooo",
@@ -101,9 +102,8 @@
       "...oododoolplo",
       "..oooooollloo.",
       "..oo......oo..",
-      ".ll........ll.",
-      "..............",
-      ".............."
+      ".oo........oo.",
+      ".ll........ll."
     ],
     "cat_jump": [
       "......oo..oo..",
@@ -115,8 +115,8 @@
       "..oo..oolloo..",
       ".o....oooooo..",
       ".....oo....oo.",
+      "....oo......oo",
       "....ll......ll",
-      "..............",
       ".............."
     ],
     "cat_nap1": [
@@ -157,8 +157,8 @@
       "....oooollooo.",
       ".....oooooo.o.",
       "....oo....oo..",
+      "...oo......oo.",
       "...ll......ll.",
-      "..............",
       ".............."
     ],
     "cat_dance2": [
@@ -427,16 +427,16 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 118,
+        "h": 148,
         "fill": "#2f78c4",
         "when": "day,!cloudy"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 76,
+        "y": 86,
         "w": 128,
-        "h": 42,
+        "h": 62,
         "fill": "#7dbef5",
         "when": "day,!cloudy"
       },
@@ -445,7 +445,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 118,
+        "h": 148,
         "fill": "#2b3b52",
         "when": "day,cloudy,!storm"
       },
@@ -454,7 +454,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 118,
+        "h": 148,
         "fill": "#171f30",
         "when": "day,storm"
       },
@@ -463,7 +463,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 118,
+        "h": 148,
         "fill": "#0a1226",
         "when": "night,!cloudy"
       },
@@ -472,7 +472,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 118,
+        "h": 148,
         "fill": "#0d1321",
         "when": "night,cloudy"
       },
@@ -481,11 +481,11 @@
         "x": 4,
         "y": 6,
         "w": 120,
-        "h": 74,
+        "h": 90,
         "count": 12,
         "vx": 0,
         "vy": 0,
-        "size": 1.5,
+        "size": 1.6,
         "shape": "square",
         "color": "#ffe04d",
         "alpha": 0.75,
@@ -496,18 +496,18 @@
         "type": "icon",
         "kind": "picture",
         "name": "sun_s",
-        "cx": 110,
-        "cy": 24,
-        "scale": 1,
+        "cx": 112,
+        "cy": 22,
+        "scale": 2,
         "when": "day,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "moon_s",
-        "cx": 110,
-        "cy": 24,
-        "scale": 1,
+        "cx": 112,
+        "cy": 22,
+        "scale": 2,
         "when": "night,!cloudy"
       },
       {
@@ -515,14 +515,14 @@
         "kind": "picture",
         "name": "cloud",
         "cx": 28,
-        "cy": 70,
-        "scale": 1,
+        "cy": 76,
+        "scale": 2,
         "when": "day,!cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 26
           }
         }
@@ -532,14 +532,14 @@
         "kind": "picture",
         "name": "cloud",
         "cx": 92,
-        "cy": 78,
-        "scale": 1,
+        "cy": 84,
+        "scale": 2,
         "when": "partly",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": 144,
-            "to": -16,
+            "from": 152,
+            "to": -24,
             "period": 22
           }
         }
@@ -549,14 +549,14 @@
         "kind": "picture",
         "name": "dark_cloud",
         "cx": 26,
-        "cy": 68,
-        "scale": 1,
+        "cy": 76,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 18
           }
         }
@@ -566,14 +566,14 @@
         "kind": "picture",
         "name": "dark_cloud",
         "cx": 96,
-        "cy": 78,
-        "scale": 1,
+        "cy": 86,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": 144,
-            "to": -16,
+            "from": 152,
+            "to": -24,
             "period": 22
           }
         }
@@ -581,62 +581,62 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 92,
+        "y": 114,
         "w": 22,
-        "h": 28,
+        "h": 34,
         "fill": "#1b2842"
       },
       {
         "type": "rect",
         "x": 24,
-        "y": 84,
-        "w": 26,
-        "h": 36,
+        "y": 104,
+        "w": 28,
+        "h": 44,
         "fill": "#152036"
       },
       {
         "type": "rect",
         "x": 54,
-        "y": 96,
+        "y": 118,
         "w": 22,
-        "h": 24,
+        "h": 30,
         "fill": "#1b2842"
       },
       {
         "type": "rect",
         "x": 78,
-        "y": 86,
+        "y": 106,
         "w": 28,
-        "h": 34,
+        "h": 42,
         "fill": "#152036"
       },
       {
         "type": "rect",
         "x": 108,
-        "y": 94,
+        "y": 116,
         "w": 20,
-        "h": 26,
+        "h": 32,
         "fill": "#1b2842"
       },
       {
         "type": "grid",
         "x": 28,
-        "y": 89,
-        "w": 18,
-        "h": 22,
+        "y": 110,
+        "w": 20,
+        "h": 32,
         "stepX": 6,
         "stepY": 6,
         "size": 2,
         "color": "#ffd84d",
-        "alpha": 0.75,
+        "alpha": 0.72,
         "when": "night"
       },
       {
         "type": "grid",
         "x": 82,
-        "y": 91,
+        "y": 112,
         "w": 20,
-        "h": 20,
+        "h": 30,
         "stepX": 6,
         "stepY": 6,
         "size": 2,
@@ -688,38 +688,38 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 118,
+        "y": 148,
         "w": 128,
-        "h": 42,
+        "h": 12,
         "fill": "#7a3022"
       },
       {
         "type": "grid",
         "x": 2,
-        "y": 124,
+        "y": 152,
         "w": 124,
-        "h": 34,
+        "h": 7,
         "stepX": 12,
-        "stepY": 6,
+        "stepY": 5,
         "size": 3,
         "color": "#5c2016",
-        "alpha": 0.65
+        "alpha": 0.75
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 117,
+        "y": 147,
         "w": 128,
-        "h": 4,
+        "h": 3,
         "fill": "#b8bec8",
         "when": "!snow"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 116,
+        "y": 146,
         "w": 128,
-        "h": 5,
+        "h": 4,
         "fill": "#ffffff",
         "when": "snow"
       },
@@ -728,8 +728,8 @@
         "kind": "picture",
         "name": "chimney",
         "cx": 16,
-        "cy": 110,
-        "scale": 1,
+        "cy": 132,
+        "scale": 2,
         "when": "!snow"
       },
       {
@@ -737,14 +737,14 @@
         "kind": "picture",
         "name": "chimney_snow",
         "cx": 16,
-        "cy": 110,
-        "scale": 1,
+        "cy": 132,
+        "scale": 2,
         "when": "snow"
       },
       {
         "type": "sprite",
-        "x": 38,
-        "y": 111,
+        "x": 42,
+        "y": 136,
         "frames": [
           "cat_walk1",
           "cat_walk2"
@@ -762,50 +762,50 @@
           ]
         },
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "skit": 0,
         "anim": {
           "cycle": 10,
           "path": [
             [
               0,
-              34,
-              111,
+              42,
+              136,
               false,
               "stalk"
             ],
             [
               4,
               74,
-              111,
+              136,
               false,
               "pounce"
             ],
             [
               4.8,
               74,
-              111,
+              136,
               false,
               "pounce"
             ],
             [
               5.6,
               98,
-              108,
+              128,
               false,
               "pounce"
             ],
             [
               6.2,
               98,
-              111,
+              136,
               false,
               "sit"
             ],
             [
               10,
               98,
-              111,
+              136,
               false,
               "sit"
             ]
@@ -814,8 +814,8 @@
       },
       {
         "type": "sprite",
-        "x": 104,
-        "y": 113,
+        "x": 108,
+        "y": 141,
         "frames": [
           "pigeon1"
         ],
@@ -829,7 +829,7 @@
           ]
         },
         "fps": 8,
-        "scale": 1,
+        "scale": 2,
         "flipX": true,
         "skit": 0,
         "anim": {
@@ -837,36 +837,36 @@
           "path": [
             [
               0,
-              104,
-              113,
+              108,
+              141,
               true,
               "sit"
             ],
             [
               4.9,
-              104,
-              113,
+              108,
+              141,
               true,
               "fly"
             ],
             [
               5.8,
               96,
-              76,
+              84,
               true,
               "fly"
             ],
             [
-              8.6,
-              84,
-              74,
+              8.4,
+              72,
+              82,
               false,
               "fly"
             ],
             [
               10,
               104,
-              74,
+              84,
               true,
               "fly"
             ]
@@ -875,28 +875,28 @@
       },
       {
         "type": "text",
-        "x": 108,
-        "y": 98,
+        "x": 112,
+        "y": 120,
         "text": "!",
         "font": "sans",
-        "size": 11,
+        "size": 13,
         "color": "#ffe04d",
         "skit": 0,
         "anim": {
           "cycle": 10,
           "show": [
             4.8,
-            6.2
+            6
           ]
         }
       },
       {
         "type": "text",
         "x": 98,
-        "y": 96,
+        "y": 112,
         "text": "?",
         "font": "sans",
-        "size": 11,
+        "size": 13,
         "color": "#74d2ff",
         "skit": 0,
         "anim": {
@@ -911,45 +911,45 @@
         "type": "icon",
         "kind": "picture",
         "name": "yarn",
-        "cx": 50,
-        "cy": 114,
-        "scale": 1,
+        "cx": 56,
+        "cy": 142,
+        "scale": 2,
         "skit": 1,
         "anim": {
           "cycle": 10,
           "path": [
             [
               0,
-              48,
-              114
+              56,
+              142
             ],
             [
               2.6,
               114,
-              114
+              142
             ],
             [
               5.4,
-              34,
-              114
+              42,
+              142
             ],
             [
               7.2,
-              92,
-              114
+              94,
+              142
             ],
             [
               10,
-              92,
-              114
+              94,
+              142
             ]
           ]
         }
       },
       {
         "type": "sprite",
-        "x": 34,
-        "y": 111,
+        "x": 40,
+        "y": 136,
         "frames": [
           "cat_walk1",
           "cat_walk2"
@@ -967,7 +967,7 @@
           ]
         },
         "fps": 8,
-        "scale": 1,
+        "scale": 2,
         "skit": 1,
         "anim": {
           "cycle": 10,
@@ -975,43 +975,43 @@
           "path": [
             [
               0,
-              34,
-              111,
+              40,
+              136,
               null,
               "run"
             ],
             [
               2.8,
-              102,
-              111,
+              98,
+              136,
               null,
               "run"
             ],
             [
               5.6,
-              44,
-              111,
+              56,
+              136,
               null,
               "run"
             ],
             [
               7.2,
-              84,
-              109,
+              80,
+              130,
               null,
               "pounce"
             ],
             [
               7.8,
-              86,
-              111,
+              82,
+              136,
               false,
               "sit"
             ],
             [
               10,
-              86,
-              111,
+              82,
+              136,
               false,
               "sit"
             ]
@@ -1020,11 +1020,11 @@
       },
       {
         "type": "text",
-        "x": 86,
-        "y": 96,
+        "x": 82,
+        "y": 112,
         "text": "PURR",
         "font": "sans",
-        "size": 8.5,
+        "size": 10,
         "color": "#ff9e44",
         "skit": 1,
         "anim": {
@@ -1037,14 +1037,14 @@
       },
       {
         "type": "sprite",
-        "x": 26,
-        "y": 114,
+        "x": 34,
+        "y": 143,
         "frames": [
           "mouse1",
           "mouse2"
         ],
         "fps": 8,
-        "scale": 1,
+        "scale": 2,
         "skit": 2,
         "anim": {
           "cycle": 10,
@@ -1056,39 +1056,39 @@
           "path": [
             [
               0.6,
-              26,
-              114
+              32,
+              143
             ],
             [
               2.2,
-              62,
-              114
+              66,
+              143
             ],
             [
               3.2,
-              62,
-              114
+              66,
+              143
             ],
             [
-              5.6,
-              110,
-              114
+              5.4,
+              112,
+              143
             ],
             [
               7.6,
-              24,
-              114
+              30,
+              143
             ]
           ]
         }
       },
       {
         "type": "text",
-        "x": 64,
-        "y": 102,
+        "x": 66,
+        "y": 126,
         "text": "SQUEAK!",
         "font": "sans",
-        "size": 8.5,
+        "size": 9.5,
         "color": "#ffe04d",
         "skit": 2,
         "anim": {
@@ -1101,8 +1101,8 @@
       },
       {
         "type": "sprite",
-        "x": 104,
-        "y": 111,
+        "x": 106,
+        "y": 136,
         "frames": [
           "cat_walk1",
           "cat_walk2"
@@ -1120,7 +1120,7 @@
           ]
         },
         "fps": 8,
-        "scale": 1,
+        "scale": 2,
         "skit": 2,
         "anim": {
           "cycle": 10,
@@ -1129,49 +1129,49 @@
             [
               0,
               106,
-              111,
+              136,
               true,
               "sit"
             ],
             [
               3,
               106,
-              111,
+              136,
               true,
               "run"
             ],
             [
-              5.2,
-              82,
-              111,
+              5,
+              84,
+              136,
               false,
               "run"
             ],
             [
-              6,
-              112,
-              111,
+              5.8,
+              108,
+              136,
               true,
               "run"
             ],
             [
               7.6,
-              32,
-              111,
+              44,
+              136,
               true,
               "bonk"
             ],
             [
               8.4,
-              38,
-              105,
+              52,
+              124,
               true,
               "bonk"
             ],
             [
               10,
-              38,
-              111,
+              52,
+              136,
               true,
               "sit"
             ]
@@ -1180,11 +1180,11 @@
       },
       {
         "type": "text",
-        "x": 38,
-        "y": 94,
+        "x": 52,
+        "y": 104,
         "text": "BONK!",
         "font": "sans",
-        "size": 9,
+        "size": 10.5,
         "color": "#ff5252",
         "skit": 2,
         "anim": {
@@ -1197,8 +1197,8 @@
       },
       {
         "type": "sprite",
-        "x": 70,
-        "y": 112,
+        "x": 74,
+        "y": 138,
         "frames": [
           "cat_nap1",
           "cat_nap2"
@@ -1216,43 +1216,43 @@
           ]
         },
         "fps": 2,
-        "scale": 1,
+        "scale": 2,
         "skit": 3,
         "anim": {
           "cycle": 10,
           "path": [
             [
               0,
-              70,
-              112,
+              74,
+              138,
               false,
               "nap"
             ],
             [
               5.2,
-              70,
-              112,
+              74,
+              138,
               false,
               "nap"
             ],
             [
               5.4,
-              70,
-              107,
+              74,
+              126,
               false,
               "wake"
             ],
             [
               6.2,
-              70,
-              111,
+              74,
+              136,
               false,
               "happy"
             ],
             [
               10,
-              70,
-              111,
+              74,
+              136,
               false,
               "happy"
             ]
@@ -1261,11 +1261,11 @@
       },
       {
         "type": "text",
-        "x": 82,
-        "y": 98,
+        "x": 92,
+        "y": 118,
         "text": "Zzz",
         "font": "sans",
-        "size": 8.5,
+        "size": 10,
         "color": "#ffe04d",
         "skit": 3,
         "anim": {
@@ -1276,22 +1276,22 @@
           ],
           "y": {
             "mode": "loop",
-            "from": 104,
-            "to": 90,
+            "from": 124,
+            "to": 104,
             "period": 2
           }
         }
       },
       {
         "type": "sprite",
-        "x": -12,
-        "y": 76,
+        "x": -16,
+        "y": 84,
         "frames": [
           "gull1",
           "gull2"
         ],
         "fps": 5,
-        "scale": 1,
+        "scale": 2,
         "skit": 3,
         "anim": {
           "cycle": 10,
@@ -1302,18 +1302,18 @@
           "path": [
             [
               1.5,
-              -12,
-              76
+              -16,
+              84
             ],
             [
               4.5,
-              76,
-              74
+              86,
+              82
             ],
             [
               8.2,
-              140,
-              70
+              146,
+              78
             ]
           ]
         }
@@ -1322,9 +1322,9 @@
         "type": "icon",
         "kind": "picture",
         "name": "fishbone",
-        "cx": 78,
-        "cy": 114,
-        "scale": 1,
+        "cx": 96,
+        "cy": 143,
+        "scale": 2,
         "skit": 3,
         "anim": {
           "cycle": 10,
@@ -1335,29 +1335,29 @@
           "path": [
             [
               4.4,
-              78,
-              78
+              88,
+              88
             ],
             [
               5.3,
-              84,
-              114
+              98,
+              143
             ],
             [
               9.8,
-              84,
-              114
+              98,
+              143
             ]
           ]
         }
       },
       {
         "type": "text",
-        "x": 72,
-        "y": 96,
+        "x": 74,
+        "y": 110,
         "text": "YUM!",
         "font": "sans",
-        "size": 9,
+        "size": 10.5,
         "color": "#4cd97b",
         "skit": 3,
         "anim": {
@@ -1371,9 +1371,9 @@
       {
         "type": "rect",
         "x": 4,
-        "y": 100,
-        "w": 72,
-        "h": 4,
+        "y": 118,
+        "w": 74,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.42,
@@ -1382,7 +1382,7 @@
           "x": {
             "mode": "pingpong",
             "from": 4,
-            "to": 52,
+            "to": 50,
             "period": 7
           }
         }
@@ -1390,9 +1390,9 @@
       {
         "type": "rect",
         "x": 34,
-        "y": 112,
-        "w": 78,
-        "h": 4,
+        "y": 134,
+        "w": 80,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.36,
@@ -1409,9 +1409,9 @@
       {
         "type": "particles",
         "x": 0,
-        "y": 66,
+        "y": 68,
         "w": 128,
-        "h": 90,
+        "h": 86,
         "count": 14,
         "vx": -10,
         "vy": 58,
@@ -1426,8 +1426,8 @@
         "type": "icon",
         "kind": "picture",
         "name": "bolt_s",
-        "cx": 92,
-        "cy": 90,
+        "cx": 96,
+        "cy": 100,
         "scale": 2,
         "when": "storm",
         "anim": {
@@ -1447,9 +1447,9 @@
       {
         "type": "particles",
         "x": 0,
-        "y": 66,
+        "y": 68,
         "w": 128,
-        "h": 90,
+        "h": 86,
         "count": 14,
         "vx": -3,
         "vy": 18,
@@ -1468,7 +1468,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#13213d",
         "when": "day"
       },
@@ -1477,30 +1477,30 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#0a1124",
         "when": "night"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 124,
+        "y": 148,
         "w": 128,
-        "h": 36,
+        "h": 12,
         "fill": "#7a3022"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 123,
+        "y": 147,
         "w": 128,
-        "h": 4,
+        "h": 3,
         "fill": "#b8bec8"
       },
       {
         "type": "text",
         "x": 8,
-        "y": 13,
+        "y": 12,
         "text": "{kindLabel}",
         "font": "sans",
         "size": 9,
@@ -1512,7 +1512,7 @@
       {
         "type": "text",
         "x": 120,
-        "y": 13,
+        "y": 12,
         "text": "{clock}",
         "font": "sans",
         "size": 9,
@@ -1523,7 +1523,7 @@
         "type": "icon",
         "kind": "app",
         "x": 51,
-        "y": 21,
+        "y": 20,
         "scale": 1,
         "color": "$news",
         "when": "appSign"
@@ -1532,7 +1532,7 @@
         "type": "icon",
         "kind": "handset",
         "cx": 64,
-        "cy": 33,
+        "cy": 32,
         "scale": 0.95,
         "color": "$news",
         "when": "!appSign"
@@ -1540,7 +1540,7 @@
       {
         "type": "circle",
         "cx": 79,
-        "cy": 25,
+        "cy": 24,
         "r": 8,
         "fill": "$news",
         "when": "many"
@@ -1548,7 +1548,7 @@
       {
         "type": "text",
         "x": 79,
-        "y": 25,
+        "y": 24,
         "text": "{many}",
         "font": "sans",
         "size": 9,
@@ -1558,7 +1558,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 55,
+        "y": 54,
         "text": "{group}",
         "font": "sans",
         "size": 9.5,
@@ -1601,14 +1601,14 @@
       },
       {
         "type": "sprite",
-        "x": -12,
-        "y": 98,
+        "x": -16,
+        "y": 102,
         "frames": [
           "pigeon_mail",
           "pigeon2"
         ],
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           0,
           2
@@ -1622,18 +1622,18 @@
           "path": [
             [
               0,
-              -12,
-              98
+              -16,
+              102
             ],
             [
               2.4,
-              58,
-              96
+              48,
+              100
             ],
             [
               6.2,
-              140,
-              92
+              146,
+              94
             ]
           ]
         }
@@ -1642,9 +1642,9 @@
         "type": "icon",
         "kind": "picture",
         "name": "letter",
-        "cx": 58,
-        "cy": 118,
-        "scale": 1,
+        "cx": 48,
+        "cy": 142,
+        "scale": 2,
         "skit": [
           0,
           2
@@ -1658,26 +1658,26 @@
           "path": [
             [
               2.3,
-              58,
-              102
+              48,
+              108
             ],
             [
               3.2,
-              58,
-              119
+              48,
+              142
             ],
             [
               6.8,
-              58,
-              119
+              48,
+              142
             ]
           ]
         }
       },
       {
         "type": "sprite",
-        "x": 96,
-        "y": 117,
+        "x": 98,
+        "y": 136,
         "frames": [
           "cat_walk1",
           "cat_walk2"
@@ -1695,7 +1695,7 @@
           ]
         },
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           0,
           2
@@ -1705,29 +1705,29 @@
           "path": [
             [
               0,
-              96,
-              117,
+              98,
+              136,
               true,
               "sit"
             ],
             [
               3,
-              96,
-              117,
+              98,
+              136,
               true,
               "run"
             ],
             [
               4.6,
-              72,
-              117,
+              74,
+              136,
               true,
               "pounce"
             ],
             [
               7,
-              72,
-              117,
+              74,
+              136,
               true,
               "sit"
             ]
@@ -1736,11 +1736,11 @@
       },
       {
         "type": "text",
-        "x": 74,
-        "y": 103,
+        "x": 76,
+        "y": 114,
         "text": "!",
         "font": "sans",
-        "size": 10,
+        "size": 12,
         "color": "#ffe04d",
         "skit": [
           0,
@@ -1757,13 +1757,13 @@
       {
         "type": "sprite",
         "x": 14,
-        "y": 120,
+        "y": 143,
         "frames": [
           "mouse1",
           "mouse2"
         ],
         "fps": 8,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           1,
           3
@@ -1773,18 +1773,18 @@
           "path": [
             [
               0,
-              10,
-              120
+              8,
+              143
             ],
             [
               3.2,
-              54,
-              120
+              42,
+              143
             ],
             [
               7,
-              54,
-              120
+              42,
+              143
             ]
           ]
         }
@@ -1793,9 +1793,9 @@
         "type": "icon",
         "kind": "picture",
         "name": "letter",
-        "cx": 66,
-        "cy": 119,
-        "scale": 1,
+        "cx": 64,
+        "cy": 142,
+        "scale": 2,
         "skit": [
           1,
           3
@@ -1805,26 +1805,26 @@
           "path": [
             [
               0,
-              22,
-              119
+              30,
+              142
             ],
             [
               3.2,
-              66,
-              119
+              64,
+              142
             ],
             [
               7,
-              66,
-              119
+              64,
+              142
             ]
           ]
         }
       },
       {
         "type": "sprite",
-        "x": 98,
-        "y": 117,
+        "x": 100,
+        "y": 136,
         "frames": [
           "cat_sit"
         ],
@@ -1837,7 +1837,7 @@
           ]
         },
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "flipX": true,
         "skit": [
           1,
@@ -1848,36 +1848,36 @@
           "path": [
             [
               0,
-              98,
-              117,
+              100,
+              136,
               true,
               "sit"
             ],
             [
               3.1,
-              98,
-              117,
+              100,
+              136,
               true,
               "jump"
             ],
             [
               3.8,
-              98,
-              111,
+              100,
+              124,
               true,
               "jump"
             ],
             [
               4.5,
-              98,
-              117,
+              100,
+              136,
               true,
               "sit"
             ],
             [
               7,
-              98,
-              117,
+              100,
+              136,
               true,
               "sit"
             ]
@@ -1886,11 +1886,11 @@
       },
       {
         "type": "text",
-        "x": 98,
-        "y": 100,
+        "x": 96,
+        "y": 108,
         "text": "MAIL!",
         "font": "sans",
-        "size": 8.5,
+        "size": 10,
         "color": "#ffe04d",
         "skit": [
           1,
@@ -2029,7 +2029,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#132240",
         "when": "day"
       },
@@ -2038,16 +2038,16 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#0a1126",
         "when": "night"
       },
       {
         "type": "particles",
         "x": 6,
-        "y": 58,
+        "y": 80,
         "w": 116,
-        "h": 58,
+        "h": 66,
         "count": 6,
         "vx": 4,
         "vy": -14,
@@ -2191,17 +2191,17 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 120,
+        "y": 148,
         "w": 128,
-        "h": 40,
+        "h": 12,
         "fill": "#7a3022"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 119,
+        "y": 147,
         "w": 128,
-        "h": 4,
+        "h": 3,
         "fill": "#b8bec8"
       },
       {
@@ -2209,19 +2209,19 @@
         "kind": "picture",
         "name": "chimney",
         "cx": 18,
-        "cy": 112,
-        "scale": 1
+        "cy": 132,
+        "scale": 2
       },
       {
         "type": "sprite",
         "x": 18,
-        "y": 100,
+        "y": 109,
         "frames": [
           "boom1",
           "boom2"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "when": "playing"
       },
       {
@@ -2229,41 +2229,41 @@
         "kind": "picture",
         "name": "boom1",
         "cx": 18,
-        "cy": 100,
-        "scale": 1,
+        "cy": 109,
+        "scale": 2,
         "when": "!playing"
       },
       {
         "type": "sprite",
-        "x": 64,
-        "y": 113,
+        "x": 66,
+        "y": 136,
         "frames": [
           "cat_dance1",
           "cat_dance2"
         ],
         "fps": 5,
-        "scale": 1,
+        "scale": 2,
         "when": "playing"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "cat_sit",
-        "cx": 64,
-        "cy": 113,
-        "scale": 1,
+        "cx": 66,
+        "cy": 136,
+        "scale": 2,
         "when": "!playing"
       },
       {
         "type": "sprite",
-        "x": 102,
-        "y": 113,
+        "x": 104,
+        "y": 136,
         "frames": [
           "cat_dance2",
           "cat_dance1"
         ],
         "fps": 5,
-        "scale": 1,
+        "scale": 2,
         "flipX": true,
         "remap": {
           "o": "#2c3442",
@@ -2281,14 +2281,14 @@
         "kind": "picture",
         "name": "note_1",
         "cx": 46,
-        "cy": 96,
+        "cy": 106,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 104,
-            "to": 82,
+            "from": 118,
+            "to": 90,
             "period": 2.2
           }
         }
@@ -2297,15 +2297,15 @@
         "type": "icon",
         "kind": "picture",
         "name": "note_2",
-        "cx": 84,
-        "cy": 94,
+        "cx": 88,
+        "cy": 104,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 102,
-            "to": 80,
+            "from": 116,
+            "to": 88,
             "period": 2.6,
             "phase": 0.4
           }
@@ -2318,7 +2318,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#13213d",
         "when": "day"
       },
@@ -2327,7 +2327,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#0a1124",
         "when": "night"
       },
@@ -2353,7 +2353,7 @@
       {
         "type": "meter",
         "cx": 42,
-        "cy": 66,
+        "cy": 68,
         "picture": "heart_m",
         "value": "level",
         "dir": "up",
@@ -2366,26 +2366,26 @@
       {
         "type": "text",
         "x": 94,
-        "y": 66,
+        "y": 68,
         "text": "{pct}",
         "font": "sans",
-        "size": 20,
+        "size": 22,
         "color": "$text"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 120,
+        "y": 148,
         "w": 128,
-        "h": 40,
+        "h": 12,
         "fill": "#7a3022"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 119,
+        "y": 147,
         "w": 128,
-        "h": 4,
+        "h": 3,
         "fill": "#b8bec8"
       },
       {
@@ -2393,43 +2393,43 @@
         "kind": "picture",
         "name": "chimney",
         "cx": 20,
-        "cy": 112,
-        "scale": 1
+        "cy": 132,
+        "scale": 2
       },
       {
         "type": "sprite",
-        "x": 74,
-        "y": 114,
+        "x": 78,
+        "y": 138,
         "frames": [
           "cat_nap1",
           "cat_nap2"
         ],
         "fps": 1.5,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "text",
-        "x": 88,
-        "y": 100,
+        "x": 98,
+        "y": 118,
         "text": "Zzz",
         "font": "sans",
-        "size": 9,
+        "size": 10,
         "color": "#ffe04d",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 106,
-            "to": 90,
+            "from": 124,
+            "to": 104,
             "period": 2.2
           }
         }
       },
       {
         "type": "bar",
-        "x": 14,
-        "y": 136,
-        "w": 100,
-        "h": 10,
+        "x": 12,
+        "y": 152,
+        "w": 104,
+        "h": 6,
         "value": "level",
         "style": "pill",
         "color": "$charge",
@@ -2489,9 +2489,9 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 124,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#b8bec8"
       },
@@ -2499,28 +2499,28 @@
         "type": "icon",
         "kind": "picture",
         "name": "bowl",
-        "cx": 86,
-        "cy": 121,
-        "scale": 1
+        "cx": 92,
+        "cy": 133,
+        "scale": 2
       },
       {
         "type": "sprite",
-        "x": 54,
-        "y": 118,
+        "x": 48,
+        "y": 126,
         "frames": [
           "cat_pounce",
           "cat_jump"
         ],
         "fps": 3,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "text",
         "x": 64,
-        "y": 142,
+        "y": 149,
         "text": "{clock}",
         "font": "sans",
-        "size": 11,
+        "size": 10,
         "color": "$muted"
       }
     ],
@@ -2539,7 +2539,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 17,
         "text": "{kindLabel}",
         "font": "sans",
         "size": 10,
@@ -2550,14 +2550,14 @@
         "type": "icon",
         "kind": "handset",
         "cx": 64,
-        "cy": 48,
-        "scale": 1.1,
+        "cy": 44,
+        "scale": 1.05,
         "color": "$ok",
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 45,
-            "to": 51,
+            "from": 41,
+            "to": 47,
             "period": 0.45
           }
         }
@@ -2565,7 +2565,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 80,
+        "y": 76,
         "text": "{who}",
         "font": "sans",
         "size": 14,
@@ -2578,35 +2578,35 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 128,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#b8bec8"
       },
       {
         "type": "sprite",
         "x": 64,
-        "y": 120,
+        "y": 126,
         "frames": [
           "cat_jump",
           "cat_sit"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 112,
-            "to": 122,
-            "period": 0.8
+            "from": 114,
+            "to": 126,
+            "period": 0.75
           }
         }
       },
       {
         "type": "text",
         "x": 64,
-        "y": 144,
+        "y": 149,
         "text": "{clock}",
         "font": "sans",
         "size": 10,
@@ -2619,16 +2619,16 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#2f78c4",
         "when": "day,!cloudy"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 80,
+        "y": 92,
         "w": 128,
-        "h": 40,
+        "h": 56,
         "fill": "#7dbef5",
         "when": "day,!cloudy"
       },
@@ -2637,7 +2637,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#2b3b52",
         "when": "day,cloudy,!storm"
       },
@@ -2646,7 +2646,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#171f30",
         "when": "day,storm"
       },
@@ -2655,7 +2655,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#0a1226",
         "when": "night,!cloudy"
       },
@@ -2664,7 +2664,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 120,
+        "h": 148,
         "fill": "#0d1321",
         "when": "night,cloudy"
       },
@@ -2673,7 +2673,7 @@
         "x": 4,
         "y": 6,
         "w": 120,
-        "h": 74,
+        "h": 86,
         "count": 10,
         "vx": 0,
         "vy": 0,
@@ -2688,18 +2688,18 @@
         "type": "icon",
         "kind": "picture",
         "name": "sun_s",
-        "cx": 110,
+        "cx": 112,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "day,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "moon_s",
-        "cx": 110,
+        "cx": 112,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "night,!cloudy"
       },
       {
@@ -2708,13 +2708,13 @@
         "name": "cloud",
         "cx": 24,
         "cy": 20,
-        "scale": 1,
+        "scale": 2,
         "when": "partly",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 22
           }
         }
@@ -2725,13 +2725,13 @@
         "name": "dark_cloud",
         "cx": 26,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 18
           }
         }
@@ -2741,14 +2741,14 @@
         "kind": "picture",
         "name": "dark_cloud",
         "cx": 96,
-        "cy": 84,
-        "scale": 1,
+        "cy": 96,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": 144,
-            "to": -16,
+            "from": 152,
+            "to": -24,
             "period": 24
           }
         }
@@ -2796,38 +2796,38 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 120,
+        "y": 148,
         "w": 128,
-        "h": 40,
+        "h": 12,
         "fill": "#7a3022"
       },
       {
         "type": "grid",
         "x": 2,
-        "y": 126,
+        "y": 152,
         "w": 124,
-        "h": 32,
+        "h": 7,
         "stepX": 12,
-        "stepY": 6,
+        "stepY": 5,
         "size": 3,
         "color": "#5c2016",
-        "alpha": 0.65
+        "alpha": 0.75
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 119,
+        "y": 147,
         "w": 128,
-        "h": 4,
+        "h": 3,
         "fill": "#b8bec8",
         "when": "!snow"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 118,
+        "y": 146,
         "w": 128,
-        "h": 5,
+        "h": 4,
         "fill": "#ffffff",
         "when": "snow"
       },
@@ -2836,8 +2836,8 @@
         "kind": "picture",
         "name": "chimney",
         "cx": 18,
-        "cy": 112,
-        "scale": 1,
+        "cy": 132,
+        "scale": 2,
         "when": "!snow"
       },
       {
@@ -2845,88 +2845,88 @@
         "kind": "picture",
         "name": "chimney_snow",
         "cx": 18,
-        "cy": 112,
-        "scale": 1,
+        "cy": 132,
+        "scale": 2,
         "when": "snow"
       },
       {
         "type": "sprite",
-        "x": 74,
-        "y": 114,
+        "x": 76,
+        "y": 138,
         "frames": [
           "cat_nap1",
           "cat_nap2"
         ],
         "fps": 1.2,
-        "scale": 1,
+        "scale": 2,
         "when": "day,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "cat_sit",
-        "cx": 74,
-        "cy": 113,
-        "scale": 1,
+        "cx": 76,
+        "cy": 136,
+        "scale": 2,
         "when": "night,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "cat_sit",
-        "cx": 74,
-        "cy": 113,
-        "scale": 1,
+        "cx": 76,
+        "cy": 136,
+        "scale": 2,
         "when": "cloud"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "cat_sit",
-        "cx": 74,
-        "cy": 113,
-        "scale": 1,
+        "cx": 76,
+        "cy": 136,
+        "scale": 2,
         "when": "fog"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "cat_umb",
-        "cx": 74,
-        "cy": 113,
-        "scale": 1,
+        "cx": 76,
+        "cy": 136,
+        "scale": 2,
         "when": "rain"
       },
       {
         "type": "sprite",
-        "x": 74,
-        "y": 113,
+        "x": 76,
+        "y": 136,
         "frames": [
           "cat_jump",
           "cat_pounce"
         ],
         "fps": 5,
-        "scale": 1,
+        "scale": 2,
         "when": "storm"
       },
       {
         "type": "sprite",
-        "x": 74,
-        "y": 113,
+        "x": 76,
+        "y": 136,
         "frames": [
           "cat_dance1",
           "cat_dance2"
         ],
         "fps": 3,
-        "scale": 1,
+        "scale": 2,
         "when": "snow"
       },
       {
         "type": "rect",
         "x": 6,
-        "y": 102,
-        "w": 72,
-        "h": 4,
+        "y": 118,
+        "w": 74,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.45,
@@ -2943,9 +2943,9 @@
       {
         "type": "rect",
         "x": 32,
-        "y": 114,
+        "y": 134,
         "w": 82,
-        "h": 4,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.4,
@@ -2964,7 +2964,7 @@
         "x": 0,
         "y": 74,
         "w": 128,
-        "h": 82,
+        "h": 80,
         "count": 14,
         "vx": -10,
         "vy": 58,
@@ -2979,8 +2979,8 @@
         "type": "icon",
         "kind": "picture",
         "name": "bolt_s",
-        "cx": 98,
-        "cy": 96,
+        "cx": 100,
+        "cy": 108,
         "scale": 2,
         "when": "storm",
         "anim": {
@@ -3002,7 +3002,7 @@
         "x": 0,
         "y": 70,
         "w": 128,
-        "h": 84,
+        "h": 82,
         "count": 14,
         "vx": -3,
         "vy": 18,
@@ -3040,7 +3040,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 50,
+        "y": 48,
         "text": "{alarmTime}",
         "font": "sans",
         "size": 32,
@@ -3049,7 +3049,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 74,
+        "y": 72,
         "text": "{alarmBelow}",
         "font": "sans",
         "size": 10.5,
@@ -3058,16 +3058,16 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 132,
-        "w": 116,
+        "x": 5,
+        "y": 144,
+        "w": 118,
         "h": 3,
         "fill": "#b8bec8"
       },
       {
         "type": "sprite",
-        "x": 36,
-        "y": 125,
+        "x": 34,
+        "y": 134,
         "frames": [
           "bell1",
           "bell2"
@@ -3080,26 +3080,26 @@
         "type": "icon",
         "kind": "picture",
         "name": "bell1",
-        "cx": 36,
-        "cy": 125,
+        "cx": 34,
+        "cy": 134,
         "scale": 2,
         "when": "!ringing"
       },
       {
         "type": "sprite",
         "x": 86,
-        "y": 118,
+        "y": 128,
         "frames": [
           "cat_jump"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "when": "ringing",
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 106,
-            "to": 124,
+            "from": 112,
+            "to": 132,
             "period": 0.55
           }
         }
@@ -3109,8 +3109,8 @@
         "kind": "picture",
         "name": "cat_nap1",
         "cx": 86,
-        "cy": 126,
-        "scale": 1,
+        "cy": 134,
+        "scale": 2,
         "when": "!ringing"
       },
       {
@@ -3119,7 +3119,7 @@
         "y": 94,
         "text": "MEOW!",
         "font": "sans",
-        "size": 9,
+        "size": 10,
         "color": "#ffe04d",
         "when": "ringing"
       }
@@ -3139,7 +3139,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 16,
         "text": "{clearLabel}",
         "font": "sans",
         "size": 12,
@@ -3149,7 +3149,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 16,
         "text": "{clearedLabel}",
         "font": "sans",
         "size": 12,
@@ -3159,7 +3159,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 40,
+        "y": 36,
         "text": "{group}",
         "font": "sans",
         "size": 9.5,
@@ -3171,7 +3171,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 60,
+        "y": 56,
         "text": "{who}",
         "font": "sans",
         "size": 13,
@@ -3185,7 +3185,7 @@
       {
         "type": "text",
         "x": 36,
-        "y": 86,
+        "y": 82,
         "text": "▲ {noLabel}",
         "font": "sans",
         "size": 10,
@@ -3195,7 +3195,7 @@
       {
         "type": "text",
         "x": 92,
-        "y": 86,
+        "y": 82,
         "text": "▼ {yesLabel}",
         "font": "sans",
         "size": 10,
@@ -3204,47 +3204,47 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 126,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#b8bec8"
       },
       {
         "type": "sprite",
-        "x": 52,
-        "y": 120,
+        "x": 46,
+        "y": 126,
         "frames": [
           "cat_pounce",
           "cat_sit"
         ],
         "fps": 3,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "paper",
-        "cx": 74,
-        "cy": 122,
-        "scale": 1,
+        "cx": 78,
+        "cy": 134,
+        "scale": 2,
         "anim": {
           "cycle": 2.4,
           "path": [
             [
               0,
-              72,
-              122
+              74,
+              134
             ],
             [
               1.4,
               118,
-              122
+              134
             ],
             [
               2.4,
-              134,
-              146
+              136,
+              154
             ]
           ]
         }
@@ -3252,7 +3252,7 @@
       {
         "type": "bar",
         "x": 14,
-        "y": 142,
+        "y": 146,
         "w": 100,
         "h": 6,
         "value": "rest",
@@ -3277,7 +3277,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 20,
+        "y": 18,
         "text": "POUNCE IN",
         "font": "sans",
         "size": 10,
@@ -3286,7 +3286,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 62,
+        "y": 58,
         "text": "{seconds}",
         "font": "sans",
         "size": 42,
@@ -3294,27 +3294,27 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 126,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#b8bec8"
       },
       {
         "type": "sprite",
         "x": 64,
-        "y": 120,
+        "y": 126,
         "frames": [
           "cat_pounce",
           "cat_sit"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "anim": {
           "x": {
             "mode": "sin",
-            "from": 60,
-            "to": 68,
+            "from": 58,
+            "to": 70,
             "period": 0.6
           }
         }
@@ -3322,9 +3322,9 @@
       {
         "type": "bar",
         "x": 14,
-        "y": 140,
+        "y": 146,
         "w": 100,
-        "h": 8,
+        "h": 6,
         "value": "countdown",
         "style": "pill",
         "color": "$warn",

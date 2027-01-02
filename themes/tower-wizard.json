@@ -3,7 +3,7 @@
   "id": "tower-wizard",
   "name": "Tower Wizard",
   "author": "Brian Newman",
-  "description": "Bumbling castle wizard with 4 spell-mishap skits, owl post, mana potion charging, and live window weather.",
+  "description": "Bumbling castle wizard with big pixel skits (frog potion, runaway broom, levitation), owl post, and live window weather.",
   "fps": 6,
   "clock": "wake",
   "skits": 4,
@@ -404,7 +404,7 @@
         "x": 2,
         "y": 2,
         "w": 124,
-        "h": 120,
+        "h": 144,
         "stepX": 12,
         "stepY": 8,
         "size": 3,
@@ -412,9 +412,9 @@
       },
       {
         "type": "rect",
-        "x": 18,
+        "x": 16,
         "y": 18,
-        "w": 92,
+        "w": 96,
         "h": 74,
         "r": 22,
         "fill": "#2e78c8",
@@ -424,9 +424,9 @@
       },
       {
         "type": "rect",
-        "x": 18,
+        "x": 16,
         "y": 18,
-        "w": 92,
+        "w": 96,
         "h": 74,
         "r": 22,
         "fill": "#2e3d57",
@@ -436,9 +436,9 @@
       },
       {
         "type": "rect",
-        "x": 18,
+        "x": 16,
         "y": 18,
-        "w": 92,
+        "w": 96,
         "h": 74,
         "r": 22,
         "fill": "#182036",
@@ -448,9 +448,9 @@
       },
       {
         "type": "rect",
-        "x": 18,
+        "x": 16,
         "y": 18,
-        "w": 92,
+        "w": 96,
         "h": 74,
         "r": 22,
         "fill": "#0a1026",
@@ -460,9 +460,9 @@
       },
       {
         "type": "rect",
-        "x": 18,
+        "x": 16,
         "y": 18,
-        "w": 92,
+        "w": 96,
         "h": 74,
         "r": 22,
         "fill": "#0d1221",
@@ -472,9 +472,9 @@
       },
       {
         "type": "particles",
-        "x": 24,
+        "x": 22,
         "y": 24,
-        "w": 80,
+        "w": 84,
         "h": 60,
         "count": 10,
         "vx": 0,
@@ -490,7 +490,7 @@
         "type": "icon",
         "kind": "picture",
         "name": "sun_s",
-        "cx": 92,
+        "cx": 94,
         "cy": 34,
         "scale": 1,
         "when": "day,!cloudy"
@@ -499,7 +499,7 @@
         "type": "icon",
         "kind": "picture",
         "name": "moon_s",
-        "cx": 92,
+        "cx": 94,
         "cy": 34,
         "scale": 1,
         "when": "night,!cloudy"
@@ -515,8 +515,8 @@
         "anim": {
           "x": {
             "mode": "pingpong",
-            "from": 36,
-            "to": 88,
+            "from": 34,
+            "to": 90,
             "period": 12
           }
         }
@@ -532,17 +532,17 @@
         "anim": {
           "x": {
             "mode": "pingpong",
-            "from": 36,
-            "to": 88,
+            "from": 34,
+            "to": 90,
             "period": 10
           }
         }
       },
       {
         "type": "particles",
-        "x": 22,
+        "x": 20,
         "y": 24,
-        "w": 84,
+        "w": 88,
         "h": 64,
         "count": 12,
         "vx": -8,
@@ -558,7 +558,7 @@
         "type": "icon",
         "kind": "picture",
         "name": "bolt_s",
-        "cx": 88,
+        "cx": 90,
         "cy": 72,
         "scale": 2,
         "when": "storm",
@@ -578,9 +578,9 @@
       },
       {
         "type": "particles",
-        "x": 22,
+        "x": 20,
         "y": 24,
-        "w": 84,
+        "w": 88,
         "h": 64,
         "count": 12,
         "vx": -2,
@@ -595,9 +595,9 @@
       },
       {
         "type": "rect",
-        "x": 24,
+        "x": 22,
         "y": 74,
-        "w": 60,
+        "w": 62,
         "h": 4,
         "r": 2,
         "fill": "#d4e3f5",
@@ -606,7 +606,7 @@
         "anim": {
           "x": {
             "mode": "pingpong",
-            "from": 24,
+            "from": 22,
             "to": 44,
             "period": 6
           }
@@ -623,9 +623,9 @@
       },
       {
         "type": "rect",
-        "x": 14,
+        "x": 12,
         "y": 90,
-        "w": 100,
+        "w": 104,
         "h": 5,
         "r": 2,
         "fill": "#695e8a"
@@ -652,7 +652,7 @@
       },
       {
         "type": "text",
-        "x": 24,
+        "x": 22,
         "y": 68,
         "text": "{day}",
         "font": "sans",
@@ -662,7 +662,7 @@
       },
       {
         "type": "text",
-        "x": 104,
+        "x": 106,
         "y": 68,
         "text": "{pct}",
         "font": "sans",
@@ -674,15 +674,15 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 126,
+        "y": 148,
         "w": 128,
-        "h": 34,
+        "h": 12,
         "fill": "#28223d"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 125,
+        "y": 147,
         "w": 128,
         "h": 3,
         "fill": "#5c537a"
@@ -690,30 +690,30 @@
       {
         "type": "grid",
         "x": 4,
-        "y": 132,
+        "y": 152,
         "w": 120,
-        "h": 24,
+        "h": 7,
         "stepX": 16,
-        "stepY": 8,
+        "stepY": 6,
         "size": 3,
         "color": "#1c172e"
       },
       {
         "type": "sprite",
         "x": 82,
-        "y": 121,
+        "y": 139,
         "frames": [
           "cauldron1",
           "cauldron2"
         ],
         "fps": 3,
-        "scale": 1,
+        "scale": 2,
         "skit": 0
       },
       {
         "type": "sprite",
-        "x": 48,
-        "y": 119,
+        "x": 44,
+        "y": 135,
         "frames": [
           "wiz_walk1",
           "wiz_walk2"
@@ -732,43 +732,43 @@
           ]
         },
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "skit": 0,
         "anim": {
           "cycle": 10,
           "path": [
             [
               0,
-              32,
-              119,
+              26,
+              135,
               false,
               "walk"
             ],
             [
               2.2,
-              60,
-              119,
+              54,
+              135,
               false,
               "cast"
             ],
             [
               4.8,
-              60,
-              119,
+              54,
+              135,
               false,
               "cast"
             ],
             [
               5,
-              56,
-              119,
+              48,
+              135,
               false,
               "panic"
             ],
             [
               10,
-              56,
-              119,
+              48,
+              135,
               false,
               "panic"
             ]
@@ -778,13 +778,13 @@
       {
         "type": "sprite",
         "x": 82,
-        "y": 114,
+        "y": 126,
         "frames": [
           "poof1",
           "poof2"
         ],
         "fps": 6,
-        "scale": 2,
+        "scale": 3,
         "skit": 0,
         "anim": {
           "cycle": 10,
@@ -799,8 +799,8 @@
         "kind": "picture",
         "name": "frog",
         "cx": 82,
-        "cy": 122,
-        "scale": 1,
+        "cy": 143,
+        "scale": 2,
         "skit": 0,
         "anim": {
           "cycle": 10,
@@ -812,43 +812,43 @@
             [
               5,
               82,
-              114
+              128
             ],
             [
               5.8,
-              96,
-              100
+              98,
+              108
             ],
             [
               6.6,
-              108,
-              122
+              110,
+              143
             ],
             [
               7.8,
-              108,
-              122
+              110,
+              143
             ],
             [
               8.5,
               118,
-              108
+              122
             ],
             [
               9.4,
-              124,
-              122
+              126,
+              143
             ]
           ]
         }
       },
       {
         "type": "text",
-        "x": 102,
-        "y": 98,
+        "x": 100,
+        "y": 104,
         "text": "RIBBIT!",
         "font": "sans",
-        "size": 8,
+        "size": 9,
         "color": "#52eb74",
         "skit": 0,
         "anim": {
@@ -861,11 +861,11 @@
       },
       {
         "type": "text",
-        "x": 52,
-        "y": 102,
+        "x": 48,
+        "y": 112,
         "text": "OOPS!",
         "font": "sans",
-        "size": 8.5,
+        "size": 10,
         "color": "#ffd94a",
         "skit": 0,
         "anim": {
@@ -878,8 +878,8 @@
       },
       {
         "type": "sprite",
-        "x": 40,
-        "y": 119,
+        "x": 38,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
@@ -898,7 +898,7 @@
           ]
         },
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": 1,
         "anim": {
           "cycle": 10,
@@ -906,43 +906,43 @@
           "path": [
             [
               0,
-              38,
-              119,
+              34,
+              135,
               false,
               "cast"
             ],
             [
               1.8,
-              38,
-              119,
+              34,
+              135,
               false,
               "cast"
             ],
             [
               2.2,
-              42,
-              119,
+              40,
+              135,
               false,
               "run"
             ],
             [
               5.2,
-              112,
-              119,
+              110,
+              135,
               true,
               "run"
             ],
             [
               8.4,
               20,
-              119,
+              135,
               false,
               "run"
             ],
             [
               10,
               48,
-              119,
+              135,
               false,
               "panic"
             ]
@@ -951,14 +951,14 @@
       },
       {
         "type": "sprite",
-        "x": 86,
-        "y": 123,
+        "x": 88,
+        "y": 144,
         "frames": [
           "broom1",
           "broom2"
         ],
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": 1,
         "anim": {
           "cycle": 10,
@@ -966,44 +966,44 @@
           "path": [
             [
               0,
-              88,
-              123
+              92,
+              144
             ],
             [
               1.8,
-              88,
-              123
+              92,
+              144
             ],
             [
               2.4,
-              24,
-              122
+              20,
+              142
             ],
             [
               5.4,
-              96,
-              122
+              92,
+              142
             ],
             [
               8.6,
-              36,
-              122
+              38,
+              142
             ],
             [
               10,
-              88,
-              123
+              92,
+              144
             ]
           ]
         }
       },
       {
         "type": "text",
-        "x": 44,
-        "y": 102,
+        "x": 40,
+        "y": 112,
         "text": "SWEEP!",
         "font": "sans",
-        "size": 8.5,
+        "size": 9.5,
         "color": "#c468ff",
         "skit": 1,
         "anim": {
@@ -1017,10 +1017,10 @@
       {
         "type": "text",
         "x": 64,
-        "y": 102,
+        "y": 110,
         "text": "STOP!!",
         "font": "sans",
-        "size": 9,
+        "size": 10.5,
         "color": "#ff5468",
         "skit": 1,
         "anim": {
@@ -1035,22 +1035,22 @@
         "type": "icon",
         "kind": "picture",
         "name": "familiar",
-        "cx": 96,
-        "cy": 122,
-        "scale": 1,
+        "cx": 102,
+        "cy": 142,
+        "scale": 2,
         "flipX": true,
         "skit": 2
       },
       {
         "type": "sprite",
-        "x": 52,
-        "y": 119,
+        "x": 50,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "skit": 2,
         "anim": {
           "cycle": 10,
@@ -1062,11 +1062,11 @@
       },
       {
         "type": "text",
-        "x": 56,
-        "y": 102,
+        "x": 54,
+        "y": 112,
         "text": "FLOAT!",
         "font": "sans",
-        "size": 8.5,
+        "size": 9.5,
         "color": "#66dcff",
         "skit": 2,
         "anim": {
@@ -1081,9 +1081,9 @@
         "type": "icon",
         "kind": "picture",
         "name": "wiz_panic",
-        "cx": 52,
-        "cy": 119,
-        "scale": 1,
+        "cx": 50,
+        "cy": 135,
+        "scale": 2,
         "flipY": true,
         "skit": 2,
         "anim": {
@@ -1095,39 +1095,39 @@
           "path": [
             [
               2.5,
-              52,
-              118
+              50,
+              134
             ],
             [
               4,
-              52,
-              96
+              50,
+              112
             ],
             [
               6.2,
               56,
-              102
+              118
             ],
             [
               8.2,
-              48,
-              96
+              44,
+              112
             ],
             [
               10,
-              52,
-              100
+              50,
+              116
             ]
           ]
         }
       },
       {
         "type": "text",
-        "x": 64,
-        "y": 116,
+        "x": 66,
+        "y": 138,
         "text": "WHOA!",
         "font": "sans",
-        "size": 9,
+        "size": 10,
         "color": "#ffd94a",
         "skit": 2,
         "anim": {
@@ -1140,14 +1140,14 @@
       },
       {
         "type": "particles",
-        "x": 38,
-        "y": 92,
-        "w": 30,
-        "h": 32,
+        "x": 32,
+        "y": 100,
+        "w": 38,
+        "h": 46,
         "count": 6,
         "vx": 0,
-        "vy": -10,
-        "size": 1.8,
+        "vy": -12,
+        "size": 2,
         "shape": "square",
         "color": "#c468ff",
         "alpha": 0.85,
@@ -1165,26 +1165,26 @@
         "type": "icon",
         "kind": "picture",
         "name": "wiz_nap",
-        "cx": 44,
-        "cy": 119,
-        "scale": 1,
+        "cx": 40,
+        "cy": 135,
+        "scale": 2,
         "skit": 3
       },
       {
         "type": "text",
-        "x": 54,
-        "y": 106,
+        "x": 56,
+        "y": 116,
         "text": "Zzz",
         "font": "sans",
-        "size": 8.5,
+        "size": 10,
         "color": "#ffd94a",
         "skit": 3,
         "anim": {
           "cycle": 10,
           "y": {
             "mode": "loop",
-            "from": 112,
-            "to": 98,
+            "from": 124,
+            "to": 104,
             "period": 2.2
           }
         }
@@ -1193,46 +1193,46 @@
         "type": "icon",
         "kind": "picture",
         "name": "potion_s",
-        "cx": 92,
-        "cy": 122,
-        "scale": 1,
+        "cx": 96,
+        "cy": 143,
+        "scale": 2,
         "skit": 3,
         "anim": {
           "cycle": 10,
           "path": [
             [
               0,
-              92,
-              122
+              96,
+              143
             ],
             [
               4.5,
-              92,
-              122
+              96,
+              143
             ],
             [
               8.4,
-              140,
-              96
+              144,
+              106
             ],
             [
               10,
-              140,
-              96
+              144,
+              106
             ]
           ]
         }
       },
       {
         "type": "sprite",
-        "x": -10,
-        "y": 102,
+        "x": -16,
+        "y": 106,
         "frames": [
           "owl1",
           "owl2"
         ],
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": 3,
         "anim": {
           "cycle": 10,
@@ -1243,18 +1243,18 @@
           "path": [
             [
               1.8,
-              -10,
-              100
+              -16,
+              106
             ],
             [
               4.5,
-              92,
-              117
+              96,
+              134
             ],
             [
               8.6,
-              140,
-              92
+              144,
+              98
             ]
           ]
         }
@@ -1266,7 +1266,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 126,
+        "h": 148,
         "fill": "#130f24"
       },
       {
@@ -1274,7 +1274,7 @@
         "x": 2,
         "y": 2,
         "w": 124,
-        "h": 122,
+        "h": 144,
         "stepX": 12,
         "stepY": 8,
         "size": 3,
@@ -1283,15 +1283,15 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 126,
+        "y": 148,
         "w": 128,
-        "h": 34,
+        "h": 12,
         "fill": "#28223d"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 125,
+        "y": 147,
         "w": 128,
         "h": 3,
         "fill": "#5c537a"
@@ -1369,7 +1369,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 73,
+        "y": 74,
         "text": "{who}",
         "font": "sans",
         "size": 12.5,
@@ -1385,7 +1385,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 68,
+        "y": 69,
         "text": "{who}",
         "font": "sans",
         "size": 13.5,
@@ -1400,14 +1400,14 @@
       },
       {
         "type": "sprite",
-        "x": -10,
-        "y": 98,
+        "x": -16,
+        "y": 102,
         "frames": [
           "owl1",
           "owl2"
         ],
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           0,
           2
@@ -1421,18 +1421,18 @@
           "path": [
             [
               0,
-              -10,
-              98
+              -16,
+              102
             ],
             [
               2.4,
-              62,
-              98
+              52,
+              102
             ],
             [
               6.2,
-              140,
-              92
+              146,
+              94
             ]
           ]
         }
@@ -1441,9 +1441,9 @@
         "type": "icon",
         "kind": "picture",
         "name": "scroll",
-        "cx": 62,
-        "cy": 122,
-        "scale": 1,
+        "cx": 52,
+        "cy": 144,
+        "scale": 2,
         "skit": [
           0,
           2
@@ -1457,32 +1457,32 @@
           "path": [
             [
               2.3,
-              62,
-              102
+              52,
+              108
             ],
             [
               3.2,
-              62,
-              122
+              52,
+              144
             ],
             [
               6.8,
-              62,
-              122
+              52,
+              144
             ]
           ]
         }
       },
       {
         "type": "sprite",
-        "x": 92,
-        "y": 118,
+        "x": 96,
+        "y": 135,
         "frames": [
           "wiz_stand",
           "wiz_cast1"
         ],
         "fps": 3,
-        "scale": 1,
+        "scale": 2,
         "flipX": true,
         "skit": [
           0,
@@ -1492,10 +1492,10 @@
       {
         "type": "text",
         "x": 92,
-        "y": 100,
+        "y": 110,
         "text": "OWL POST!",
         "font": "sans",
-        "size": 8,
+        "size": 9,
         "color": "#ffd94a",
         "skit": [
           0,
@@ -1511,14 +1511,14 @@
       },
       {
         "type": "sprite",
-        "x": 46,
-        "y": 118,
+        "x": 44,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           1,
           3
@@ -1526,14 +1526,14 @@
       },
       {
         "type": "sprite",
-        "x": 76,
-        "y": 121,
+        "x": 84,
+        "y": 141,
         "frames": [
           "orb1",
           "orb2"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "skit": [
           1,
           3
@@ -1541,15 +1541,15 @@
       },
       {
         "type": "particles",
-        "x": 64,
-        "y": 96,
-        "w": 24,
-        "h": 24,
+        "x": 70,
+        "y": 104,
+        "w": 28,
+        "h": 32,
         "count": 6,
         "vx": 0,
-        "vy": -12,
+        "vy": -14,
         "sway": 4,
-        "size": 1.8,
+        "size": 2,
         "shape": "square",
         "color": "#c468ff",
         "alpha": 0.9,
@@ -1684,15 +1684,15 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#130f24"
       },
       {
         "type": "particles",
         "x": 8,
-        "y": 66,
+        "y": 80,
         "w": 112,
-        "h": 56,
+        "h": 66,
         "count": 6,
         "vx": 3,
         "vy": -14,
@@ -1836,56 +1836,56 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 124,
+        "y": 148,
         "w": 128,
-        "h": 36,
+        "h": 12,
         "fill": "#28223d"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 123,
+        "y": 147,
         "w": 128,
         "h": 3,
         "fill": "#5c537a"
       },
       {
         "type": "sprite",
-        "x": 46,
-        "y": 117,
+        "x": 34,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 5,
-        "scale": 1,
+        "scale": 2,
         "when": "playing"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_stand",
-        "cx": 46,
-        "cy": 117,
-        "scale": 1,
+        "cx": 34,
+        "cy": 135,
+        "scale": 2,
         "when": "!playing"
       },
       {
         "type": "sprite",
-        "x": 78,
-        "y": 119,
+        "x": 74,
+        "y": 139,
         "frames": [
           "cauldron1",
           "cauldron2"
         ],
         "fps": 4,
-        "scale": 1,
+        "scale": 2,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 116,
-            "to": 120,
+            "from": 135,
+            "to": 139,
             "period": 0.6
           }
         }
@@ -1894,24 +1894,24 @@
         "type": "icon",
         "kind": "picture",
         "name": "cauldron1",
-        "cx": 78,
-        "cy": 119,
-        "scale": 1,
+        "cx": 74,
+        "cy": 139,
+        "scale": 2,
         "when": "!playing"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "familiar",
-        "cx": 104,
-        "cy": 121,
-        "scale": 1,
+        "cx": 108,
+        "cy": 142,
+        "scale": 2,
         "flipX": true,
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 118,
-            "to": 122,
+            "from": 138,
+            "to": 142,
             "period": 0.7
           }
         },
@@ -1921,15 +1921,15 @@
         "type": "icon",
         "kind": "picture",
         "name": "note_1",
-        "cx": 76,
-        "cy": 96,
+        "cx": 72,
+        "cy": 106,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 106,
-            "to": 84,
+            "from": 120,
+            "to": 90,
             "period": 2
           }
         }
@@ -1939,14 +1939,14 @@
         "kind": "picture",
         "name": "note_2",
         "cx": 92,
-        "cy": 94,
+        "cy": 104,
         "scale": 1,
         "when": "playing",
         "anim": {
           "y": {
             "mode": "loop",
-            "from": 104,
-            "to": 82,
+            "from": 118,
+            "to": 88,
             "period": 2.4,
             "phase": 0.5
           }
@@ -1959,7 +1959,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#130f24"
       },
       {
@@ -1967,7 +1967,7 @@
         "x": 16,
         "y": 40,
         "w": 96,
-        "h": 72,
+        "h": 98,
         "count": 8,
         "vx": 0,
         "vy": -14,
@@ -2000,8 +2000,8 @@
       },
       {
         "type": "meter",
-        "cx": 42,
-        "cy": 68,
+        "cx": 40,
+        "cy": 70,
         "picture": "flask_m",
         "value": "level",
         "dir": "up",
@@ -2013,25 +2013,25 @@
       },
       {
         "type": "text",
-        "x": 94,
-        "y": 68,
+        "x": 92,
+        "y": 70,
         "text": "{pct}",
         "font": "sans",
-        "size": 20,
+        "size": 22,
         "color": "$text"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 124,
+        "y": 148,
         "w": 128,
-        "h": 36,
+        "h": 12,
         "fill": "#28223d"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 123,
+        "y": 147,
         "w": 128,
         "h": 3,
         "fill": "#5c537a"
@@ -2039,20 +2039,20 @@
       {
         "type": "sprite",
         "x": 64,
-        "y": 117,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 4,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "bar",
-        "x": 14,
-        "y": 138,
-        "w": 100,
-        "h": 10,
+        "x": 12,
+        "y": 152,
+        "w": 104,
+        "h": 6,
         "value": "level",
         "style": "pill",
         "color": "#66dcff",
@@ -2112,9 +2112,9 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 126,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#5c537a"
       },
@@ -2122,28 +2122,28 @@
         "type": "icon",
         "kind": "picture",
         "name": "wiz_nap",
-        "cx": 58,
-        "cy": 119,
-        "scale": 1
+        "cx": 52,
+        "cy": 125,
+        "scale": 2
       },
       {
         "type": "sprite",
-        "x": 88,
-        "y": 120,
+        "x": 92,
+        "y": 128,
         "frames": [
           "poof1",
           "poof2"
         ],
         "fps": 3,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "text",
         "x": 64,
-        "y": 143,
+        "y": 149,
         "text": "{clock}",
         "font": "sans",
-        "size": 11,
+        "size": 10,
         "color": "$muted"
       }
     ],
@@ -2162,7 +2162,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 17,
         "text": "{kindLabel}",
         "font": "sans",
         "size": 10,
@@ -2172,7 +2172,7 @@
       {
         "type": "sprite",
         "x": 64,
-        "y": 48,
+        "y": 44,
         "frames": [
           "orb1",
           "orb2"
@@ -2183,7 +2183,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 82,
+        "y": 78,
         "text": "{who}",
         "font": "sans",
         "size": 14,
@@ -2196,27 +2196,27 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 128,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#5c537a"
       },
       {
         "type": "sprite",
         "x": 64,
-        "y": 121,
+        "y": 125,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 5,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "text",
         "x": 64,
-        "y": 144,
+        "y": 149,
         "text": "{clock}",
         "font": "sans",
         "size": 10,
@@ -2229,16 +2229,16 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#2e78c8",
         "when": "day,!cloudy"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 82,
+        "y": 92,
         "w": 128,
-        "h": 42,
+        "h": 56,
         "fill": "#7dbef5",
         "when": "day,!cloudy"
       },
@@ -2247,7 +2247,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#2e3d57",
         "when": "day,cloudy,!storm"
       },
@@ -2256,7 +2256,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#182036",
         "when": "day,storm"
       },
@@ -2265,7 +2265,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#0a1026",
         "when": "night,!cloudy"
       },
@@ -2274,7 +2274,7 @@
         "x": 0,
         "y": 0,
         "w": 128,
-        "h": 124,
+        "h": 148,
         "fill": "#0d1221",
         "when": "night,cloudy"
       },
@@ -2283,7 +2283,7 @@
         "x": 4,
         "y": 6,
         "w": 120,
-        "h": 74,
+        "h": 86,
         "count": 10,
         "vx": 0,
         "vy": 0,
@@ -2298,18 +2298,18 @@
         "type": "icon",
         "kind": "picture",
         "name": "sun_s",
-        "cx": 110,
+        "cx": 112,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "day,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "moon_s",
-        "cx": 110,
+        "cx": 112,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "night,!cloudy"
       },
       {
@@ -2318,13 +2318,13 @@
         "name": "cloud",
         "cx": 24,
         "cy": 20,
-        "scale": 1,
+        "scale": 2,
         "when": "partly",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 22
           }
         }
@@ -2335,13 +2335,13 @@
         "name": "dark_cloud",
         "cx": 26,
         "cy": 18,
-        "scale": 1,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": -16,
-            "to": 144,
+            "from": -24,
+            "to": 152,
             "period": 18
           }
         }
@@ -2351,14 +2351,14 @@
         "kind": "picture",
         "name": "dark_cloud",
         "cx": 96,
-        "cy": 84,
-        "scale": 1,
+        "cy": 96,
+        "scale": 2,
         "when": "cloudy",
         "anim": {
           "x": {
             "mode": "loop",
-            "from": 144,
-            "to": -16,
+            "from": 152,
+            "to": -24,
             "period": 24
           }
         }
@@ -2406,15 +2406,15 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 124,
+        "y": 148,
         "w": 128,
-        "h": 36,
+        "h": 12,
         "fill": "#28223d"
       },
       {
         "type": "rect",
         "x": 0,
-        "y": 123,
+        "y": 147,
         "w": 128,
         "h": 3,
         "fill": "#5c537a",
@@ -2423,7 +2423,7 @@
       {
         "type": "rect",
         "x": 0,
-        "y": 122,
+        "y": 146,
         "w": 128,
         "h": 4,
         "fill": "#ffffff",
@@ -2433,85 +2433,85 @@
         "type": "icon",
         "kind": "picture",
         "name": "familiar",
-        "cx": 34,
-        "cy": 120,
-        "scale": 1
+        "cx": 30,
+        "cy": 142,
+        "scale": 2
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_nap",
-        "cx": 70,
-        "cy": 117,
-        "scale": 1,
+        "cx": 74,
+        "cy": 135,
+        "scale": 2,
         "when": "day,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_stand",
-        "cx": 70,
-        "cy": 117,
-        "scale": 1,
+        "cx": 74,
+        "cy": 135,
+        "scale": 2,
         "when": "night,!cloudy"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_stand",
-        "cx": 70,
-        "cy": 117,
-        "scale": 1,
+        "cx": 74,
+        "cy": 135,
+        "scale": 2,
         "when": "cloud"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_stand",
-        "cx": 70,
-        "cy": 117,
-        "scale": 1,
+        "cx": 74,
+        "cy": 135,
+        "scale": 2,
         "when": "fog"
       },
       {
         "type": "icon",
         "kind": "picture",
         "name": "wiz_shield",
-        "cx": 70,
-        "cy": 117,
-        "scale": 1,
+        "cx": 74,
+        "cy": 136,
+        "scale": 2,
         "when": "rain"
       },
       {
         "type": "sprite",
-        "x": 70,
-        "y": 117,
+        "x": 74,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 6,
-        "scale": 1,
+        "scale": 2,
         "when": "storm"
       },
       {
         "type": "sprite",
-        "x": 70,
-        "y": 117,
+        "x": 74,
+        "y": 135,
         "frames": [
           "wiz_cast1",
           "wiz_stand"
         ],
         "fps": 3,
-        "scale": 1,
+        "scale": 2,
         "when": "snow"
       },
       {
         "type": "rect",
         "x": 6,
-        "y": 102,
-        "w": 72,
-        "h": 4,
+        "y": 118,
+        "w": 74,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.45,
@@ -2528,9 +2528,9 @@
       {
         "type": "rect",
         "x": 32,
-        "y": 114,
+        "y": 134,
         "w": 82,
-        "h": 4,
+        "h": 5,
         "r": 2,
         "fill": "#d4e3f5",
         "alpha": 0.4,
@@ -2549,7 +2549,7 @@
         "x": 0,
         "y": 74,
         "w": 128,
-        "h": 82,
+        "h": 80,
         "count": 14,
         "vx": -10,
         "vy": 58,
@@ -2564,8 +2564,8 @@
         "type": "icon",
         "kind": "picture",
         "name": "bolt_s",
-        "cx": 98,
-        "cy": 96,
+        "cx": 100,
+        "cy": 108,
         "scale": 2,
         "when": "storm",
         "anim": {
@@ -2587,7 +2587,7 @@
         "x": 0,
         "y": 70,
         "w": 128,
-        "h": 84,
+        "h": 82,
         "count": 14,
         "vx": -3,
         "vy": 18,
@@ -2625,7 +2625,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 50,
+        "y": 48,
         "text": "{alarmTime}",
         "font": "sans",
         "size": 32,
@@ -2634,7 +2634,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 74,
+        "y": 72,
         "text": "{alarmBelow}",
         "font": "sans",
         "size": 10.5,
@@ -2643,16 +2643,16 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 132,
-        "w": 116,
+        "x": 5,
+        "y": 144,
+        "w": 118,
         "h": 3,
         "fill": "#5c537a"
       },
       {
         "type": "sprite",
-        "x": 36,
-        "y": 125,
+        "x": 34,
+        "y": 134,
         "frames": [
           "bell1",
           "bell2"
@@ -2665,8 +2665,8 @@
         "type": "icon",
         "kind": "picture",
         "name": "bell1",
-        "cx": 36,
-        "cy": 125,
+        "cx": 34,
+        "cy": 134,
         "scale": 2,
         "when": "!ringing"
       },
@@ -2675,8 +2675,8 @@
         "kind": "picture",
         "name": "wiz_nohat",
         "cx": 86,
-        "cy": 125,
-        "scale": 1,
+        "cy": 131,
+        "scale": 2,
         "when": "ringing"
       },
       {
@@ -2684,13 +2684,13 @@
         "kind": "picture",
         "name": "wiz_hat",
         "cx": 86,
-        "cy": 112,
-        "scale": 1,
+        "cy": 110,
+        "scale": 2,
         "when": "ringing",
         "anim": {
           "y": {
             "mode": "sin",
-            "from": 102,
+            "from": 98,
             "to": 116,
             "period": 0.55
           }
@@ -2701,17 +2701,17 @@
         "kind": "picture",
         "name": "wiz_nap",
         "cx": 86,
-        "cy": 125,
-        "scale": 1,
+        "cy": 131,
+        "scale": 2,
         "when": "!ringing"
       },
       {
         "type": "text",
         "x": 86,
-        "y": 92,
+        "y": 88,
         "text": "WAKE!",
         "font": "sans",
-        "size": 9,
+        "size": 10,
         "color": "#ffd94a",
         "when": "ringing"
       }
@@ -2731,7 +2731,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 16,
         "text": "{clearLabel}",
         "font": "sans",
         "size": 12,
@@ -2741,7 +2741,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 18,
+        "y": 16,
         "text": "{clearedLabel}",
         "font": "sans",
         "size": 12,
@@ -2751,7 +2751,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 40,
+        "y": 36,
         "text": "{group}",
         "font": "sans",
         "size": 9.5,
@@ -2763,7 +2763,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 60,
+        "y": 56,
         "text": "{who}",
         "font": "sans",
         "size": 13,
@@ -2777,7 +2777,7 @@
       {
         "type": "text",
         "x": 36,
-        "y": 86,
+        "y": 82,
         "text": "▲ {noLabel}",
         "font": "sans",
         "size": 10,
@@ -2787,7 +2787,7 @@
       {
         "type": "text",
         "x": 92,
-        "y": 86,
+        "y": 82,
         "text": "▼ {yesLabel}",
         "font": "sans",
         "size": 10,
@@ -2796,38 +2796,38 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 126,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#5c537a"
       },
       {
         "type": "sprite",
-        "x": 46,
-        "y": 119,
+        "x": 42,
+        "y": 125,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 4,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "sprite",
-        "x": 82,
-        "y": 118,
+        "x": 86,
+        "y": 126,
         "frames": [
           "poof1",
           "poof2"
         ],
         "fps": 5,
-        "scale": 2
+        "scale": 3
       },
       {
         "type": "bar",
         "x": 14,
-        "y": 142,
+        "y": 146,
         "w": 100,
         "h": 6,
         "value": "rest",
@@ -2854,7 +2854,7 @@
         "x": 18,
         "y": 32,
         "w": 92,
-        "h": 86,
+        "h": 98,
         "count": 10,
         "vx": 0,
         "vy": -18,
@@ -2868,7 +2868,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 20,
+        "y": 18,
         "text": "CASTING IN",
         "font": "sans",
         "size": 10,
@@ -2877,7 +2877,7 @@
       {
         "type": "text",
         "x": 64,
-        "y": 62,
+        "y": 58,
         "text": "{seconds}",
         "font": "sans",
         "size": 42,
@@ -2885,29 +2885,29 @@
       },
       {
         "type": "rect",
-        "x": 6,
-        "y": 126,
-        "w": 116,
+        "x": 5,
+        "y": 138,
+        "w": 118,
         "h": 3,
         "fill": "#5c537a"
       },
       {
         "type": "sprite",
         "x": 64,
-        "y": 119,
+        "y": 125,
         "frames": [
           "wiz_cast1",
           "wiz_cast2"
         ],
         "fps": 6,
-        "scale": 1
+        "scale": 2
       },
       {
         "type": "bar",
         "x": 14,
-        "y": 140,
+        "y": 146,
         "w": 100,
-        "h": 8,
+        "h": 6,
         "value": "countdown",
         "style": "pill",
         "color": "$warn",
