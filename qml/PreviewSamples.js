@@ -41,10 +41,10 @@ function paint(ctx, D, screenId, t) {
         var tl = D.textLines("Alex", ["Hey! Still on for coffee? \u2615", "Leaving in 5 mins \uD83D\uDE80"], "WhatsApp")
         D.textPage(ctx, now, tl, 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp")
     } else if (screenId === "call") {
-        D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon)
+        D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon, t)
     } else if (screenId === "missed") {
         var ml = D.newsLines("missed", "Alex Mercer", "")
-        D.news(ctx, "missed", now, ml, 0, "2", D.LOW, colon, "")
+        D.news(ctx, "missed", now, ml, 0, "2", D.LOW, colon, "", t)
     } else if (screenId === "music") {
         var mus = D.musicLines("Bohemian Rhapsody", "Queen")
         var modes = ["track", "seek", "pause", "volume"]
@@ -57,16 +57,16 @@ function paint(ctx, D, screenId, t) {
     } else if (screenId === "charge") {
         D.charge(ctx, now, 68, t)
     } else if (screenId === "battery") {
-        D.battery(ctx, now, 12)
+        D.battery(ctx, now, 12, t)
     } else if (screenId === "alarm") {
-        D.alarm(ctx, 7, 30, "ALARM", colon)
+        D.alarm(ctx, 7, 30, "ALARM", colon, t)
     } else if (screenId === "clear") {
         var cl = D.clearLines("message", "Alex", "WhatsApp")
         var rest = 1 - ((t % 4) / 4)
-        D.clear(ctx, cl, false, rest)
+        D.clear(ctx, cl, false, rest, t)
     } else if (screenId === "try") {
         var sec = 10 - (Math.floor(t) % 10)
-        D.countdown(ctx, sec)
+        D.countdown(ctx, sec, t)
     } else {
         D.face(ctx, now, 78, colon, { mobile: "bars", bars: 4, kind: "LTE", wifi: 3 }, t)
     }

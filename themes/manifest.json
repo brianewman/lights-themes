@@ -154,6 +154,22 @@
       "file": "lcars.json"
     },
     {
+      "id": "split-flap",
+      "name": "Split-Flap",
+      "author": "Brian Newman",
+      "description": "Mid-century mechanical departure-board flip clock with split tiles, hinge seams, and brass highlights.",
+      "phase": 2,
+      "file": "split-flap.json"
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "author": "Brian Newman",
+      "description": "Cyanotype architectural drafting sheet with white technical ink, registration marks, and engineering title blocks.",
+      "phase": 2,
+      "file": "blueprint.json"
+    },
+    {
       "id": "waka-waka",
       "name": "Waka-Waka",
       "author": "Brian Newman",
@@ -184,6 +200,22 @@
       "description": "Retro space-station HUD showcasing tiled grid, proportional bitmap font, built-in emoji sprites, fuel-meter rocket, scrolling titles, and inline message emojis.",
       "phase": 3,
       "file": "orbital.json"
+    },
+    {
+      "id": "alley-cat",
+      "name": "Alley Cat",
+      "author": "Brian Newman",
+      "description": "Mischievous rooftop tabby with 4 slapstick skits, carrier-pigeon mail, boombox jams, and live city weather.",
+      "phase": 3,
+      "file": "alley-cat.json"
+    },
+    {
+      "id": "tower-wizard",
+      "name": "Tower Wizard",
+      "author": "Brian Newman",
+      "description": "Bumbling castle wizard with 4 spell-mishap skits, owl post, mana potion charging, and live window weather.",
+      "phase": 3,
+      "file": "tower-wizard.json"
     }
   ]
 }

@@ -1376,14 +1376,14 @@ function charge(ctx, T, D, time, level, t, wake, wallT, nightHint, weatherHint) 
     return renderScene(ctx, T, D, "charge", st)
 }
 
-function battery(ctx, T, D, time, level, nightHint, weatherHint) {
-    var st = baseState(T, D, time, level, 0, 0, undefined, nightHint, weatherHint)
+function battery(ctx, T, D, time, level, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, level, t, wake, wallT, nightHint, weatherHint)
     setAlertColors(T, st, true, T.c.low)
     return renderScene(ctx, T, D, "battery", st)
 }
 
-function callBig(ctx, T, D, time, line, blink, nightHint, weatherHint) {
-    var st = baseState(T, D, time, -1, 0, 0, undefined, nightHint, weatherHint)
+function callBig(ctx, T, D, time, line, blink, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.call = true; st.flags.blink = !!blink
     st.vars.who = String(line || "")
     st.vars.group = ""; st.vars.many = ""; st.vars.app = ""
@@ -1432,8 +1432,8 @@ function textPage(ctx, T, D, time, l, part, age, tint, app, nightHint, weatherHi
     return renderScene(ctx, T, D, "textPage", st)
 }
 
-function clear(ctx, T, D, lines, done, rest, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function clear(ctx, T, D, lines, done, rest, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.done = !!done
     st.flags.rest = rest !== undefined
     st.flags.group = !!(lines && lines.rawGroup)
@@ -1480,8 +1480,8 @@ function weather(ctx, T, D, w, step, t, wake, wallT) {
     return renderScene(ctx, T, D, "weather", st)
 }
 
-function alarm(ctx, T, D, h, m, below, rings, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function alarm(ctx, T, D, h, m, below, rings, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.ringing = !!rings; st.flags.blink = !!rings
     st.vars.alarmHour = D.hour(h); st.vars.alarmMinute = D.two(m)
     st.vars.alarmTime = st.vars.alarmHour + ":" + st.vars.alarmMinute
@@ -1492,8 +1492,8 @@ function alarm(ctx, T, D, h, m, below, rings, nightHint, weatherHint) {
     return renderScene(ctx, T, D, "alarm", st)
 }
 
-function countdown(ctx, T, D, left, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function countdown(ctx, T, D, left, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.metrics.countdown = Math.min(10, Math.max(0, left)) / 10
     st.flags.blink = left % 2 === 0
     st.vars.seconds = String(left)

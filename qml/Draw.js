@@ -477,8 +477,8 @@ function heading(ctx, s, r) {
     fineOn(ctx, w, Math.floor((64 - w.width) / 2), 5 + r * 4, WHITE)
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
-function alarm(ctx, h, m, below, rings) {
-    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings, NIGHT_HINT, WEATHER_HINT)) return
+function alarm(ctx, h, m, below, rings, t) {
+    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -673,8 +673,8 @@ function charge(ctx, time, level, t) {
     }
 }
 
-function battery(ctx, time, level) {
-    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level, NIGHT_HINT, WEATHER_HINT)) return
+function battery(ctx, time, level, t) {
+    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -685,8 +685,8 @@ function battery(ctx, time, level) {
     for (var i = 0; i < l.cells.length; i++) dot(ctx, l.cells[i][0] + left, 31 + l.cells[i][1])
 }
 
-function callBig(ctx, time, line, letters, blink) {
-    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink, NIGHT_HINT, WEATHER_HINT)) return
+function callBig(ctx, time, line, letters, blink, t) {
+    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -824,8 +824,8 @@ function weather(ctx, w, step, t) {
 }
 
 // ---------- how long the lights being tried out stay on ----------
-function countdown(ctx, left) {
-    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left, NIGHT_HINT, WEATHER_HINT)) return
+function countdown(ctx, left, t) {
+    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
@@ -1126,8 +1126,8 @@ function clearLines(kind, name, app) {
     }
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
-function clear(ctx, lines, done, rest) {
-    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest, NIGHT_HINT, WEATHER_HINT)) return
+function clear(ctx, lines, done, rest, t) {
+    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)

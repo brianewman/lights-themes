@@ -28,7 +28,7 @@ All Phase 3 additions stay strictly inside `helper/front/`:
 | **`helper/front/ThemeRender.js`** | `+392` net lines (`1,110 → 1,502`) | Declarative `anim` evaluator (`path`, tracks, `show`), `sprite`, `particles`, `grid`, `meter`, pixel `palette`/`remap`, 90° `rot`/`flipX`/`flipY`, `skits`, global `day`/`night` & live weather flags/vars across all 11 screens, proportional bitmap fonts, inline built-in emojis, `vcenter`, `scroll`, zero-shift blinking colon. |
 | **`helper/front/Draw.js`** | `+~92` lines | `THEME_MAX_BYTES = 131072`, `themeFps()`, `setWake()`, `setNight()`, `setWeather()`, and built-in 35-emoji bridge (`mapEmojis`, `emojiLookup`, `drawEmoji` with `rot`/`flipX`/`flipY`, `isEmojiPua`). |
 | **`helper/front/Main.qml`** | `+~8` lines | Advertises `capabilities = "colors,scenes,anim"`, increments `wakeCount` on each cover wake (`D.setWake(wakeCount)`), and pushes primary forecast `weather[0]` (`D.setWeather(...)` + `D.setNight(...)`) so all screens stay synced to live weather and local sunrise/sunset. |
-| **`helper/front/Dots.qml`**, **`DotsCharge.qml`**, **`DotsWeather.qml`**, **`DotsMusic.qml`**, **`DotPage.qml`** | `+~25` lines total | Exposes `animFps: D.themeFps()` and `frame: Math.floor(t * animFps)` so `Main.qml`'s existing `moving` timer repaints at the theme's capped FPS (for `DotPage.qml`, only when `kind === "message"`). |
+| **`helper/front/Dots.qml`**, **`DotsCharge.qml`**, **`DotsWeather.qml`**, **`DotsMusic.qml`**, **`DotPage.qml`**, **`DotsAlarm.qml`**, **`DotsClear.qml`**, **`DotsTry.qml`** | `+~36` lines total | Exposes `animFps: D.themeFps()` and `frame: Math.floor(t * animFps)` so `Main.qml`'s existing `moving` timer repaints every animated screen (`DotsText.qml` stays calm and static for unobstructed message reading). |
 | **Android app (`src/`), `helper/keys.c`, `DotsNewYear.qml`** | `0` functional lines | Unchanged (`DotsNewYear.qml` accepts `property int theme: 0` for loader parity). |
 
 ```mermaid
@@ -215,9 +215,9 @@ Phase 3 adds **4 new primitives** (bringing the total from 10 to 14):
 
 ---
 
-## 6. Proof of Expressiveness (4 Reference Themes)
+## 6. Proof of Expressiveness (6 Reference Themes)
 
-All four animated themes run on the exact theme-agnostic engine above with zero theme-specific code in Lights:
+All six animated themes run on the exact theme-agnostic engine above with zero theme-specific code in Lights:
 
 | Theme | File Size | `fps` / `clock` | Key Phase 3 Features Exercised |
 | :--- | :---: | :---: | :--- |
@@ -225,6 +225,8 @@ All four animated themes run on the exact theme-agnostic engine above with zero 
 | **Aquarium** (`aquarium.json`) | `25 KB` | `6 fps` / `wall` | Continuous wall-clock reef tank, 4 `pingpong` + `autoFlipX` + `sin` bobbing fish, swaying kelp sprites, rising `ring` bubble `particles`, `day`/`night` lighting shift, `vcenter`/`scroll`/`emojis`. |
 | **Castaway** (`castaway.json`) | `55 KB` | `4 fps` / `wake` | Multi-skit desert island (`skits: 4`: fishing, shark, coconut nap, passing ship) with **live weather-responsive Clock** (overcast/storm sky & ocean, clouds, rain, lightning, fog, snow-covered island + snowfall, windblown palm), `day`/`night` synced to real sunrise/sunset, dancing Music mode with floating notes + occasional unnoticed rescue ship (`skit: 2`), message-in-a-bottle alert, full 14-state `day`/`night` × weather island scenes. |
 | **Orbital** (`orbital.json`) | `32 KB` | `8 fps` / `wake` | Showcase of Phase 3.1 additions: `grid` starfield, proportional 5×7 `hud` bitmap font, rotated horizontal rocket + trailing flame (`rot: 90`/`270`), vertical launch & charging exhaust (`flipY: true`), `meter` rocket/heart fill gauges, `vcenter`/`scroll`/inline `emojis`. |
+| **Alley Cat** (`alley-cat.json`) | `61 KB` | `6 fps` / `wake` | Original comedy/drama rooftop tabby with 4 slapstick Clock skits (pigeon heist, yarn chaos, mouse chimney taunt, seagull fishbone drop), 2 animated message-delivery skits (carrier pigeon & mail mouse), boombox party Music with `remap` tuxedo neighbor cat, heart `meter` charging nap, empty-bowl low battery, startled-cat alarm, live rooftop weather on Clock & Weather, and calm unobstructed `textPage`. |
+| **Tower Wizard** (`tower-wizard.json`) | `54 KB` | `6 fps` / `wake` | Original bumbling wizard with 4 spell-mishap Clock skits (frog potion explosion, runaway broom, upside-down `flipY` levitation, midnight owl thief), 2 message skits (owl post & crystal ball), wand-conducting Music, mana-flask `meter` charging, hat-popping Alarm, live Gothic-window weather on Clock & Weather, and clean spellbook `textPage`. |
 
 ---
 

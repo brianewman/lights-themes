@@ -351,15 +351,15 @@
     draw("plain", function(ctx) { D.face(ctx, now, 78, colon, null, t); });
     draw("message", function(ctx) { D.news(ctx, "message", now, D.newsLines("message", "Family: Alex", "WhatsApp"), 0, "2", "#25d366", colon, "WhatsApp", t); });
     draw("text", function(ctx) { D.textPage(ctx, now, D.textLines("Alex", ["Hey! Still on for coffee? \u2615", "Leaving in 5 mins \uD83D\uDE80"], "WhatsApp"), 0, D.tr("# MIN AGO").replace("#", "2"), "#25d366", "WhatsApp"); });
-    draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon); });
-    draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, ""); });
+    draw("call", function(ctx) { D.callBig(ctx, now, "Mom", D.word(D.latin("Mom")), colon, t); });
+    draw("missed", function(ctx) { D.news(ctx, "missed", now, D.newsLines("missed", "Alex Mercer", ""), 0, "2", D.LOW, colon, "", t); });
     draw("music", function(ctx) { D.music(ctx, now, D.musicLines("Bohemian Rhapsody", "Queen"), 0, 0, mode === "volume" ? 10 : -1, 15, mode, true, t); });
     draw("weather", function(ctx) { D.weather(ctx, sampleW || { city: "Seattle", here: true, now: 61, code: 0, day: !isNight, high: 65, low: 52 }, step, t); });
     draw("charge", function(ctx) { D.charge(ctx, now, 68, t); });
-    draw("battery", function(ctx) { D.battery(ctx, now, 12); });
-    draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon); });
-    draw("clear", function(ctx) { D.clear(ctx, D.clearLines("message", "Alex", "WhatsApp"), false, 1 - ((t % 4) / 4)); });
-    draw("try", function(ctx) { D.countdown(ctx, 10 - (Math.floor(t) % 10)); });
+    draw("battery", function(ctx) { D.battery(ctx, now, 12, t); });
+    draw("alarm", function(ctx) { D.alarm(ctx, 7, 30, "ALARM", colon, t); });
+    draw("clear", function(ctx) { D.clear(ctx, D.clearLines("message", "Alex", "WhatsApp"), false, 1 - ((t % 4) / 4), t); });
+    draw("try", function(ctx) { D.countdown(ctx, 10 - (Math.floor(t) % 10), t); });
   }
 
   function loadPreset(id) {

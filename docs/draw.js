@@ -1382,14 +1382,14 @@ function charge(ctx, T, D, time, level, t, wake, wallT, nightHint, weatherHint) 
     return renderScene(ctx, T, D, "charge", st)
 }
 
-function battery(ctx, T, D, time, level, nightHint, weatherHint) {
-    var st = baseState(T, D, time, level, 0, 0, undefined, nightHint, weatherHint)
+function battery(ctx, T, D, time, level, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, level, t, wake, wallT, nightHint, weatherHint)
     setAlertColors(T, st, true, T.c.low)
     return renderScene(ctx, T, D, "battery", st)
 }
 
-function callBig(ctx, T, D, time, line, blink, nightHint, weatherHint) {
-    var st = baseState(T, D, time, -1, 0, 0, undefined, nightHint, weatherHint)
+function callBig(ctx, T, D, time, line, blink, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, time, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.call = true; st.flags.blink = !!blink
     st.vars.who = String(line || "")
     st.vars.group = ""; st.vars.many = ""; st.vars.app = ""
@@ -1438,8 +1438,8 @@ function textPage(ctx, T, D, time, l, part, age, tint, app, nightHint, weatherHi
     return renderScene(ctx, T, D, "textPage", st)
 }
 
-function clear(ctx, T, D, lines, done, rest, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function clear(ctx, T, D, lines, done, rest, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.done = !!done
     st.flags.rest = rest !== undefined
     st.flags.group = !!(lines && lines.rawGroup)
@@ -1486,8 +1486,8 @@ function weather(ctx, T, D, w, step, t, wake, wallT) {
     return renderScene(ctx, T, D, "weather", st)
 }
 
-function alarm(ctx, T, D, h, m, below, rings, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function alarm(ctx, T, D, h, m, below, rings, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.flags.ringing = !!rings; st.flags.blink = !!rings
     st.vars.alarmHour = D.hour(h); st.vars.alarmMinute = D.two(m)
     st.vars.alarmTime = st.vars.alarmHour + ":" + st.vars.alarmMinute
@@ -1498,8 +1498,8 @@ function alarm(ctx, T, D, h, m, below, rings, nightHint, weatherHint) {
     return renderScene(ctx, T, D, "alarm", st)
 }
 
-function countdown(ctx, T, D, left, nightHint, weatherHint) {
-    var st = baseState(T, D, null, -1, 0, 0, undefined, nightHint, weatherHint)
+function countdown(ctx, T, D, left, t, wake, wallT, nightHint, weatherHint) {
+    var st = baseState(T, D, null, -1, t, wake, wallT, nightHint, weatherHint)
     st.metrics.countdown = Math.min(10, Math.max(0, left)) / 10
     st.flags.blink = left % 2 === 0
     st.vars.seconds = String(left)
@@ -1991,8 +1991,8 @@ function heading(ctx, s, r) {
     fineOn(ctx, w, Math.floor((64 - w.width) / 2), 5 + r * 4, WHITE)
 }
 // Clock on top, when it goes off in the middle, the day (or ALARM while it rings) below
-function alarm(ctx, h, m, below, rings) {
-    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings, NIGHT_HINT, WEATHER_HINT)) return
+function alarm(ctx, h, m, below, rings, t) {
+    if (richTheme && TR.alarm(ctx, richTheme, renderHelpers(), h, m, below, rings, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (rings) picture(ctx, RINGS, 4, 3, WHITE)
     picture(ctx, ALARM, 8, 1, AMBER)
@@ -2187,8 +2187,8 @@ function charge(ctx, time, level, t) {
     }
 }
 
-function battery(ctx, time, level) {
-    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level, NIGHT_HINT, WEATHER_HINT)) return
+function battery(ctx, time, level, t) {
+    if (richTheme && TR.battery(ctx, richTheme, renderHelpers(), time, level, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, CELL, 5, 15, LOW)
@@ -2199,8 +2199,8 @@ function battery(ctx, time, level) {
     for (var i = 0; i < l.cells.length; i++) dot(ctx, l.cells[i][0] + left, 31 + l.cells[i][1])
 }
 
-function callBig(ctx, time, line, letters, blink) {
-    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink, NIGHT_HINT, WEATHER_HINT)) return
+function callBig(ctx, time, line, letters, blink, t) {
+    if (richTheme && TR.callBig(ctx, richTheme, renderHelpers(), time, line, blink, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, SMALL, clock(time), 5, WHITE)
     picture(ctx, HANDSET, 9, 14, GREEN)
@@ -2338,8 +2338,8 @@ function weather(ctx, w, step, t) {
 }
 
 // ---------- how long the lights being tried out stay on ----------
-function countdown(ctx, left) {
-    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left, NIGHT_HINT, WEATHER_HINT)) return
+function countdown(ctx, left, t) {
+    if (richTheme && TR.countdown(ctx, richTheme, renderHelpers(), left, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     dotsMid(ctx, BIG, String(left), 9, WHITE)
     ctx.fillStyle = YELLOW
@@ -2640,8 +2640,8 @@ function clearLines(kind, name, app) {
     }
     return { group: cut(group, l.group), who: cut(who, l.who), rawGroup: l.rawGroup, rawWho: l.rawWho, rawApp: l.rawApp }
 }
-function clear(ctx, lines, done, rest) {
-    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest, NIGHT_HINT, WEATHER_HINT)) return
+function clear(ctx, lines, done, rest, t) {
+    if (richTheme && TR.clear(ctx, richTheme, renderHelpers(), lines, done, rest, t || 0, WAKE_COUNT, WALL_T, NIGHT_HINT, WEATHER_HINT)) return
     board(ctx)
     if (done) {
         picture(ctx, TICK, 9, 10, GREEN)

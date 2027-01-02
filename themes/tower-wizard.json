@@ -1,0 +1,2918 @@
+{
+  "version": 1,
+  "id": "tower-wizard",
+  "name": "Tower Wizard",
+  "author": "Brian Newman",
+  "description": "Bumbling castle wizard with 4 spell-mishap skits, owl post, mana potion charging, and live window weather.",
+  "fps": 6,
+  "clock": "wake",
+  "skits": 4,
+  "skitBy": "wake",
+  "colors": {
+    "background": "#130f24",
+    "surface": "#20193a",
+    "border": "#9c7cff",
+    "grid": "#1d1733",
+    "unlit": "#342b57",
+    "text": "#f8f2ff",
+    "muted": "#a99cc9",
+    "accent": "#b596ff",
+    "ok": "#4ce69e",
+    "warn": "#ffd954",
+    "alarm": "#ff9944",
+    "low": "#ff5468",
+    "warm": "#ff8c66",
+    "moon": "#fff0b5",
+    "apps": {
+      "whatsapp": "#4ce69e",
+      "telegram": "#5cc8ff",
+      "signal": "#85a8ff",
+      "viber": "#c78cff",
+      "mail": "#ffd954"
+    }
+  },
+  "palette": {
+    "u": "#4068e8",
+    "v": "#2741a3",
+    "g": "#52eb74",
+    "f": "#ffd6b0",
+    "w": "#ffffff",
+    "y": "#ffd94a",
+    "p": "#c468ff",
+    "m": "#7e3ad6",
+    "k": "#14111f",
+    "s": "#544c6e",
+    "h": "#847aa3",
+    "t": "#8a522c",
+    "a": "#e8b85a",
+    "c": "#66dcff",
+    "r": "#ff5468"
+  },
+  "pictures": {
+    "wiz_stand": [
+      ".....uy.....",
+      "....uuuu....",
+      "...uuyuuu...",
+      "..uuuuuuuu..",
+      "....ffff....",
+      "....kffk....",
+      "...wwwwww...",
+      "...wwwwwt...",
+      "..uuwwwuuy..",
+      "..uuuuuuu...",
+      "..uvuuuuv...",
+      "..uvuuuuv...",
+      "...kk..kk...",
+      "............"
+    ],
+    "wiz_walk1": [
+      ".....uy.....",
+      "....uuuu....",
+      "...uuyuuu...",
+      "..uuuuuuuu..",
+      "....ffff....",
+      "....ffkf....",
+      "....wwwww...",
+      "...uuwwwt...",
+      "..uuuuuuuy..",
+      "..uvuuuuu...",
+      "..uvuuuv....",
+      "..kk...kk...",
+      "............",
+      "............"
+    ],
+    "wiz_walk2": [
+      ".....uy.....",
+      "....uuuu....",
+      "...uuyuuu...",
+      "..uuuuuuuu..",
+      "....ffff....",
+      "....ffkf....",
+      "....wwwww...",
+      "...uuwwwt...",
+      "..uuuuuuuy..",
+      "...uvuuu....",
+      "...uvuuu....",
+      "....kk.kk...",
+      "............",
+      "............"
+    ],
+    "wiz_cast1": [
+      ".....uy...y.",
+      "....uuuu.y..",
+      "...uuyuuut..",
+      "..uuuuuuut..",
+      "....ffff.u..",
+      "....kffkuu..",
+      "...wwwwww...",
+      "..uuwwwwu...",
+      "..uuuuuuu...",
+      "..uvuuuuv...",
+      "..uvuuuuv...",
+      "...kk..kk...",
+      "............",
+      "............"
+    ],
+    "wiz_cast2": [
+      ".....uy..pyp",
+      "....uuuu..y.",
+      "...uuyuuut..",
+      "..uuuuuuut..",
+      "....ffff.u..",
+      "....kffkuu..",
+      "...wwwwww...",
+      "..uuwwwwu...",
+      "..uuuuuuu...",
+      "..uvuuuuv...",
+      "..uvuuuuv...",
+      "...kk..kk...",
+      "............",
+      "............"
+    ],
+    "wiz_panic": [
+      ".....uy.....",
+      "....uuuu....",
+      "..u.uuyu.u..",
+      "..uuuuuuuu..",
+      "..u.ffff.u..",
+      "...ukffku...",
+      "...wwwwww...",
+      "...uuuuuu...",
+      "..uvuuuuv...",
+      "..uvuuuuv...",
+      "..kk....kk..",
+      "............",
+      "............",
+      "............"
+    ],
+    "wiz_nap": [
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "....uy......",
+      "...uuuu.....",
+      "..uuuuuuf...",
+      ".uvuuuvwww..",
+      "tttttttttttt",
+      "t..........t",
+      "t..........t",
+      "............"
+    ],
+    "wiz_nohat": [
+      "............",
+      "............",
+      "............",
+      "....wwww....",
+      "....ffff....",
+      "....kffk....",
+      "...wwwwww...",
+      "..uuwwwwuu..",
+      "..uuuuuuuu..",
+      "..uvuuuuv...",
+      "..uvuuuuv...",
+      "...kk..kk...",
+      "............",
+      "............"
+    ],
+    "wiz_hat": [
+      "....uy....",
+      "...uuuu...",
+      "..uuyuuu..",
+      ".uuuuuuuu.",
+      "uuuuuuuuuu"
+    ],
+    "wiz_shield": [
+      "..cccccccc..",
+      ".ccwwwwwwcc.",
+      "cc........cc",
+      "....uy......",
+      "...uuuu.....",
+      "..uuuuuu....",
+      "...ffff.....",
+      "...kffk.....",
+      "..wwwwww....",
+      "..uuuuuu....",
+      "..uvuuuv....",
+      "...kk.kk...."
+    ],
+    "cauldron1": [
+      "...g..g.....",
+      "....gg..g...",
+      "..gggggggg..",
+      ".kkkkkkkkkk.",
+      "kkhhkkkkkkkk",
+      "kkhkkkkkkkkk",
+      "kkkkkkkkkkkk",
+      ".kkkkkkkkkk.",
+      "..kk....kk.."
+    ],
+    "cauldron2": [
+      ".....g..g...",
+      "..g...gg....",
+      ".ggggggggg..",
+      ".kkkkkkkkkk.",
+      "kkhhkkkkkkkk",
+      "kkhkkkkkkkkk",
+      "kkkkkkkkkkkk",
+      ".kkkkkkkkkk.",
+      "..kk....kk.."
+    ],
+    "poof1": [
+      "...pppp...",
+      ".ppwwwwpp.",
+      "ppwppppwpp",
+      "pppppppppp",
+      ".ppmmmmpp.",
+      "...pppp..."
+    ],
+    "poof2": [
+      ".pp....pp.",
+      "p..pppp..p",
+      ".ppmmmmpp.",
+      ".pmm..mmp.",
+      "p..pppp..p",
+      ".pp....pp."
+    ],
+    "frog": [
+      ".gk..kg.",
+      ".gggggg.",
+      "gggggggg",
+      ".gwwwwg.",
+      "gg....gg"
+    ],
+    "broom1": [
+      "..........aa",
+      "tttttttttaaa",
+      ".........aaa",
+      "..........aa"
+    ],
+    "broom2": [
+      ".........aaa",
+      "tttttttttaaa",
+      "..........aa",
+      ".........aaa"
+    ],
+    "familiar": [
+      ".k..k..",
+      ".kkkk..",
+      ".kyyk..",
+      ".kkkk.k",
+      ".kkkkk.",
+      "..k..k."
+    ],
+    "owl1": [
+      "ww....ww",
+      ".wwkkww.",
+      "..wyyw..",
+      "..wwww..",
+      "...aa..."
+    ],
+    "owl2": [
+      "...ww...",
+      ".wwkkww.",
+      "ww.yy.ww",
+      "..wwww..",
+      "...aa..."
+    ],
+    "scroll": [
+      "aawwwwwwaa",
+      "a.wrrrrw.a",
+      "a.wwwwww.a",
+      "aawwwwwwaa"
+    ],
+    "orb1": [
+      "...cccc...",
+      ".ccwwwwcc.",
+      "ccwppppccc",
+      "ccpppppccc",
+      ".ccmmmmcc.",
+      "...yyyy...",
+      "..yyyyyy.."
+    ],
+    "orb2": [
+      "...pppp...",
+      ".ppwwwwpp.",
+      "ppwccccppp",
+      "ppcccccppp",
+      ".ppmmmmpp.",
+      "...yyyy...",
+      "..yyyyyy.."
+    ],
+    "flask_m": [
+      "....yyyy....",
+      "....yyyy....",
+      ".....cc.....",
+      ".....cc.....",
+      "....cccc....",
+      "...cccccc...",
+      "..cccccccc..",
+      ".cccccccccc.",
+      "cccccccccccc",
+      "cccccccccccc",
+      ".cccccccccc.",
+      "..cccccccc.."
+    ],
+    "potion_s": [
+      "..yy..",
+      "..cc..",
+      ".cccc.",
+      "cccccc",
+      ".cccc."
+    ],
+    "cloud": [
+      "....wwwwww......",
+      "..wwwwwwwwww....",
+      ".wwwwwwwwwwww...",
+      "wwwwwwwwwwwwww..",
+      ".wwwwwwwwwwww..."
+    ],
+    "dark_cloud": [
+      "....hhhhhh......",
+      "..hhssssshhh....",
+      ".hssssssssshh...",
+      "hsssssssssssss..",
+      ".hsssssssssss..."
+    ],
+    "sun_s": [
+      "....y....",
+      ".y.yyy.y.",
+      "..yyyyy..",
+      "yyyyyyyyy",
+      "..yyyyy..",
+      ".y.yyy.y.",
+      "....y...."
+    ],
+    "moon_s": [
+      "...yyyy.",
+      ".yyyy...",
+      "yyyy....",
+      "yyy.....",
+      "yyyy....",
+      ".yyyy...",
+      "...yyyy."
+    ],
+    "bolt_s": [
+      "...yyy..",
+      "..yyy...",
+      ".yyyyyy.",
+      "...yyy..",
+      "..yyy...",
+      ".yy.....",
+      "y......."
+    ],
+    "bell1": [
+      "..yy..yy..",
+      ".yyyyyyyy.",
+      ".yywwwwyy.",
+      "..yyyyyy..",
+      ".yyyyyyyy.",
+      "....yy...."
+    ],
+    "bell2": [
+      ".yy....yy.",
+      "..yyyyyy..",
+      ".yywwwwyy.",
+      "..yyyyyy..",
+      ".yyyyyyyy.",
+      "...y..y..."
+    ],
+    "note_1": [
+      "...yy.",
+      "...yyy",
+      "...y..",
+      "...y..",
+      ".yyy..",
+      "yyyy..",
+      ".yy..."
+    ],
+    "note_2": [
+      "..cccccc",
+      "..c....c",
+      "..c....c",
+      ".cc...cc",
+      "ccc..ccc",
+      ".c....c."
+    ]
+  },
+  "screens": {
+    "face": [
+      {
+        "type": "grid",
+        "x": 2,
+        "y": 2,
+        "w": 124,
+        "h": 120,
+        "stepX": 12,
+        "stepY": 8,
+        "size": 3,
+        "color": "#1d1733"
+      },
+      {
+        "type": "rect",
+        "x": 18,
+        "y": 18,
+        "w": 92,
+        "h": 74,
+        "r": 22,
+        "fill": "#2e78c8",
+        "stroke": "#695e8a",
+        "strokeWidth": 2,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 18,
+        "y": 18,
+        "w": 92,
+        "h": 74,
+        "r": 22,
+        "fill": "#2e3d57",
+        "stroke": "#695e8a",
+        "strokeWidth": 2,
+        "when": "day,cloudy,!storm"
+      },
+      {
+        "type": "rect",
+        "x": 18,
+        "y": 18,
+        "w": 92,
+        "h": 74,
+        "r": 22,
+        "fill": "#182036",
+        "stroke": "#695e8a",
+        "strokeWidth": 2,
+        "when": "day,storm"
+      },
+      {
+        "type": "rect",
+        "x": 18,
+        "y": 18,
+        "w": 92,
+        "h": 74,
+        "r": 22,
+        "fill": "#0a1026",
+        "stroke": "#695e8a",
+        "strokeWidth": 2,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 18,
+        "y": 18,
+        "w": 92,
+        "h": 74,
+        "r": 22,
+        "fill": "#0d1221",
+        "stroke": "#695e8a",
+        "strokeWidth": 2,
+        "when": "night,cloudy"
+      },
+      {
+        "type": "particles",
+        "x": 24,
+        "y": 24,
+        "w": 80,
+        "h": 60,
+        "count": 10,
+        "vx": 0,
+        "vy": 0,
+        "size": 1.5,
+        "shape": "square",
+        "color": "#ffd94a",
+        "alpha": 0.75,
+        "seed": 3,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "sun_s",
+        "cx": 92,
+        "cy": 34,
+        "scale": 1,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "moon_s",
+        "cx": 92,
+        "cy": 34,
+        "scale": 1,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cloud",
+        "cx": 52,
+        "cy": 78,
+        "scale": 1,
+        "when": "partly",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 36,
+            "to": 88,
+            "period": 12
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "dark_cloud",
+        "cx": 58,
+        "cy": 78,
+        "scale": 1,
+        "when": "cloudy",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 36,
+            "to": 88,
+            "period": 10
+          }
+        }
+      },
+      {
+        "type": "particles",
+        "x": 22,
+        "y": 24,
+        "w": 84,
+        "h": 64,
+        "count": 12,
+        "vx": -8,
+        "vy": 52,
+        "size": 1.8,
+        "shape": "square",
+        "color": "#66dcff",
+        "alpha": 0.85,
+        "seed": 11,
+        "when": "wet"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "bolt_s",
+        "cx": 88,
+        "cy": 72,
+        "scale": 2,
+        "when": "storm",
+        "anim": {
+          "cycle": 3,
+          "show": [
+            [
+              0.7,
+              1.05
+            ],
+            [
+              1.2,
+              1.4
+            ]
+          ]
+        }
+      },
+      {
+        "type": "particles",
+        "x": 22,
+        "y": 24,
+        "w": 84,
+        "h": 64,
+        "count": 12,
+        "vx": -2,
+        "vy": 16,
+        "sway": 4,
+        "size": 2,
+        "shape": "circle",
+        "color": "#ffffff",
+        "alpha": 0.9,
+        "seed": 13,
+        "when": "snow"
+      },
+      {
+        "type": "rect",
+        "x": 24,
+        "y": 74,
+        "w": 60,
+        "h": 4,
+        "r": 2,
+        "fill": "#d4e3f5",
+        "alpha": 0.45,
+        "when": "fog",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 24,
+            "to": 44,
+            "period": 6
+          }
+        }
+      },
+      {
+        "type": "rect",
+        "x": 63,
+        "y": 20,
+        "w": 2,
+        "h": 70,
+        "fill": "#544c6e",
+        "alpha": 0.45
+      },
+      {
+        "type": "rect",
+        "x": 14,
+        "y": 90,
+        "w": 100,
+        "h": 5,
+        "r": 2,
+        "fill": "#695e8a"
+      },
+      {
+        "type": "signal",
+        "x": 8,
+        "y": 7,
+        "w": 112,
+        "style": "vector",
+        "color": "#f8f2ff",
+        "offColor": "#3a315c",
+        "when": "signal"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 44,
+        "text": "{hour}{sep}{minute}",
+        "font": "sans",
+        "size": 30,
+        "color": "#ffffff",
+        "glowColor": "#0c081a"
+      },
+      {
+        "type": "text",
+        "x": 24,
+        "y": 68,
+        "text": "{day}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "left",
+        "color": "#ffd954"
+      },
+      {
+        "type": "text",
+        "x": 104,
+        "y": 68,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "right",
+        "color": "$bat",
+        "when": "level"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 126,
+        "w": 128,
+        "h": 34,
+        "fill": "#28223d"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 125,
+        "w": 128,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "grid",
+        "x": 4,
+        "y": 132,
+        "w": 120,
+        "h": 24,
+        "stepX": 16,
+        "stepY": 8,
+        "size": 3,
+        "color": "#1c172e"
+      },
+      {
+        "type": "sprite",
+        "x": 82,
+        "y": 121,
+        "frames": [
+          "cauldron1",
+          "cauldron2"
+        ],
+        "fps": 3,
+        "scale": 1,
+        "skit": 0
+      },
+      {
+        "type": "sprite",
+        "x": 48,
+        "y": 119,
+        "frames": [
+          "wiz_walk1",
+          "wiz_walk2"
+        ],
+        "frameSets": {
+          "walk": [
+            "wiz_walk1",
+            "wiz_walk2"
+          ],
+          "cast": [
+            "wiz_cast1",
+            "wiz_cast2"
+          ],
+          "panic": [
+            "wiz_panic"
+          ]
+        },
+        "fps": 4,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 10,
+          "path": [
+            [
+              0,
+              32,
+              119,
+              false,
+              "walk"
+            ],
+            [
+              2.2,
+              60,
+              119,
+              false,
+              "cast"
+            ],
+            [
+              4.8,
+              60,
+              119,
+              false,
+              "cast"
+            ],
+            [
+              5,
+              56,
+              119,
+              false,
+              "panic"
+            ],
+            [
+              10,
+              56,
+              119,
+              false,
+              "panic"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 82,
+        "y": 114,
+        "frames": [
+          "poof1",
+          "poof2"
+        ],
+        "fps": 6,
+        "scale": 2,
+        "skit": 0,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            4.6,
+            5.8
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "frog",
+        "cx": 82,
+        "cy": 122,
+        "scale": 1,
+        "skit": 0,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            5,
+            9.8
+          ],
+          "path": [
+            [
+              5,
+              82,
+              114
+            ],
+            [
+              5.8,
+              96,
+              100
+            ],
+            [
+              6.6,
+              108,
+              122
+            ],
+            [
+              7.8,
+              108,
+              122
+            ],
+            [
+              8.5,
+              118,
+              108
+            ],
+            [
+              9.4,
+              124,
+              122
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 102,
+        "y": 98,
+        "text": "RIBBIT!",
+        "font": "sans",
+        "size": 8,
+        "color": "#52eb74",
+        "skit": 0,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            5.8,
+            8.2
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 52,
+        "y": 102,
+        "text": "OOPS!",
+        "font": "sans",
+        "size": 8.5,
+        "color": "#ffd94a",
+        "skit": 0,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            6.2,
+            9.6
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 40,
+        "y": 119,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "frameSets": {
+          "cast": [
+            "wiz_cast1",
+            "wiz_cast2"
+          ],
+          "run": [
+            "wiz_walk1",
+            "wiz_walk2"
+          ],
+          "panic": [
+            "wiz_panic"
+          ]
+        },
+        "fps": 6,
+        "scale": 1,
+        "skit": 1,
+        "anim": {
+          "cycle": 10,
+          "autoFlipX": true,
+          "path": [
+            [
+              0,
+              38,
+              119,
+              false,
+              "cast"
+            ],
+            [
+              1.8,
+              38,
+              119,
+              false,
+              "cast"
+            ],
+            [
+              2.2,
+              42,
+              119,
+              false,
+              "run"
+            ],
+            [
+              5.2,
+              112,
+              119,
+              true,
+              "run"
+            ],
+            [
+              8.4,
+              20,
+              119,
+              false,
+              "run"
+            ],
+            [
+              10,
+              48,
+              119,
+              false,
+              "panic"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 86,
+        "y": 123,
+        "frames": [
+          "broom1",
+          "broom2"
+        ],
+        "fps": 6,
+        "scale": 1,
+        "skit": 1,
+        "anim": {
+          "cycle": 10,
+          "autoFlipX": true,
+          "path": [
+            [
+              0,
+              88,
+              123
+            ],
+            [
+              1.8,
+              88,
+              123
+            ],
+            [
+              2.4,
+              24,
+              122
+            ],
+            [
+              5.4,
+              96,
+              122
+            ],
+            [
+              8.6,
+              36,
+              122
+            ],
+            [
+              10,
+              88,
+              123
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 44,
+        "y": 102,
+        "text": "SWEEP!",
+        "font": "sans",
+        "size": 8.5,
+        "color": "#c468ff",
+        "skit": 1,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            0.4,
+            2
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 102,
+        "text": "STOP!!",
+        "font": "sans",
+        "size": 9,
+        "color": "#ff5468",
+        "skit": 1,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            3.4,
+            8.6
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "familiar",
+        "cx": 96,
+        "cy": 122,
+        "scale": 1,
+        "flipX": true,
+        "skit": 2
+      },
+      {
+        "type": "sprite",
+        "x": 52,
+        "y": 119,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "skit": 2,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            0,
+            2.5
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 56,
+        "y": 102,
+        "text": "FLOAT!",
+        "font": "sans",
+        "size": 8.5,
+        "color": "#66dcff",
+        "skit": 2,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            0.6,
+            2.4
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_panic",
+        "cx": 52,
+        "cy": 119,
+        "scale": 1,
+        "flipY": true,
+        "skit": 2,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            2.5,
+            10
+          ],
+          "path": [
+            [
+              2.5,
+              52,
+              118
+            ],
+            [
+              4,
+              52,
+              96
+            ],
+            [
+              6.2,
+              56,
+              102
+            ],
+            [
+              8.2,
+              48,
+              96
+            ],
+            [
+              10,
+              52,
+              100
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 116,
+        "text": "WHOA!",
+        "font": "sans",
+        "size": 9,
+        "color": "#ffd94a",
+        "skit": 2,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            3.4,
+            9.4
+          ]
+        }
+      },
+      {
+        "type": "particles",
+        "x": 38,
+        "y": 92,
+        "w": 30,
+        "h": 32,
+        "count": 6,
+        "vx": 0,
+        "vy": -10,
+        "size": 1.8,
+        "shape": "square",
+        "color": "#c468ff",
+        "alpha": 0.85,
+        "seed": 29,
+        "skit": 2,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            2.4,
+            10
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_nap",
+        "cx": 44,
+        "cy": 119,
+        "scale": 1,
+        "skit": 3
+      },
+      {
+        "type": "text",
+        "x": 54,
+        "y": 106,
+        "text": "Zzz",
+        "font": "sans",
+        "size": 8.5,
+        "color": "#ffd94a",
+        "skit": 3,
+        "anim": {
+          "cycle": 10,
+          "y": {
+            "mode": "loop",
+            "from": 112,
+            "to": 98,
+            "period": 2.2
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "potion_s",
+        "cx": 92,
+        "cy": 122,
+        "scale": 1,
+        "skit": 3,
+        "anim": {
+          "cycle": 10,
+          "path": [
+            [
+              0,
+              92,
+              122
+            ],
+            [
+              4.5,
+              92,
+              122
+            ],
+            [
+              8.4,
+              140,
+              96
+            ],
+            [
+              10,
+              140,
+              96
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": -10,
+        "y": 102,
+        "frames": [
+          "owl1",
+          "owl2"
+        ],
+        "fps": 6,
+        "scale": 1,
+        "skit": 3,
+        "anim": {
+          "cycle": 10,
+          "show": [
+            1.8,
+            8.6
+          ],
+          "path": [
+            [
+              1.8,
+              -10,
+              100
+            ],
+            [
+              4.5,
+              92,
+              117
+            ],
+            [
+              8.6,
+              140,
+              92
+            ]
+          ]
+        }
+      }
+    ],
+    "news": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 126,
+        "fill": "#130f24"
+      },
+      {
+        "type": "grid",
+        "x": 2,
+        "y": 2,
+        "w": 124,
+        "h": 122,
+        "stepX": 12,
+        "stepY": 8,
+        "size": 3,
+        "color": "#1d1733"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 126,
+        "w": 128,
+        "h": 34,
+        "fill": "#28223d"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 125,
+        "w": 128,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "text",
+        "x": 8,
+        "y": 12,
+        "text": "{kindLabel}",
+        "font": "sans",
+        "size": 9,
+        "align": "left",
+        "uppercase": true,
+        "maxW": 78,
+        "color": "$news"
+      },
+      {
+        "type": "text",
+        "x": 120,
+        "y": 12,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 9,
+        "align": "right",
+        "color": "$muted"
+      },
+      {
+        "type": "icon",
+        "kind": "app",
+        "x": 51,
+        "y": 20,
+        "scale": 1,
+        "color": "$news",
+        "when": "appSign"
+      },
+      {
+        "type": "icon",
+        "kind": "handset",
+        "cx": 64,
+        "cy": 32,
+        "scale": 0.95,
+        "color": "$news",
+        "when": "!appSign"
+      },
+      {
+        "type": "circle",
+        "cx": 79,
+        "cy": 24,
+        "r": 8,
+        "fill": "$news",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 79,
+        "y": 24,
+        "text": "{many}",
+        "font": "sans",
+        "size": 9,
+        "color": "$bg",
+        "when": "many"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 54,
+        "text": "{group}",
+        "font": "sans",
+        "size": 9.5,
+        "maxW": 114,
+        "emojis": true,
+        "color": "$warn",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 73,
+        "text": "{who}",
+        "font": "sans",
+        "size": 12.5,
+        "maxW": 114,
+        "maxLines": 2,
+        "lineHeight": 15,
+        "vcenter": true,
+        "scroll": true,
+        "emojis": true,
+        "color": "$text",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 68,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13.5,
+        "maxW": 114,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "vcenter": true,
+        "scroll": true,
+        "emojis": true,
+        "color": "$text",
+        "when": "!group"
+      },
+      {
+        "type": "sprite",
+        "x": -10,
+        "y": 98,
+        "frames": [
+          "owl1",
+          "owl2"
+        ],
+        "fps": 6,
+        "scale": 1,
+        "skit": [
+          0,
+          2
+        ],
+        "anim": {
+          "cycle": 7,
+          "show": [
+            0,
+            6.2
+          ],
+          "path": [
+            [
+              0,
+              -10,
+              98
+            ],
+            [
+              2.4,
+              62,
+              98
+            ],
+            [
+              6.2,
+              140,
+              92
+            ]
+          ]
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "scroll",
+        "cx": 62,
+        "cy": 122,
+        "scale": 1,
+        "skit": [
+          0,
+          2
+        ],
+        "anim": {
+          "cycle": 7,
+          "show": [
+            2.3,
+            6.8
+          ],
+          "path": [
+            [
+              2.3,
+              62,
+              102
+            ],
+            [
+              3.2,
+              62,
+              122
+            ],
+            [
+              6.8,
+              62,
+              122
+            ]
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 92,
+        "y": 118,
+        "frames": [
+          "wiz_stand",
+          "wiz_cast1"
+        ],
+        "fps": 3,
+        "scale": 1,
+        "flipX": true,
+        "skit": [
+          0,
+          2
+        ]
+      },
+      {
+        "type": "text",
+        "x": 92,
+        "y": 100,
+        "text": "OWL POST!",
+        "font": "sans",
+        "size": 8,
+        "color": "#ffd94a",
+        "skit": [
+          0,
+          2
+        ],
+        "anim": {
+          "cycle": 7,
+          "show": [
+            2.8,
+            6.4
+          ]
+        }
+      },
+      {
+        "type": "sprite",
+        "x": 46,
+        "y": 118,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "skit": [
+          1,
+          3
+        ]
+      },
+      {
+        "type": "sprite",
+        "x": 76,
+        "y": 121,
+        "frames": [
+          "orb1",
+          "orb2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "skit": [
+          1,
+          3
+        ]
+      },
+      {
+        "type": "particles",
+        "x": 64,
+        "y": 96,
+        "w": 24,
+        "h": 24,
+        "count": 6,
+        "vx": 0,
+        "vy": -12,
+        "sway": 4,
+        "size": 1.8,
+        "shape": "square",
+        "color": "#c468ff",
+        "alpha": 0.9,
+        "seed": 31,
+        "skit": [
+          1,
+          3
+        ]
+      }
+    ],
+    "textPage": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 5,
+        "fill": "#17122a",
+        "stroke": "$warn",
+        "strokeWidth": 1.2
+      },
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 20,
+        "r": 5,
+        "fill": "#261d45"
+      },
+      {
+        "type": "text",
+        "x": 9,
+        "y": 13,
+        "text": "{header}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "left",
+        "maxW": 80,
+        "emojis": true,
+        "color": "$warn"
+      },
+      {
+        "type": "text",
+        "x": 119,
+        "y": 13,
+        "text": "{pageFrac}",
+        "font": "sans",
+        "size": 9,
+        "align": "right",
+        "color": "$accent",
+        "when": "pages"
+      },
+      {
+        "type": "text",
+        "x": 119,
+        "y": 13,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 9,
+        "align": "right",
+        "color": "$muted",
+        "when": "!pages"
+      },
+      {
+        "type": "text",
+        "x": 8,
+        "y": 31,
+        "text": "{sender}",
+        "font": "sans",
+        "size": 9.5,
+        "align": "left",
+        "maxW": 112,
+        "emojis": true,
+        "color": "$accent",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 8,
+        "y": 43,
+        "w": 112,
+        "h": 96,
+        "font": "sans",
+        "size": 11,
+        "lineHeight": 14.5,
+        "emojis": true,
+        "color": "$text",
+        "markerColor": "$warn",
+        "when": "group"
+      },
+      {
+        "type": "messages",
+        "x": 8,
+        "y": 32,
+        "w": 112,
+        "h": 106,
+        "font": "sans",
+        "size": 11,
+        "lineHeight": 14.5,
+        "emojis": true,
+        "color": "$text",
+        "markerColor": "$warn",
+        "when": "!group"
+      },
+      {
+        "type": "text",
+        "x": 9,
+        "y": 148,
+        "text": "{age}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "left",
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 119,
+        "y": 148,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "right",
+        "color": "$muted",
+        "when": "pages"
+      }
+    ],
+    "music": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#130f24"
+      },
+      {
+        "type": "particles",
+        "x": 8,
+        "y": 66,
+        "w": 112,
+        "h": 56,
+        "count": 6,
+        "vx": 3,
+        "vy": -14,
+        "sway": 5,
+        "size": 2,
+        "shape": "square",
+        "color": "#c468ff",
+        "alpha": 0.75,
+        "seed": 23,
+        "when": "playing"
+      },
+      {
+        "type": "text",
+        "x": 8,
+        "y": 12,
+        "text": "{musicBadge}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "left",
+        "color": "$musicAccent"
+      },
+      {
+        "type": "text",
+        "x": 120,
+        "y": 12,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 8.5,
+        "align": "right",
+        "color": "$muted"
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 24,
+        "w": 100,
+        "h": 9,
+        "value": "volume",
+        "style": "pill",
+        "color": "$warn",
+        "offColor": "$unlit",
+        "when": "volume"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 28,
+        "text": "{playLabel}",
+        "font": "sans",
+        "size": 11,
+        "color": "$skipPlay",
+        "when": "pause"
+      },
+      {
+        "type": "text",
+        "x": 34,
+        "y": 28,
+        "text": "<<",
+        "font": "mono",
+        "size": 12,
+        "color": "$skipPrev",
+        "when": "seek"
+      },
+      {
+        "type": "text",
+        "x": 94,
+        "y": 28,
+        "text": ">>",
+        "font": "mono",
+        "size": 12,
+        "color": "$skipNext",
+        "when": "seek"
+      },
+      {
+        "type": "text",
+        "x": 28,
+        "y": 28,
+        "text": "|<",
+        "font": "mono",
+        "size": 12,
+        "color": "$skipPrev",
+        "when": "track"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 28,
+        "text": "▶",
+        "font": "sans",
+        "size": 11,
+        "color": "$ok",
+        "when": "track,playing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 28,
+        "text": "||",
+        "font": "mono",
+        "size": 11,
+        "color": "$muted",
+        "when": "track,!playing"
+      },
+      {
+        "type": "text",
+        "x": 100,
+        "y": 28,
+        "text": ">|",
+        "font": "mono",
+        "size": 12,
+        "color": "$skipNext",
+        "when": "track"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 54,
+        "text": "{song}",
+        "font": "sans",
+        "size": 12,
+        "maxW": 114,
+        "maxLines": 2,
+        "lineHeight": 14.5,
+        "vcenter": true,
+        "scroll": true,
+        "emojis": true,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 76,
+        "text": "{artist}",
+        "font": "sans",
+        "size": 9.5,
+        "maxW": 112,
+        "emojis": true,
+        "color": "$warn",
+        "when": "artist"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 124,
+        "w": 128,
+        "h": 36,
+        "fill": "#28223d"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 123,
+        "w": 128,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 46,
+        "y": 117,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 5,
+        "scale": 1,
+        "when": "playing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_stand",
+        "cx": 46,
+        "cy": 117,
+        "scale": 1,
+        "when": "!playing"
+      },
+      {
+        "type": "sprite",
+        "x": 78,
+        "y": 119,
+        "frames": [
+          "cauldron1",
+          "cauldron2"
+        ],
+        "fps": 4,
+        "scale": 1,
+        "when": "playing",
+        "anim": {
+          "y": {
+            "mode": "sin",
+            "from": 116,
+            "to": 120,
+            "period": 0.6
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cauldron1",
+        "cx": 78,
+        "cy": 119,
+        "scale": 1,
+        "when": "!playing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "familiar",
+        "cx": 104,
+        "cy": 121,
+        "scale": 1,
+        "flipX": true,
+        "anim": {
+          "y": {
+            "mode": "sin",
+            "from": 118,
+            "to": 122,
+            "period": 0.7
+          }
+        },
+        "when": "playing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "note_1",
+        "cx": 76,
+        "cy": 96,
+        "scale": 1,
+        "when": "playing",
+        "anim": {
+          "y": {
+            "mode": "loop",
+            "from": 106,
+            "to": 84,
+            "period": 2
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "note_2",
+        "cx": 92,
+        "cy": 94,
+        "scale": 1,
+        "when": "playing",
+        "anim": {
+          "y": {
+            "mode": "loop",
+            "from": 104,
+            "to": 82,
+            "period": 2.4,
+            "phase": 0.5
+          }
+        }
+      }
+    ],
+    "charge": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#130f24"
+      },
+      {
+        "type": "particles",
+        "x": 16,
+        "y": 40,
+        "w": 96,
+        "h": 72,
+        "count": 8,
+        "vx": 0,
+        "vy": -14,
+        "sway": 4,
+        "size": 1.8,
+        "shape": "square",
+        "color": "#66dcff",
+        "alpha": 0.75,
+        "seed": 41,
+        "when": "!full"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 14,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 30,
+        "text": "{chargeLabel}",
+        "font": "sans",
+        "size": 10,
+        "uppercase": true,
+        "color": "$charge"
+      },
+      {
+        "type": "meter",
+        "cx": 42,
+        "cy": 68,
+        "picture": "flask_m",
+        "value": "level",
+        "dir": "up",
+        "scale": 3,
+        "onColor": "#66dcff",
+        "offColor": "$unlit",
+        "pulse": true,
+        "pulseColor": "#ffffff"
+      },
+      {
+        "type": "text",
+        "x": 94,
+        "y": 68,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 20,
+        "color": "$text"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 124,
+        "w": 128,
+        "h": 36,
+        "fill": "#28223d"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 123,
+        "w": 128,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 117,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 4,
+        "scale": 1
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 138,
+        "w": 100,
+        "h": 10,
+        "value": "level",
+        "style": "pill",
+        "color": "#66dcff",
+        "offColor": "$unlit"
+      }
+    ],
+    "battery": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "#1b0e1c",
+        "stroke": "$low",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "NO MANA!",
+        "font": "sans",
+        "size": 12,
+        "color": "$low",
+        "anim": {
+          "alpha": {
+            "mode": "blink",
+            "from": 0.35,
+            "to": 1,
+            "period": 0.8
+          }
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 46,
+        "text": "{pct}",
+        "font": "sans",
+        "size": 28,
+        "color": "$low"
+      },
+      {
+        "type": "bar",
+        "x": 18,
+        "y": 68,
+        "w": 92,
+        "h": 10,
+        "value": "level",
+        "style": "blocks",
+        "cells": 10,
+        "gap": 2,
+        "color": "$low",
+        "offColor": "$unlit"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 126,
+        "w": 116,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_nap",
+        "cx": 58,
+        "cy": 119,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 88,
+        "y": 120,
+        "frames": [
+          "poof1",
+          "poof2"
+        ],
+        "fps": 3,
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 143,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 11,
+        "color": "$muted"
+      }
+    ],
+    "call": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "#111c24",
+        "stroke": "$ok",
+        "strokeWidth": 1.6
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{kindLabel}",
+        "font": "sans",
+        "size": 10,
+        "uppercase": true,
+        "color": "$ok"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 48,
+        "frames": [
+          "orb1",
+          "orb2"
+        ],
+        "fps": 5,
+        "scale": 2
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 82,
+        "text": "{who}",
+        "font": "sans",
+        "size": 14,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 16,
+        "vcenter": true,
+        "emojis": true,
+        "color": "$text"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 128,
+        "w": 116,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 121,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 5,
+        "scale": 1
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 144,
+        "text": "{clock}",
+        "font": "sans",
+        "size": 10,
+        "color": "$muted"
+      }
+    ],
+    "weather": [
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#2e78c8",
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 82,
+        "w": 128,
+        "h": 42,
+        "fill": "#7dbef5",
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#2e3d57",
+        "when": "day,cloudy,!storm"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#182036",
+        "when": "day,storm"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#0a1026",
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 124,
+        "fill": "#0d1221",
+        "when": "night,cloudy"
+      },
+      {
+        "type": "particles",
+        "x": 4,
+        "y": 6,
+        "w": 120,
+        "h": 74,
+        "count": 10,
+        "vx": 0,
+        "vy": 0,
+        "size": 1.5,
+        "shape": "square",
+        "color": "#ffd94a",
+        "alpha": 0.75,
+        "seed": 5,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "sun_s",
+        "cx": 110,
+        "cy": 18,
+        "scale": 1,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "moon_s",
+        "cx": 110,
+        "cy": 18,
+        "scale": 1,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "cloud",
+        "cx": 24,
+        "cy": 20,
+        "scale": 1,
+        "when": "partly",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": -16,
+            "to": 144,
+            "period": 22
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "dark_cloud",
+        "cx": 26,
+        "cy": 18,
+        "scale": 1,
+        "when": "cloudy",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": -16,
+            "to": 144,
+            "period": 18
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "dark_cloud",
+        "cx": 96,
+        "cy": 84,
+        "scale": 1,
+        "when": "cloudy",
+        "anim": {
+          "x": {
+            "mode": "loop",
+            "from": 144,
+            "to": -16,
+            "period": 24
+          }
+        }
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 30,
+        "text": "{temp}°",
+        "font": "sans",
+        "size": 28,
+        "color": "#ffffff",
+        "glowColor": "#0c081a"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 52,
+        "text": "{sky}",
+        "font": "sans",
+        "size": 9.5,
+        "uppercase": true,
+        "color": "#ffd94a"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 66,
+        "text": "H:{high}°  L:{low}°",
+        "font": "sans",
+        "size": 9.5,
+        "color": "#e5d4ff"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 79,
+        "text": "{cityDot}{city}",
+        "font": "sans",
+        "size": 9,
+        "maxW": 112,
+        "color": "#d6ebff",
+        "when": "city"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 124,
+        "w": 128,
+        "h": 36,
+        "fill": "#28223d"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 123,
+        "w": 128,
+        "h": 3,
+        "fill": "#5c537a",
+        "when": "!snow"
+      },
+      {
+        "type": "rect",
+        "x": 0,
+        "y": 122,
+        "w": 128,
+        "h": 4,
+        "fill": "#ffffff",
+        "when": "snow"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "familiar",
+        "cx": 34,
+        "cy": 120,
+        "scale": 1
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_nap",
+        "cx": 70,
+        "cy": 117,
+        "scale": 1,
+        "when": "day,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_stand",
+        "cx": 70,
+        "cy": 117,
+        "scale": 1,
+        "when": "night,!cloudy"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_stand",
+        "cx": 70,
+        "cy": 117,
+        "scale": 1,
+        "when": "cloud"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_stand",
+        "cx": 70,
+        "cy": 117,
+        "scale": 1,
+        "when": "fog"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_shield",
+        "cx": 70,
+        "cy": 117,
+        "scale": 1,
+        "when": "rain"
+      },
+      {
+        "type": "sprite",
+        "x": 70,
+        "y": 117,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 6,
+        "scale": 1,
+        "when": "storm"
+      },
+      {
+        "type": "sprite",
+        "x": 70,
+        "y": 117,
+        "frames": [
+          "wiz_cast1",
+          "wiz_stand"
+        ],
+        "fps": 3,
+        "scale": 1,
+        "when": "snow"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 102,
+        "w": 72,
+        "h": 4,
+        "r": 2,
+        "fill": "#d4e3f5",
+        "alpha": 0.45,
+        "when": "fog",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 4,
+            "to": 50,
+            "period": 7
+          }
+        }
+      },
+      {
+        "type": "rect",
+        "x": 32,
+        "y": 114,
+        "w": 82,
+        "h": 4,
+        "r": 2,
+        "fill": "#d4e3f5",
+        "alpha": 0.4,
+        "when": "fog",
+        "anim": {
+          "x": {
+            "mode": "pingpong",
+            "from": 42,
+            "to": 4,
+            "period": 8
+          }
+        }
+      },
+      {
+        "type": "particles",
+        "x": 0,
+        "y": 74,
+        "w": 128,
+        "h": 82,
+        "count": 14,
+        "vx": -10,
+        "vy": 58,
+        "size": 2,
+        "shape": "square",
+        "color": "#66dcff",
+        "alpha": 0.85,
+        "seed": 11,
+        "when": "wet"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "bolt_s",
+        "cx": 98,
+        "cy": 96,
+        "scale": 2,
+        "when": "storm",
+        "anim": {
+          "cycle": 3.2,
+          "show": [
+            [
+              0.8,
+              1.15
+            ],
+            [
+              1.3,
+              1.5
+            ]
+          ]
+        }
+      },
+      {
+        "type": "particles",
+        "x": 0,
+        "y": 70,
+        "w": 128,
+        "h": 84,
+        "count": 14,
+        "vx": -3,
+        "vy": 18,
+        "sway": 5,
+        "size": 2.2,
+        "shape": "circle",
+        "color": "#ffffff",
+        "alpha": 0.9,
+        "seed": 13,
+        "when": "snow"
+      }
+    ],
+    "alarm": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "#1a1324",
+        "stroke": "$ringing",
+        "strokeWidth": 1.6
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{alarmLabel}",
+        "font": "sans",
+        "size": 11,
+        "uppercase": true,
+        "color": "$ringing"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 50,
+        "text": "{alarmTime}",
+        "font": "sans",
+        "size": 32,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 74,
+        "text": "{alarmBelow}",
+        "font": "sans",
+        "size": 10.5,
+        "uppercase": true,
+        "color": "$ringing"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 132,
+        "w": 116,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 36,
+        "y": 125,
+        "frames": [
+          "bell1",
+          "bell2"
+        ],
+        "fps": 6,
+        "scale": 2,
+        "when": "ringing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "bell1",
+        "cx": 36,
+        "cy": 125,
+        "scale": 2,
+        "when": "!ringing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_nohat",
+        "cx": 86,
+        "cy": 125,
+        "scale": 1,
+        "when": "ringing"
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_hat",
+        "cx": 86,
+        "cy": 112,
+        "scale": 1,
+        "when": "ringing",
+        "anim": {
+          "y": {
+            "mode": "sin",
+            "from": 102,
+            "to": 116,
+            "period": 0.55
+          }
+        }
+      },
+      {
+        "type": "icon",
+        "kind": "picture",
+        "name": "wiz_nap",
+        "cx": 86,
+        "cy": 125,
+        "scale": 1,
+        "when": "!ringing"
+      },
+      {
+        "type": "text",
+        "x": 86,
+        "y": 92,
+        "text": "WAKE!",
+        "font": "sans",
+        "size": 9,
+        "color": "#ffd94a",
+        "when": "ringing"
+      }
+    ],
+    "clear": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$borderState",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clearLabel}",
+        "font": "sans",
+        "size": 12,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 18,
+        "text": "{clearedLabel}",
+        "font": "sans",
+        "size": 12,
+        "color": "$ok",
+        "when": "done"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 40,
+        "text": "{group}",
+        "font": "sans",
+        "size": 9.5,
+        "maxW": 112,
+        "emojis": true,
+        "color": "$warn",
+        "when": "group"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 60,
+        "text": "{who}",
+        "font": "sans",
+        "size": 13,
+        "maxW": 110,
+        "maxLines": 2,
+        "lineHeight": 15,
+        "vcenter": true,
+        "emojis": true,
+        "color": "$text"
+      },
+      {
+        "type": "text",
+        "x": 36,
+        "y": 86,
+        "text": "▲ {noLabel}",
+        "font": "sans",
+        "size": 10,
+        "color": "$ok",
+        "when": "!done"
+      },
+      {
+        "type": "text",
+        "x": 92,
+        "y": 86,
+        "text": "▼ {yesLabel}",
+        "font": "sans",
+        "size": 10,
+        "color": "$low",
+        "when": "!done"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 126,
+        "w": 116,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 46,
+        "y": 119,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 4,
+        "scale": 1
+      },
+      {
+        "type": "sprite",
+        "x": 82,
+        "y": 118,
+        "frames": [
+          "poof1",
+          "poof2"
+        ],
+        "fps": 5,
+        "scale": 2
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 142,
+        "w": 100,
+        "h": 6,
+        "value": "rest",
+        "style": "pill",
+        "color": "$low",
+        "offColor": "$unlit",
+        "when": "!done,rest"
+      }
+    ],
+    "countdown": [
+      {
+        "type": "rect",
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 154,
+        "r": 6,
+        "fill": "$bg",
+        "stroke": "$warn",
+        "strokeWidth": 1.5
+      },
+      {
+        "type": "particles",
+        "x": 18,
+        "y": 32,
+        "w": 92,
+        "h": 86,
+        "count": 10,
+        "vx": 0,
+        "vy": -18,
+        "sway": 5,
+        "size": 2,
+        "shape": "square",
+        "color": "#c468ff",
+        "alpha": 0.85,
+        "seed": 51
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 20,
+        "text": "CASTING IN",
+        "font": "sans",
+        "size": 10,
+        "color": "$accent"
+      },
+      {
+        "type": "text",
+        "x": 64,
+        "y": 62,
+        "text": "{seconds}",
+        "font": "sans",
+        "size": 42,
+        "color": "$warn"
+      },
+      {
+        "type": "rect",
+        "x": 6,
+        "y": 126,
+        "w": 116,
+        "h": 3,
+        "fill": "#5c537a"
+      },
+      {
+        "type": "sprite",
+        "x": 64,
+        "y": 119,
+        "frames": [
+          "wiz_cast1",
+          "wiz_cast2"
+        ],
+        "fps": 6,
+        "scale": 1
+      },
+      {
+        "type": "bar",
+        "x": 14,
+        "y": 140,
+        "w": 100,
+        "h": 8,
+        "value": "countdown",
+        "style": "pill",
+        "color": "$warn",
+        "offColor": "$unlit"
+      }
+    ]
+  }
+}
